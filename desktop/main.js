@@ -1,13 +1,13 @@
 /* G04 Rotor – Desktop-App für Windows.
    Rotor läuft in einem durchsichtigen Fenster in einer Bildschirmecke, immer im Vordergrund.
    Wann er kommt und wie lange er bleibt, steht in den Einstellungen (Symbol im Infobereich der Taskleiste). */
-const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell} = require('electron');
+const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
-  corner: 'auto',        // br, bl, tr, tl oder 'auto' = Rotor sucht sich die Ecke selbst aus
+  corner: 'auto',        // 'auto' = überall auf dem Bildschirm, 'free' = wo Platz ist, 'corners' = wandert durch die Ecken, oder fest br, bl, tr, tl
   when: 'interval',      // 'always' = immer da, 'interval' = ab und zu
   every: 30,             // alle so viele Minuten kommt er …
   stay: 5,               // … und bleibt so viele Minuten
@@ -39,13 +39,61 @@ let awayUntil = 0;   // weggeschickt bis
 let visible = false, visibleUntil = 0, nextVisit = 0, lastDrink = Date.now(), lastMove = Date.now(), lastReminder = '';
 
 /* ---------- Fenster mit Rotor ---------- */
-function pickCorner(change) {
-  if (settings.corner !== 'auto') here = CORNERS.includes(settings.corner) ? settings.corner : 'br';
+const MOVING = ['auto', 'free', 'corners'];   // diese Einstellungen wandern alle 10 Minuten
+let spot = null;   // bei „überall“ und „wo Platz ist“: Fensterlage, sonst null (Ecke)
+// Ecke wählen und dazu die Fensterlage; bei „wo Platz ist“ schaut Rotor erst auf den Bildschirm (deshalb async)
+async function placeRotor(change) {
+  const mode = settings.corner;
+  spot = null;
+  if (mode === 'auto' || mode === 'free') {
+    const area = screen.getPrimaryDisplay().workArea;
+    let c = null;
+    if (mode === 'free') c = await freeSpot().catch(() => null);
+    if (!c) c = {x: area.x + 80 + Math.random() * (area.width - 160), y: area.y + 100 + Math.random() * (area.height - 200)};
+    spotFor(c, area);
+  } else if (mode !== 'corners') here = CORNERS.includes(mode) ? mode : 'br';
   else if (change) { const other = CORNERS.filter(c => c !== here); here = other[Math.floor(Math.random() * other.length)]; }
   movedAt = Date.now();
   send('corner', here);
+  return cornerBounds();
+}
+// Rotor soll mit seiner Mitte bei c stehen: Fenster so legen, dass es zur Bildschirmmitte hin aufgeht
+function spotFor(c, area) {
+  const right = c.x > area.x + area.width / 2, bottom = c.y > area.y + area.height / 2;
+  here = (bottom ? 'b' : 't') + (right ? 'r' : 'l');
+  let x = right ? c.x + 48 + 16 - WIN_W : c.x - 48 - 16;   // Rotor ist 96 breit, 16 vom Rand
+  let y = bottom ? c.y + 57 + 10 - WIN_H : c.y - 57 - 10;  // 114 hoch, 10 vom Rand
+  x = Math.round(Math.max(area.x, Math.min(x, area.x + area.width - WIN_W)));
+  y = Math.round(Math.max(area.y, Math.min(y, area.y + area.height - WIN_H)));
+  spot = {x, y};
+}
+// freien Platz finden: Bildschirmfoto (klein), dort wo am wenigsten Kanten sind (keine Symbole, kein Text, keine Fenster)
+async function freeSpot() {
+  const display = screen.getPrimaryDisplay(), area = display.workArea, B = display.bounds;
+  const tw = 320, th = Math.round(tw * B.height / B.width);
+  const [src] = await desktopCapturer.getSources({types: ['screen'], thumbnailSize: {width: tw, height: th}});
+  if (!src || src.thumbnail.isEmpty()) return null;
+  const {width: w, height: h} = src.thumbnail.getSize(), px = src.thumbnail.toBitmap(), k = w / B.width;
+  // Kantenstärke je Bildpunkt, dann Summen-Tabelle für schnelle Rechtecke
+  const lum = i => px[i] * .11 + px[i + 1] * .59 + px[i + 2] * .3;
+  const S = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, e = x + 1 < w && y + 1 < h ? Math.abs(lum(i) - lum(i + 4)) + Math.abs(lum(i) - lum(i + w * 4)) : 0;
+    S[(y + 1) * (w + 1) + x + 1] = (e > 12 ? e : 0) + S[y * (w + 1) + x + 1] + S[(y + 1) * (w + 1) + x] - S[y * (w + 1) + x];
+  }
+  const sum = (x0, y0, x1, y1) => S[y1 * (w + 1) + x1] - S[y0 * (w + 1) + x1] - S[y1 * (w + 1) + x0] + S[y0 * (w + 1) + x0];
+  const rw = Math.round(150 * k), rh = Math.round(170 * k), step = Math.max(2, Math.round(rw / 4));   // Platz für Rotor und ein bisschen drumherum
+  const ax0 = Math.round((area.x - B.x) * k), ay0 = Math.round((area.y - B.y) * k), ax1 = Math.round((area.x + area.width - B.x) * k) - rw, ay1 = Math.round((area.y + area.height - B.y) * k) - rh;
+  const spots = [];
+  for (let y = ay0; y <= ay1; y += step) for (let x = ax0; x <= ax1; x += step) spots.push({x, y, v: sum(x, y, x + rw, y + rh)});
+  if (!spots.length) return null;
+  spots.sort((a, b) => a.v - b.v);
+  const best = spots.filter(p => p.v <= spots[0].v * 1.2 + 50);   // alle fast gleich leeren Stellen, davon eine zufällig
+  const p = best[Math.floor(Math.random() * best.length)];
+  return {x: B.x + (p.x + rw / 2) / k, y: B.y + (p.y + rh / 2) / k};
 }
 function cornerBounds() {
+  if (spot) return {...spot, width: WIN_W, height: WIN_H};
   const area = screen.getPrimaryDisplay().workArea;
   const x = here.endsWith('l') ? area.x : area.x + area.width - WIN_W;
   const y = here.startsWith('t') ? area.y : area.y + area.height - WIN_H;
@@ -71,10 +119,12 @@ function showRotor(minutes, why = 'appear') {
   visibleUntil = minutes === Infinity ? Infinity : Math.max(visibleUntil, Date.now() + minutes * 60000);
   if (!visible) {
     visible = true;
-    pickCorner(true);
-    rotorWin.setBounds(cornerBounds());
-    rotorWin.showInactive(); send('shown', true);
-    if (why === 'appear') setTimeout(() => send('appear'), 300);
+    placeRotor(true).then(bounds => {
+      if (!visible || !rotorWin) return;
+      rotorWin.setBounds(bounds);
+      rotorWin.showInactive(); send('shown', true);
+      if (why === 'appear') setTimeout(() => send('appear'), 300);
+    });
   }
   drawTray();
 }
@@ -112,7 +162,7 @@ function tick() {
   }
   if (!settings.active) return hideRotor(false);
   if (ms < awayUntil) return;   // weggeschickt: Erinnerungen kommen trotzdem (oben)
-  if (visible && settings.corner === 'auto' && ms - movedAt >= 10 * 60000) wander();
+  if (visible && MOVING.includes(settings.corner) && ms - movedAt >= 10 * 60000) wander();
   if (settings.when === 'always') { if (inTime(now)) showRotor(Infinity); else if (visibleUntil === Infinity) hideRotor(); return; }
   if (visible && ms >= visibleUntil) { hideRotor(); nextVisit = ms + settings.every * 60000; }
   if (!visible && inTime(now) && ms >= nextVisit) { showRotor(settings.stay); nextVisit = ms + (settings.every + settings.stay) * 60000; }
@@ -124,8 +174,11 @@ function wander() {
   send('leave');
   setTimeout(() => {
     if (!visible || !rotorWin) return;
-    rotorWin.hide(); pickCorner(true); rotorWin.setBounds(cornerBounds());
-    setTimeout(() => { if (visible && rotorWin) { rotorWin.showInactive(); send('shown', true); send('appear'); } }, 1500);
+    rotorWin.hide();
+    setTimeout(() => placeRotor(true).then(bounds => {   // erst wenn er weg ist, schauen, wo Platz ist
+      if (!visible || !rotorWin) return;
+      rotorWin.setBounds(bounds); rotorWin.showInactive(); send('shown', true); send('appear');
+    }), 1500);
   }, 4500);
 }
 
@@ -138,7 +191,7 @@ function morph(kind) {
 /* ---------- Symbol im Infobereich ---------- */
 function drawTray() {
   if (!tray) return;
-  const corners = [['auto', 'Automatisch (wandert)'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
+  const corners = [['auto', 'Automatisch (überall)'], ['free', 'Wo Platz ist'], ['corners', 'Ecken (wandert)'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
   tray.setToolTip(visible ? 'G04 Rotor: ist da' : settings.active ? 'G04 Rotor: macht Pause' : 'G04 Rotor: ausgeschaltet');
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => { if (visible) { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); } else { awayUntil = 0; showRotor(Math.max(settings.stay, 5)); } }},
@@ -147,7 +200,7 @@ function drawTray() {
     {label: '🦸 Super-Rotor', click: () => morph('super')},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
-    {label: 'Ecke', submenu: corners.map(([v, label]) => ({label, type: 'radio', checked: settings.corner === v, click: () => applySettings({...settings, corner: v})}))},
+    {label: 'Platz', submenu: corners.map(([v, label]) => ({label, type: 'radio', checked: settings.corner === v, click: () => applySettings({...settings, corner: v})}))},
     {label: 'Einstellungen …', click: openSettings},
     {label: 'Web-App öffnen', click: () => shell.openExternal('https://paulfv.github.io/G04ChatBot/')},
     {type: 'separator'},
@@ -182,7 +235,7 @@ function applySettings(next) {
   settings = {...DEFAULTS, ...next};
   saveSettings();
   app.setLoginItemSettings({openAtLogin: !!settings.autostart});
-  if (rotorWin) { if (cornerChanged) { pickCorner(true); rotorWin.setBounds(cornerBounds()); } send('settings'); }
+  if (rotorWin) { if (cornerChanged) placeRotor(true).then(bounds => rotorWin?.setBounds(bounds)); send('settings'); }
   if (settings.when === 'interval' && visibleUntil === Infinity) visibleUntil = Date.now() + settings.stay * 60000;
   drawTray(); tick();
 }

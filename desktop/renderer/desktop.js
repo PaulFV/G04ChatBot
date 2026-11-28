@@ -20,12 +20,12 @@ document.addEventListener('mouseleave', () => { if (quickOpen()) return; if (des
 // Rechtsklick auf Rotor oder seine Blase: Schnellmenü wie im G04TradingBot (rotor-quick.js). Änderungen speichert die App
 document.addEventListener('contextmenu', e => e.preventDefault());
 let deskSavedAt = 0;
-const DESK_CORNERS = [['auto', 'Automatisch'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
+const DESK_CORNERS = [['auto', 'Automatisch'], ['free', 'Wo Platz ist'], ['corners', 'Ecken'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
 window.rbQuickHost = {
   save: patch => { deskSavedAt = Date.now(); window.desk.save(patch); },
   settings: () => window.desk.openSettings(),
   away: () => window.desk.test('away'),
-  rows: () => quickPick('quickCorner', '📍 Ecke', DESK_CORNERS, window.desk.settings().corner),
+  rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner),
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };
@@ -34,12 +34,12 @@ window.rbQuickHost = {
 window.desk.on('appear', () => { deskShown = true; document.documentElement.classList.remove('away'); setTimeout(() => say(deskPick(DESK_HI)), 700); });
 window.desk.on('leave', () => { say(deskPick(DESK_BYE)); setTimeout(() => { document.documentElement.classList.add('away'); deskHush(); }, 2500); });
 window.desk.on('remind', text => {
-  document.documentElement.classList.remove('away');
+  document.documentElement.classList.remove('away'); deskShown = true;
   rbAudioReady(); rbSound('wake');
   setTimeout(() => say('⏰ ' + text), 400);
 });
 window.desk.on('move', () => {   // Bewegungs-Erinnerung: Rotor macht Sport vor
-  document.documentElement.classList.remove('away');
+  document.documentElement.classList.remove('away'); deskShown = true;
   say('Zeit für Bewegung! Mach mit: ein bisschen Gymnastik.');
   rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500;
 });
@@ -53,7 +53,7 @@ for (const name of ['say', 'rbSound', 'rbSpeak', 'rbMusic', 'rbTuneParty']) {
 }
 const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusicStop(); } catch { /* egal */ } };
 window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) deskHush(); });
-window.desk.on('morph', kind => { document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
+window.desk.on('morph', kind => { deskShown = true; document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)
 // Töne dürfen in der Desktop-App gleich spielen
