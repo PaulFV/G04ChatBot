@@ -15,7 +15,7 @@ const SOUND_SWITCHES = [
   ['sound', '🔊 Töne', 'Kurze Pieptöne, wenn er spricht oder aufwacht.'],
   ['music', '🎵 Musik', 'Musik beim Tanzen, beim Sport und zum Einschlafen.'],
   ['voice', '🗣️ Stimme', 'Er liest vor, was er sagt. Nur mit Stimmen auf deinem Gerät.'],
-  ['mic', '🎤 Spracheingabe', 'Knopf 🎤 im Chat: mit Rotor sprechen, er antwortet laut. Der Browser fragt einmal nach dem Mikrofon. Geht in Chrome, Edge und Safari.'],
+  ['mic', '🎤 Spracheingabe', 'Knopf 🎤 im Chat: einmal antippen, dann hört Rotor zu und antwortet laut, Frage für Frage. Redet 1 Minute niemand, geht das Mikrofon aus. Geht in Chrome, Edge und Safari.'],
 ];
 const WIKI_SWITCHES = [
   ['facts', '📚 Wissen von selbst', 'Ab und zu eine Info aus der Wikipedia: „Schon gewusst?“, Artikel des Tages, was heute geschah.'],

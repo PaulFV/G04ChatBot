@@ -271,3 +271,4 @@ a.small-btn{display:inline-block;text-decoration:none}
 .set-group>h2::after{content:"▾";margin-left:auto;font-size:15px;transition:transform .2s}
 .set-group.folded>h2::after{transform:rotate(-90deg)}
 .set-group>h2:hover{filter:brightness(1.25)}
+#chatForm .mic.on.wait{animation:none;background:linear-gradient(180deg,#ffb547,#c87a12)}
