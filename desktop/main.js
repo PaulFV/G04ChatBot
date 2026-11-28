@@ -149,12 +149,26 @@ function drawTray() {
   ]));
 }
 function openSettings() {
-  if (setWin) return setWin.focus();
-  setWin = new BrowserWindow({width: 520, height: 760, title: 'G04 Rotor – Einstellungen', autoHideMenuBar: true, backgroundColor: '#0b1020',
+  if (setWin && !setWin.isDestroyed()) {   // schon offen: nach vorn holen
+    if (setWin.isMinimized()) setWin.restore();
+    setWin.show(); setWin.focus();
+    return;
+  }
+  setWin = new BrowserWindow({width: 520, height: 760, title: 'G04 Rotor – Einstellungen', autoHideMenuBar: true, backgroundColor: '#0b1020', show: false,
     icon: path.join(__dirname, 'renderer', 'web', 'icons', 'icon-192.png'),
     webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true}});
   setWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
   setWin.webContents.setWindowOpenHandler(({url}) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return {action: 'deny'}; });
+  // erst zeigen, wenn der Inhalt fertig ist; hängt etwas, nach 3 Sekunden trotzdem
+  const showNow = () => { if (setWin && !setWin.isDestroyed() && !setWin.isVisible()) { setWin.show(); setWin.focus(); } };
+  setWin.once('ready-to-show', showNow);
+  setTimeout(showNow, 3000);
+  // lädt die Seite nicht oder stürzt sie ab: noch einmal laden
+  let retries = 0;
+  const reload = () => { if (setWin && !setWin.isDestroyed() && retries++ < 2) setTimeout(() => setWin?.loadFile(path.join(__dirname, 'renderer', 'settings.html')), 500); };
+  setWin.webContents.on('did-fail-load', reload);
+  setWin.webContents.on('render-process-gone', reload);
+  setWin.webContents.on('unresponsive', reload);
   setWin.on('closed', () => { setWin = null; });
 }
 function applySettings(next) {
@@ -170,7 +184,7 @@ function applySettings(next) {
 /* ---------- Verbindungen zur Seite ---------- */
 ipcMain.on('settings:get', e => { e.returnValue = {...settings, here}; });
 ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
-ipcMain.on('settings:open', () => openSettings());
+ipcMain.on('settings:open', () => setTimeout(openSettings, 120));   // erst nach dem Klick, sonst bleibt das neue Fenster unter Windows manchmal leer
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
 ipcMain.on('test', (_e, what) => {
   if (what === 'show') showRotor(Math.max(settings.stay, 2));
