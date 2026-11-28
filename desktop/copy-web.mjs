@@ -4,10 +4,11 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), web = join(here, '..'), out = join(here, 'renderer', 'web');
 rmSync(out, {recursive: true, force: true});
-for (const f of ['js/rotor-env.js', 'js/sayings.js', 'js/rotor-motion.js', 'js/rotor-sound.js', 'js/rotor.js', 'css/rotor.css', 'icons/icon-32.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
+for (const f of ['js/rotor-env.js', 'js/sayings.js', 'js/rotor-motion.js', 'js/rotor-sound.js', 'js/rotor.js', 'js/rotor-mega.js', 'css/rotor.css', 'icons/icon-32.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
   mkdirSync(dirname(join(out, f)), {recursive: true});
   cpSync(join(web, f), join(out, f));
 }
+cpSync(join(web, 'icons', 'rotor'), join(out, 'icons', 'rotor'), {recursive: true});   // Bilder von Mega- und Super-Rotor
 // die Rotor-Figur (SVG) aus index.html in die Desktop-Seite einsetzen
 const index = readFileSync(join(web, 'index.html'), 'utf8');
 const start = index.indexOf('<button type="button" id="robotSay"'), end = index.indexOf('</div>', index.indexOf('</svg>', start)) + 6;

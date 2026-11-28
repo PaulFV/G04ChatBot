@@ -22,6 +22,7 @@ document.addEventListener('pointerdown', () => { if (rotorSoundOn() || rotorMusi
 const RB_SOUNDS = {
   say: [[660, 0, .09], [990, .1, .12]],
   warn: [[330, 0, .2], [330, .3, .2]],
+  buy: [[523, 0, .12], [659, .12, .12], [784, .24, .12], [1047, .36, .26]],   // Verwandlung zurück, Super-Rotor
   wake: [[392, 0, .35, 784], [988, .4, .14]],
   snore: [[95, 0, 1.1, 62]],
   step: [[262, 0, .1]],

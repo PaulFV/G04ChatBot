@@ -77,7 +77,6 @@
 @keyframes rbBorn{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes rbMegaFlash{0%,100%{filter:none}20%,60%{filter:brightness(2.2) drop-shadow(0 0 6px #b6ff2e) drop-shadow(0 0 16px #7dff1e)}40%,80%{filter:brightness(1.2) drop-shadow(0 0 4px #7dff1e)}}
 @keyframes rbQuake{0%,100%{transform:translateY(0)}35%{transform:translateY(3px)}}
-@keyframes rbRowRage{0%,100%{filter:none}50%{filter:brightness(1.7)}}
 /* Super-Rotor: nur seine Bilder sind zu sehen, er ist groß und die Kopfleiste wächst mit */
 @keyframes rbSuperCharge{0%{transform:none;filter:none}45%{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 0 5px #4aa8ff)}100%{transform:translateY(-9px) scale(1.12);filter:brightness(1.7) drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 18px #2f8bff)}}
 @keyframes rbSuperBurst{0%{filter:brightness(2.8) drop-shadow(0 0 22px #fff) drop-shadow(0 0 30px #2f8bff)}100%{filter:none}}
@@ -103,5 +102,104 @@
 @keyframes rbBreath{0%,100%{transform:translateY(8px)}50%{transform:translateY(9.2px)}}
 @keyframes rbZ{0%{opacity:0;transform:translateY(5px)}35%,65%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
 #robotSay.above::before{top:auto;bottom:-8px;transform:translateX(-50%) rotate(180deg)}
-/* nicht übernommene Teile der Zeichnung (Launen, alte Augen) bleiben unsichtbar */
-#robot .rb-md,#robot .rb-eyes-old,#robot .rb-note{display:none!important}
+/* ---------- Aussehen und Laune, Mega- und Super-Rotor (aus dem G04TradingBot) ---------- */
+#robot.eyes-red{--eye-light:#5c6273;--eye-mid:#12141b;--eye-deep:#0a0b10;--eye-rim:#000;--eye-fib:#000;--accent:#ff2436}
+#robot.eyes-green{--eye:#2fe58a;--eye-light:#dcffec;--eye-mid:#43ee94;--eye-deep:#0aa456;--eye-rim:#04552c;--eye-fib:#023b1f;--accent:#25ffb0}
+#robot.eyes-purple{--eye:#b56bff;--eye-light:#f0e0ff;--eye-mid:#bd7dff;--eye-deep:#7a22d8;--eye-rim:#3a0a73;--eye-fib:#2a0654;--accent:#c46bff}
+#robot.offline{--eye:#8b95ad;--eye-light:#e3e7f0;--eye-mid:#9aa3ba;--eye-deep:#59627a;--eye-rim:#2c3244;--eye-back:#10131d;--eye-fib:#1d2231}
+#robot.eyes-red{--body-a:#ffd0d0;--body-b:#ff2d3f;--body-c:#c4001a;--body-d:#58000a}
+#robot.eyes-green,#robot.eyes-purple{--body-a:#8794ad;--body-b:#323b52;--body-c:#181d2c;--body-d:#080a12}
+#robot.eyes-green .rb-mouth-joy,#robot.eyes-purple .rb-mouth-joy{fill:var(--accent)}
+/* schwarz mit kräftig roten Augen und roten Linien */
+#robot.eyes-black{--eye:#ff0018;--eye-light:#ff6a5c;--eye-mid:#ff0a1e;--eye-deep:#f20014;--eye-rim:#b3000d;--eye-fib:#7a0008;--accent:#ff2436;--body-a:#6b7285;--body-b:#262a35;--body-c:#12141b;--body-d:#05060a}
+#robot.eyes-black .rb-mouth,#robot.eyes-black .rb-mouth-sad{stroke:#c3cbdb}   /* dunkler Mund wäre auf Schwarz unsichtbar */
+#robot.eyes-black .rb-mouth-talk,#robot.eyes-black .rb-mouth-joy{fill:#c3cbdb}
+#robot.eyes-red .rb-visor{fill:url(#rbRedGlass)}
+#robot.eyes-red .rb-eyering{fill:rgba(0,0,0,.18);stroke:#1a0206;stroke-width:1.1}
+#robot .rb-closed{stroke:var(--eye-mid)}
+#robot .rb-brows{transform:translate(0,-3.2px)}
+#robot .rb-tear{transform:translate(-2.2px,3.4px)}
+/* der ursprüngliche Rotor: weiß, kleine grüne Leuchtaugen, beim Freuen Lachaugen */
+#robot .rb-eyes-old{display:none;fill:url(#rbEyeOld);filter:drop-shadow(0 0 2.5px #43ee94)}
+#robot.look-old .rb-eyes-old{display:inline}
+#robot.look-old .rb-eyes-new{display:none}
+#robot.look-old{--eye-mid:#43ee94}
+#robot.look-old .rb-brows,#robot.look-old .rb-tear{transform:none}
+/* Laune: ändert nur das Gesicht. Im Schlaf, in der Pause und offline gilt das normale Gesicht */
+#robot{--mouth:#1b2238}
+#robot.eyes-black,#robot.eyes-green,#robot.eyes-purple{--mouth:#c3cbdb}
+#robot .rb-md{display:none}
+#robot.laune-aggro:not(.pause):not(.asleep) .m-aggro,#robot.laune-cool:not(.pause):not(.asleep) .m-cool,#robot.laune-bored:not(.pause):not(.asleep) .m-bored,#robot.laune-chill:not(.pause):not(.asleep) .m-chill{display:inline}
+#robot[class*="laune-"]:not(.pause):not(.asleep) :is(.rb-mouth,.rb-mouth-joy,.rb-mouth-sad,.rb-brows,.rb-tear){display:none!important}
+#robot.laune-aggro:not(.pause) .rb-sparkles,#robot.laune-bored:not(.pause) .rb-sparkles{display:none!important}
+#robot.look-old[class*="laune-"].run.happy .rb-eyes{display:inline}
+#robot.look-old[class*="laune-"].run.happy .rb-joy-eyes{display:none}
+#robot.talking .rb-mdm{display:none!important}   /* beim Sprechen bewegt sich der Sprechmund */
+#robot.laune-chill.run .rb-note text{animation:rbNote 3s ease-in-out infinite}
+#robot.laune-chill.run .rb-note text+text{animation-delay:1.4s}
+@keyframes rbNote{0%{opacity:0;transform:translateY(3px)}35%,65%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+/* Mega-Rotor: nur die Bildteile sind zu sehen, und er ist größer */
+#robot .rb-mega{display:none}
+#robot.mega.run .rb-mega{display:inline}
+#robot.mega.run .rb-body,#robot.mega.run .rb-zzz,#robot.mega.run .rb-bed,#robot.mega.run .rb-shadow{display:none!important}
+#robot svg{transform-origin:50% 88%}
+#robot.mega-flash svg{animation:rbMegaFlash 1.5s ease-in-out}
+/* Zurückverwandeln. Mega: ausatmen und abdampfen, dann fliegen die Hälften zusammen. Super: aufleuchten, Blitz, weich landen */
+#robot.mega-calm svg{transform-origin:50% 97%;animation:rbBreatheOut 1.5s ease-in-out forwards}
+@keyframes rbBreatheOut{0%{transform:none;filter:none}25%{transform:scale(.97,1.04)}55%{transform:scale(1.05,.93);filter:drop-shadow(0 0 4px #fff)}75%{transform:scale(1,.98)}100%{transform:scale(.9);filter:brightness(2.4) drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px #b6ff2e)}}
+#robot.mega-calm .fx-steam{opacity:.9!important;animation:rbSteamOff 1.5s ease-out forwards}
+@keyframes rbSteamOff{from{transform:translateY(0);opacity:.9}to{transform:translateY(-12px);opacity:0}}
+#robot.mega-calm .rb-megafx{display:inline}
+#robot.mega-join .rip-L{animation:rbTearL .95s cubic-bezier(.5,0,.75,.55) reverse both}
+#robot.mega-join .rip-R{animation:rbTearR .95s cubic-bezier(.5,0,.75,.55) reverse both}
+#robot.mega-join .rip-burst{opacity:0;animation:rbBurst .5s .72s ease-out forwards}
+#robot.mega-relief svg{transform-origin:50% 97%;animation:rbRelief .8s ease-out}
+@keyframes rbRelief{0%{transform:scale(1.14,.86);filter:brightness(1.7) drop-shadow(0 0 8px #b6ff2e)}35%{transform:scale(.94,1.08)}65%{transform:scale(1.04,.96)}100%{transform:none;filter:none}}
+#robot.sr-leave svg{transform-origin:50% 97%;animation:rbSuperLeave 1.4s ease-in forwards}
+@keyframes rbSuperLeave{0%{transform:none;filter:none}60%{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 0 7px #4aa8ff) drop-shadow(0 0 14px #ffe27a)}100%{transform:translateY(-12px) scale(.8);filter:brightness(3) drop-shadow(0 0 16px #fff) drop-shadow(0 0 28px #2f8bff)}}
+#robot.sr-return svg{transform-origin:50% 97%;animation:rbSuperReturn 1.1s cubic-bezier(.3,.7,.4,1)}
+@keyframes rbSuperReturn{0%{transform:translateY(-26px) scale(.7);filter:brightness(3) drop-shadow(0 0 18px #2f8bff)}55%{transform:translateY(0) scale(1.12,.87);filter:brightness(1.3) drop-shadow(0 0 6px #4aa8ff)}75%{transform:translateY(-4px) scale(.96,1.05)}100%{transform:none;filter:none}}
+/* Wut: böses Gesicht, Zittern, er läuft rot an */
+#robot.mega-rage .m-aggro{display:inline}
+#robot.mega-rage .rb-md:not(.m-aggro),#robot.mega-rage :is(.rb-mouth,.rb-mouth-joy,.rb-mouth-sad,.rb-mouth-talk,.rb-brows,.rb-tear,.rb-sparkles){display:none!important}
+#robot.mega-rage:not(.mega-tear) svg{animation:rbRage .11s linear infinite,rbFlush 1.5s ease-in forwards}
+#robot.mega-rage.mega-grab svg{animation:rbRageHard .08s linear infinite;filter:saturate(1.5) drop-shadow(0 0 5px #ff2436) drop-shadow(0 0 12px #ff2436)}
+#robot.mega-rage .rb-mdm.m-aggro{display:inline!important}
+#robot.mega-grab :is(.rb-wave,.rb-armR){display:none!important}
+#robot .rip-crack{fill:none;stroke:#d9ff7a;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 2px #7dff1e) drop-shadow(0 0 5px #7dff1e);animation:rbCrack 1.05s ease-in forwards}
+/* Zerreißen: die Hälften kippen nach links und rechts weg */
+#robot.mega-tear .rb-body{visibility:hidden}
+#robot.mega-tear.mega .rb-body{visibility:visible}
+#robot .rip-copy .rb-wave,#robot .rip-copy .rb-armR{display:none!important}
+#robot .rip-L,#robot .rip-R{transform-box:view-box;transform-origin:32.5px 70px}
+#robot .rip-L{animation:rbTearL .9s cubic-bezier(.25,.6,.4,1) forwards}
+#robot .rip-R{animation:rbTearR .9s cubic-bezier(.25,.6,.4,1) forwards}
+#robot .rip-burst{fill:#eaffb0;transform-box:view-box;transform-origin:32.5px 48px;filter:drop-shadow(0 0 6px #7dff1e);animation:rbBurst .7s ease-out forwards}
+#robot.mega-born .rb-mega{transform-box:view-box;transform-origin:32.5px 74px;animation:rbBorn .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes rbRage{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,.5px)}75%{transform:translate(1px,-.5px)}}
+@keyframes rbRageHard{0%,100%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-2px,1px) scale(1.09)}75%{transform:translate(2px,-1px) scale(1.07)}}
+@keyframes rbFlush{from{filter:none}to{filter:saturate(1.4) drop-shadow(0 0 4px #ff2436) drop-shadow(0 0 9px #ff2436)}}
+@keyframes rbCrack{to{stroke-dashoffset:0}}
+@keyframes rbTearL{0%{transform:none;opacity:1}55%{opacity:1}100%{transform:translate(-27px,6px) rotate(-42deg);opacity:0}}
+@keyframes rbTearR{0%{transform:none;opacity:1}55%{opacity:1}100%{transform:translate(27px,6px) rotate(42deg);opacity:0}}
+@keyframes rbBurst{0%{transform:scale(.2);opacity:.95}100%{transform:scale(5);opacity:0}}
+@keyframes rbBorn{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rbMegaFlash{0%,100%{filter:none}20%,60%{filter:brightness(2.2) drop-shadow(0 0 6px #b6ff2e) drop-shadow(0 0 16px #7dff1e)}40%,80%{filter:brightness(1.2) drop-shadow(0 0 4px #7dff1e)}}
+#robot .rb-megafx{display:none}
+#robot.mega.run .rb-megafx{display:inline}
+#robot.mega.mega-angry svg{filter:drop-shadow(0 0 3px #ff2436) drop-shadow(0 0 10px rgba(255,36,54,.8))}
+.bar.mega-quake{animation:rbQuake .22s ease-out 1}
+@keyframes rbQuake{0%,100%{transform:translateY(0)}35%{transform:translateY(3px)}}
+/* Super-Rotor: nur seine Bilder sind zu sehen, er ist groß und die Kopfleiste wächst mit */
+#robot .rb-super{display:none}
+#robot.super.run .rb-super{display:inline}
+#robot.super.run .rb-body,#robot.super.run .rb-shadow,#robot.super.run .rb-zzz,#robot.super.run .rb-bed,#robot.super.run .rb-megafx{display:none!important}
+#robot.sr-charge svg{animation:rbSuperCharge 1.7s ease-in forwards}
+#robot.sr-burst svg{animation:rbSuperBurst 1.2s ease-out}
+@keyframes rbSuperCharge{0%{transform:none;filter:none}45%{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 0 5px #4aa8ff)}100%{transform:translateY(-9px) scale(1.12);filter:brightness(1.7) drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 18px #2f8bff)}}
+@keyframes rbSuperBurst{0%{filter:brightness(2.8) drop-shadow(0 0 22px #fff) drop-shadow(0 0 30px #2f8bff)}100%{filter:none}}
+/* Mega- und Super-Rotor sind viel größer, die Kopfleiste wächst mit */
+#robot{transition:width .7s cubic-bezier(.3,1.4,.5,1),height .7s cubic-bezier(.3,1.4,.5,1)}
+#rotorDock #robot.mega,#rotorDock #robot.super{width:200px;height:238px}
+#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:150px;height:178px}
+@media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:120px;height:143px}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:78px;height:93px}}

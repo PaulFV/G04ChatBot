@@ -1,5 +1,5 @@
 /* G04ChatBot – Andockstellen für den Rotor.
-   Der Rotor aus G04TradingBot kennt noch Mega-Rotor, Super-Rotor, Musik, Ausflüge und den Chat.
+   Der Rotor aus G04TradingBot kennt noch Ausflüge zum Depot und ein Schnellmenü.
    Diese Teile gibt es hier (noch) nicht. Damit sein Bewegungscode unverändert läuft, stehen sie hier als leere Platzhalter.
    Kommt später etwas dazu (Chat, Stimme, KI), wird nur der passende Platzhalter ersetzt. */
 const $ = id => document.getElementById(id);
@@ -11,16 +11,6 @@ const store = {
   get(key, fallback) { try { const v = localStorage.getItem('g04chatbot.' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem('g04chatbot.' + key, JSON.stringify(value)); } catch { /* egal */ } },
 };
-
-// Mega- und Super-Rotor: nicht übernommen
-const rbMega = {morphing: false};
-const rbMegaActive = () => false, rbSuperActive = () => false;
-const applyRobotMega = () => {}, rbMegaNext = () => {}, rbMegaShout = () => {};
-// Wut und Wutsprung gehören zum Mega-Rotor; die Werte stehen hier nur, damit die Bewegungsliste vollständig bleibt
-const rbClamp = v => Math.min(1, Math.max(0, v));
-const rbSmoother = v => { const t = rbClamp(v); return t * t * t * (t * (t * 6 - 15) + 10); };
-const rbBounce = () => 0, rbRageStomp = () => ({hit: 0});
-const RB_RAGE = {up: .11, land: .8}, RB_LEAP_FROM = .24, RB_LEAP_TO = .74;
 
 // Party: so lange die Musik läuft, tanzt er eine Bewegung nach der anderen (Ton steht in rotor-sound.js)
 let rbParty = false, partyStep = 0;

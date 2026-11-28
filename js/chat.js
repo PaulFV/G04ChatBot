@@ -83,6 +83,13 @@ const CHAT_SMALLTALK = [
   [/^(welcher tag ist heute|was ist heute fuer ein tag|datum|welches datum (ist|haben wir)( heute)?|der wievielte ist heute)$/,
     [() => `Heute ist ${new Date().toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}.`]],
   // Bewegungen auf Wunsch
+  // Verwandlung (wie im G04TradingBot): der Chat geht zu, damit man ihn sieht
+  [/^((werd|werde|verwandle dich|verwandel dich|verwandle|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?mega( ?-?rotor)?( werden| bitte)?$|^verwand(e)?l(e)? dich( mal)?$/,
+    [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbMegaShow('flex'); }, 1200); return 'GRRR! Gleich wird es MEGA!'; }]],
+  [/^((werd|werde|verwandle dich|verwandel dich|hol|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?super( ?-?rotor)?( werden| holen| bitte)?$/,
+    [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbSuperShow('fly'); }, 1200); return 'Ein Job für Super-Rotor!'; }]],
+  [/^((werd|werde|sei) )?(wieder )?klein( werden)?$/,
+    [() => { if (!rbMegaActive() && !rbSuperActive()) return 'Ich bin doch schon klein.'; chatThen = () => setTimeout(() => { showChat(false); if (rbMegaActive()) rbBackToSmall('mega'); if (rbSuperActive()) rbBackToSmall('super'); }, 1000); return 'Okay, ich werde wieder klein.'; }]],
   [/^((kannst du|mach|mache|zeig|zeige|tanz|tanze)( mir)?( mal| bitte)?( den| einen| nen)? )?moon ?walk( bitte| machen| tanzen| zeigen)?$/,
     [() => robotRoom() >= 20 && rotorOn() && !rotorStill() ? (chatMove('moonwalk'), 'Klar! Schau nach unten.') : 'Gerade geht es nicht: Ich brauche etwas Platz, und Bewegung muss an sein.']],
   [/^((kannst du|magst du) (gern |gerne )?tanzen|tanz(st du)?( mal)?( bitte)?|lass uns tanzen)$/, [() => { chatMove('dance'); return 'Na klar, schau mal!'; }]],
@@ -162,7 +169,7 @@ function chatAnswer(question) {
 }
 
 /* ---------- Chatfenster ---------- */
-const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Karte von Stuttgart', 'Route nach München', 'Wer bist du?', 'Hilfe'];
+const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Werde Mega-Rotor', 'Super-Rotor', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Karte von Stuttgart', 'Route nach München', 'Wer bist du?', 'Hilfe'];
 const CHAT_GREETING = 'Hallo! Ich bin Rotor. Frag mich etwas, oder tipp unten auf eine Idee.';
 const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten

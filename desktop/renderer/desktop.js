@@ -34,6 +34,7 @@ window.desk.on('move', () => {   // Bewegungs-Erinnerung: Rotor macht Sport vor
   rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500;
 });
 window.desk.on('corner', c => deskCorner(c));
+window.desk.on('morph', kind => { document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
 window.desk.on('settings', () => location.reload());   // neue Einstellungen: einfach neu laden
 // Töne dürfen in der Desktop-App gleich spielen

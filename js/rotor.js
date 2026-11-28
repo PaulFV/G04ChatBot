@@ -31,6 +31,12 @@ const RB_DEFAULTS = {
   kiOllama: '',      // Adresse von Ollama, leer = http://localhost:11434
   home: '',          // eigener Ort für Routen und „in der Nähe“ (nur in diesem Browser)
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
+  look: 'auto',      // Aussehen: auto (nach Uhrzeit), blue, red, black, green, purple, old, mega, super
+  mood: 'normal',    // Laune: normal, auto, aggro, cool, bored, chill
+  mega: true,        // ab und zu zum Mega-Rotor verwandeln
+  megaMin: 3,        // so viele Minuten bleibt er Mega-Rotor
+  super: true,       // ab und zu kommt der Super-Rotor
+  superMin: 3,       // so viele Minuten bleibt er Super-Rotor
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
 const rotorSet = (key, value) => { store.set('settings', {...rotorSettings(), [key]: value}); applyRotorSettings(); };
@@ -56,6 +62,7 @@ function applyRotorSettings() {
   document.documentElement.classList.toggle('wiki-off', rotorSettings().wiki === false);
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
+  if (typeof drawLook === 'function') drawLook();
   if (typeof applyKino === 'function') applyKino();
   if (typeof applyNews === 'function') applyNews();
   if (typeof applyMaps === 'function') applyMaps();

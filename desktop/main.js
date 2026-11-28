@@ -21,8 +21,10 @@ const DEFAULTS = {
   reminders: [],         // [{time: '12:00', text: 'Mittagessen!', days: [1..]}]
   drink: 0,              // Trink-Erinnerung alle so viele Minuten, 0 = aus
   move: 0,               // Bewegungs-Erinnerung alle so viele Minuten, 0 = aus
+  look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
+  mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
 };
-const WIN_W = 560, WIN_H = 330;
+const WIN_W = 560, WIN_H = 420;   // hoch genug für Mega-Rotor mit Sprechblase
 
 const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
 let settings = {...DEFAULTS};
@@ -121,6 +123,12 @@ function wander() {
   }, 4500);
 }
 
+// Mega- oder Super-Rotor sofort holen (er bleibt so lange, wie in den Einstellungen steht)
+function morph(kind) {
+  showRotor(Math.max(settings.stay, (kind === 'mega' ? settings.megaMin : settings.superMin) + 1));
+  setTimeout(() => send('morph', kind), 900);
+}
+
 /* ---------- Symbol im Infobereich ---------- */
 function drawTray() {
   if (!tray) return;
@@ -129,6 +137,8 @@ function drawTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5))},
     {label: 'Party! (30 Sekunden)', enabled: visible, click: () => send('party')},
+    {label: '💪 Mega-Rotor', click: () => morph('mega')},
+    {label: '🦸 Super-Rotor', click: () => morph('super')},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
     {label: 'Ecke', submenu: corners.map(([v, label]) => ({label, type: 'radio', checked: settings.corner === v, click: () => applySettings({...settings, corner: v})}))},
@@ -166,6 +176,7 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'show') showRotor(Math.max(settings.stay, 2));
   if (what === 'remind') { showRotor(2, 'remind'); setTimeout(() => send('remind', 'So sieht eine Erinnerung aus.'), 800); }
   if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
+  if (what === 'mega' || what === 'super') morph(what);
 });
 
 /* ---------- Start ---------- */

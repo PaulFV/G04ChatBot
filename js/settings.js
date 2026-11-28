@@ -34,6 +34,7 @@ function drawSettings() {
   $('setPlace').value = s.place === 'free' ? 'free' : 'bar';
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
+  drawLookSettings();
   drawVoicePick();
   drawKi();
   $('setMaps').innerHTML = switchBtn('maps', s.maps !== false, '🗺️ Karte', 'Google Maps über die Kachel 🗺️ Karte und im Chat („Route nach …“, „Karte von …“).');
@@ -48,6 +49,22 @@ function drawSettings() {
   drawPhrases();
   drawAnswers();
   document.querySelectorAll('#settingsWin .needs-rotor').forEach(el => el.classList.toggle('off', !s.active));
+}
+const RB_MINUTE_PICKS = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60];
+function drawLookSettings() {
+  const s = rotorSettings(), opts = (map, cur) => Object.entries(map).map(([k, label]) => `<option value="${k}"${cur === k ? ' selected' : ''}>${label}</option>`).join('');
+  $('setLook').innerHTML = opts(RB_STYLES, rbStyle());
+  $('setMood').innerHTML = opts(RB_MOODS, rbMoodSetting());
+  const row = rbTimeRow();
+  $('lookHint').textContent = (rbStyle() === 'auto' ? `Automatisch: ${RB_TIMES.map(([t, look]) => `ab ${t} ${RB_LOOKS[look]}`).join(', ')}. Jetzt: ${RB_LOOKS[row[1]]}.` : rbStyle() === 'mega' || rbStyle() === 'super' ? 'Er bleibt groß, bis du wieder ein anderes Aussehen wählst.' : '')
+    + (rbMoodSetting() === 'auto' ? ` Laune jetzt: ${RB_MOODS[row[2]]}.` : '');
+  $('setMega').innerHTML = switchBtn('mega', s.mega !== false, '💪 Mega-Verwandlung', 'Ab und zu wird Rotor wütend, reißt sich auf und wird zum großen Mega-Rotor.')
+    + switchBtn('super', s.super !== false, '🦸 Super-Rotor', 'Ab und zu kommt der Super-Rotor: fliegt, rennt, tanzt und zeigt Muskeln.');
+  const mins = cur => RB_MINUTE_PICKS.map(n => `<option value="${n}"${cur === n ? ' selected' : ''}>${rbMinText(n)}</option>`).join('');
+  $('setMegaMin').innerHTML = mins(rbMegaMinutes());
+  $('setSuperMin').innerHTML = mins(rbSuperMinutes());
+  $('megaHint').textContent = rbMegaHint();
+  $('superHint').textContent = rbSuperHint();
 }
 function drawPhrases() {
   const list = ownPhrases();
@@ -118,6 +135,13 @@ $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
 $('voiceTry').onclick = () => rbTryVoice();
+$('setLook').onchange = e => { rbSetStyle(e.target.value); drawSettings(); if (e.target.value === 'mega' || e.target.value === 'super') showSettings(false); };
+$('setMood').onchange = e => { rotorSet('mood', e.target.value); drawSettings(); };
+$('setMegaMin').onchange = e => { rbMegaSetMinutes(+e.target.value); drawSettings(); };
+$('setSuperMin').onchange = e => { rbSuperSetMinutes(+e.target.value); drawSettings(); };
+$('megaTry').onclick = () => { showSettings(false); rbMegaShow('flex'); };
+$('superTry').onclick = () => { showSettings(false); rbSuperShow('fly'); };
+$('smallTry').onclick = () => { showSettings(false); if (rbMegaActive()) rbBackToSmall('mega'); if (rbSuperActive()) rbBackToSmall('super'); };
 $('musicTry').onclick = () => { showSettings(false); rbTuneParty(); };
 
 // Eigene Sätze
