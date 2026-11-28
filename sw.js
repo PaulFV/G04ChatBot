@@ -1,8 +1,8 @@
 /* G04ChatBot – Service Worker: App startet auch offline. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = 'g04chatbot-v6';
+const VERSION = 'g04chatbot-v7';
 const FILES = ['./', './index.html', './datenschutz.html', './impressum.html', './manifest.webmanifest',
   './css/app.css', './css/rotor.css',
-  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/settings.js', './js/pwa.js',
+  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/settings.js', './js/pwa.js',
   './icons/icon-32.png', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

@@ -19,6 +19,7 @@
 <header class="bar">
   <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
   <div class="bar-btns">
+    <button type="button" id="newsBtn" class="icon-btn" aria-label="Nachrichten öffnen" aria-expanded="false" aria-controls="newsWin" title="Nachrichten"><span aria-hidden="true">📰</span></button>
     <button type="button" id="kinoBtn" class="icon-btn" aria-label="Kino öffnen" aria-expanded="false" aria-controls="kinoWin" title="Kino"><span aria-hidden="true">🎬</span></button>
     <button type="button" id="chatBtn" class="icon-btn" aria-label="Chat öffnen" title="Chat"><span aria-hidden="true">💬</span></button>
     <button type="button" id="settingsBtn" class="icon-btn" aria-label="Einstellungen" aria-expanded="false" aria-controls="settingsWin" title="Einstellungen"><span aria-hidden="true">⚙️</span></button>
@@ -32,6 +33,7 @@
     <ul class="how">
       <li><b>Einmal antippen:</b> ich sage etwas</li>
       <li><b>Zweimal antippen</b> oder 💬: Chat</li>
+      <li><b>📰 Nachrichten:</b> das Neueste von tagesschau.de, auch aus deiner Region</li>
       <li><b>🎬 Kino:</b> was gerade läuft und das Kinoprogramm von kino.de</li>
       <li><b>⚙️ Einstellungen:</b> alles ein- und ausschalten, eigene Sätze und eigene Antworten</li>
     </ul>
@@ -53,6 +55,14 @@
     <button type="button" class="chip-arrow" id="chipsNext" aria-label="Weitere Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
+</div>
+
+<div id="newsWin" role="dialog" aria-label="Nachrichten" hidden>
+  <div class="chat-head"><b>📰 Nachrichten</b><button type="button" id="newsClose" aria-label="Nachrichten schließen">✕</button></div>
+  <div class="kino-bar" id="newsTabs"></div>
+  <label class="set-row" id="newsRegionRow" hidden><span>Bundesland</span><select id="newsRegion"></select></label>
+  <div id="newsList"></div>
+  <p class="hint" id="newsSource">Quelle: tagesschau.de (ARD). Tippe auf eine Meldung, um sie dort zu lesen.</p>
 </div>
 
 <div id="kinoWin" role="dialog" aria-label="Kino" hidden>
@@ -78,6 +88,11 @@
       <label class="set-row"><span>Stimme</span><select id="rotorVoicePick" aria-label="Stimme wählen"></select></label>
       <p class="hint" id="rotorVoiceHint"></p>
       <div class="data-btns"><button type="button" id="soundTry" class="small-btn">🔔 Ton testen</button><button type="button" id="voiceTry" class="small-btn">🗣️ Stimme testen</button><button type="button" id="musicTry" class="small-btn">🎵 30 s Party</button></div>
+    </section>
+    <section class="set-group"><h2>Nachrichten (tagesschau.de)</h2>
+      <div id="setNews" class="switches"></div>
+      <label class="set-row"><span>Bundesland für „Region“</span><select id="setNewsRegion"></select></label>
+      <p class="hint">Dafür ruft dein Browser die Schnittstelle von tagesschau.de auf.</p>
     </section>
     <section class="set-group"><h2>Kino (kino.de)</h2>
       <div id="setKino" class="switches"></div>
@@ -309,6 +324,7 @@
 <script src="js/chat.js"></script>
 <script src="js/wikipedia.js"></script>
 <script src="js/kino.js"></script>
+<script src="js/news.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/pwa.js"></script>
 </body>

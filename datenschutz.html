@@ -19,7 +19,7 @@
   <p>Paul Fodor<br>Buchbergstr. 29/1<br>71735 Eberdingen<br>E-Mail: <a href="mailto:FodorPaul@web.de">FodorPaul@web.de</a></p>
 
   <h2>2. Kurz gesagt</h2>
-  <p>G04ChatBot läuft vollständig in deinem Browser. Es gibt kein Benutzerkonto, keine Cookies, keine Werbung, kein Tracking und keine Analyse-Werkzeuge. Was du eingibst, wird nicht an uns gesendet. Nur wenn „Wissen (Wikipedia)“ eingeschaltet ist, fragt dein Browser bei Wikipedia nach (siehe Punkt 5). Öffnest du das Kino, lädt dein Browser die Webseite kino.de (siehe Punkt 6).</p>
+  <p>G04ChatBot läuft vollständig in deinem Browser. Es gibt kein Benutzerkonto, keine Cookies, keine Werbung, kein Tracking und keine Analyse-Werkzeuge. Was du eingibst, wird nicht an uns gesendet. Nur wenn „Wissen (Wikipedia)“ eingeschaltet ist, fragt dein Browser bei Wikipedia nach (siehe Punkt 5). Sind die Nachrichten eingeschaltet, holt dein Browser Meldungen von tagesschau.de (siehe Punkt 7). Öffnest du das Kino, lädt dein Browser die Webseite kino.de (siehe Punkt 6).</p>
 
   <h2>3. Speicherung auf deinem Gerät</h2>
   <p>Damit die App sich deine Wünsche merkt, speichert sie im lokalen Speicher deines Browsers (localStorage):</p>
@@ -27,7 +27,7 @@
     <li>deine Einstellungen (zum Beispiel ob Rotor aktiv ist),</li>
     <li>deine eigenen Sätze und eigenen Antworten,</li>
     <li>den Chatverlauf, sofern „Chatverlauf speichern“ eingeschaltet ist,</li>
-    <li>welche Sprüche zuletzt gesagt wurden, damit sie sich nicht wiederholen.</li>
+    <li>welche Sprüche und Schlagzeilen zuletzt gesagt wurden, damit sie sich nicht wiederholen.</li>
   </ul>
   <p>Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit in den Einstellungen unter „Daten“ löschen oder über die Browser-Einstellungen entfernen. Damit die App auch offline startet, legt der Browser außerdem die Programmdateien der App in einem Zwischenspeicher ab; darin sind keine persönlichen Daten.</p>
 
@@ -40,10 +40,14 @@
   <h2>6. Kino (kino.de)</h2>
   <p>Wenn du das Kino öffnest (🎬 oben oder im Chat, z. B. „Was läuft im Kino?“), zeigt die App die Webseite kino.de in einem eingebetteten Fenster an. Vorher wird nichts von kino.de geladen. Beim Öffnen ruft dein Browser die Seite direkt bei kino.de auf und überträgt dabei deine IP-Adresse und Browserangaben an den Betreiber von kino.de. Auf kino.de gibt es Werbung, und kino.de kann eigene Cookies setzen und Daten verarbeiten; dafür ist der Betreiber von kino.de verantwortlich, und es gilt dessen Datenschutzerklärung und Einwilligungsabfrage (siehe Impressum und Datenschutz auf <a href="https://www.kino.de" rel="noopener noreferrer">kino.de</a>). Die App selbst übermittelt keine Daten an kino.de und sendet keine Herkunftsadresse mit. Rechtsgrundlage für das Einbinden ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der gewünschten Funktion). Du kannst das Kino in den Einstellungen unter „Kino“ ganz ausschalten.</p>
 
-  <h2>7. Spätere Erweiterungen</h2>
-  <p>Werden weitere Dienste wie eine KI, Nachrichtenquellen oder Karten eingebunden, wird diese Erklärung vorher ergänzt.</p>
+  <h2>7. Nachrichten (tagesschau.de)</h2>
+  <p>Für die Nachrichten (📰 oben, im Chat z. B. „Was gibt es Neues?“ und ab und zu eine Schlagzeile von Rotor) ruft dein Browser direkt die öffentliche Schnittstelle von tagesschau.de auf und lädt die Vorschaubilder von images.tagesschau.de. Verantwortlich dafür ist der Norddeutsche Rundfunk (NDR) für die ARD, Rothenbaumchaussee 132, 20149 Hamburg. Dabei werden deine IP-Adresse und Browserangaben übertragen, außerdem die gewählte Rubrik oder das gewählte Bundesland; deine Chatnachrichten nicht. Die App sendet keine Herkunftsadresse mit. Tippst du auf eine Meldung, öffnet sich tagesschau.de in einem neuen Tab; dort gilt die Datenschutzerklärung von tagesschau.de. Welche Schlagzeilen Rotor schon gesagt hat, merkt sich nur dein Browser. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der gewünschten Funktion). Du kannst die Nachrichten in den Einstellungen unter „Nachrichten“ ausschalten. Die Meldungen gehören der ARD/tagesschau.de.</p>
+  <p>Die Schlagzeilen von n-tv, WELT, FOCUS, BILD sowie PlayStation- und Nintendo-News ruft nicht dein Browser bei diesen Seiten ab. Das erledigt alle 30 Minuten ein automatischer Ablauf bei GitHub, der nur Titel, einen kurzen Anrisstext, die Zeit und den Link speichert. Die App lädt diese Liste dann von GitHub (raw.githubusercontent.com, siehe Punkt 4); dabei werden deine IP-Adresse und Browserangaben an GitHub übertragen. Erst wenn du auf eine Meldung tippst, öffnet sich die jeweilige Seite in einem neuen Tab, und dort gilt deren Datenschutzerklärung. Jede dieser Quellen kannst du in den Einstellungen unter „Nachrichten“ einzeln ausschalten. Die Meldungen gehören den jeweiligen Medien.</p>
 
-  <h2>8. Deine Rechte</h2>
+  <h2>8. Spätere Erweiterungen</h2>
+  <p>Werden weitere Dienste wie eine KI oder Karten eingebunden, wird diese Erklärung vorher ergänzt.</p>
+
+  <h2>9. Deine Rechte</h2>
   <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Da wir selbst keine personenbezogenen Daten von dir speichern, betrifft das vor allem die Verarbeitung durch den Hoster.</p>
 
   <p style="margin-top:28px;font-size:12px;color:var(--muted)">© 2026 Paul FV · G04ChatBot</p>

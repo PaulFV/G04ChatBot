@@ -18,6 +18,10 @@ const WIKI_SWITCHES = [
   ['facts', '📚 Wissen von selbst', 'Ab und zu eine Info aus der Wikipedia: „Schon gewusst?“, Artikel des Tages, was heute geschah.'],
   ['wiki', '🔎 Im Chat nachschlagen', '„Was ist …?“, „Wer war …?“ und „Erzähl was Interessantes“ beantwortet er mit Wikipedia.'],
 ];
+const NEWS_SWITCHES = [
+  ['news', '📰 Nachrichten', 'Nachrichten von tagesschau.de: über 📰 oben und im Chat („Was gibt es Neues?“).'],
+  ['newsAuto', '🗞️ Schlagzeilen von selbst', 'Höchstens alle 15 Minuten sagt Rotor eine neue Schlagzeile.'],
+];
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
 const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
@@ -31,6 +35,9 @@ function drawSettings() {
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
   $('setKino').innerHTML = switchBtn('kino', !!s.kino, '🎬 Kino', 'Kinoprogramm und aktuelle Filme von kino.de, im Chat und über 🎬 oben.');
+  $('setNews').innerHTML = NEWS_SWITCHES.map(([key, label, hint]) => switchBtn(key, s[key] !== false, label, hint)).join('')
+    + NEWS_FEEDS.map(([key, label]) => switchBtn('src:' + key, newsFeedOn(key), label, key === 'ps5' ? 'PlayStation-News (PS5)' : key === 'nintendo' ? 'Nintendo-News (Switch)' : `Schlagzeilen von ${label}`)).join('');
+  $('setNewsRegion').innerHTML = NEWS_REGIONS.map((name, i) => `<option value="${i + 1}"${newsRegion() === i + 1 ? ' selected' : ''}>${name}</option>`).join('');
   $('setWiki').innerHTML = WIKI_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   $('setKinds').innerHTML = Object.entries(RB_SAYINGS).map(([kind, {label, list}]) =>
     switchBtn('kind:' + kind, sayingOn(kind), label, `${list.length} Sprüche`)).join('');
@@ -56,7 +63,7 @@ function drawAnswers() {
 function showSettings(open) {
   $('settingsWin').hidden = !open;
   $('settingsBtn').setAttribute('aria-expanded', open);
-  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); showKino(false); drawSettings(); }
+  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); showKino(false); showNews(false); drawSettings(); }
 }
 
 $('settingsBtn').onclick = () => showSettings($('settingsWin').hidden);
@@ -70,6 +77,7 @@ $('settingsWin').addEventListener('click', e => {
   if (sw) {
     const key = sw.dataset.key, on = sw.getAttribute('aria-pressed') !== 'true';
     if (key.startsWith('kind:')) rotorSet('kinds', {...rotorSettings().kinds, [key.slice(5)]: on});
+    else if (key.startsWith('src:')) rotorSet('newsSrc', {...(rotorSettings().newsSrc || {}), [key.slice(4)]: on});
     else {
       rotorSet(key, on);
       if (key === 'keepChat' && !on) store.set('chatLog', []);
@@ -84,6 +92,7 @@ $('settingsWin').addEventListener('click', e => {
   const delA = e.target.closest('[data-del-answer]');
   if (delA) { store.set('ownAnswers', ownAnswers().filter((_, i) => i !== +delA.dataset.delAnswer)); return drawAnswers(); }
 });
+$('setNewsRegion').onchange = e => rotorSet('newsRegion', +e.target.value);
 $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };

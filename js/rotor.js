@@ -17,6 +17,10 @@ const RB_DEFAULTS = {
   facts: true,       // ab und zu eine Info aus der Wikipedia
   wiki: true,        // im Chat bei Wikipedia nachschlagen
   kino: true,        // Kino: kino.de im Fenster
+  news: true,        // Nachrichten von tagesschau.de
+  newsAuto: true,    // ab und zu eine Schlagzeile in der Sprechblase
+  newsRegion: 1,     // Bundesland für „Region“, 1 = Baden-Württemberg
+  newsSrc: {},       // weitere Quellen: {bild: false} schaltet BILD aus
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
@@ -31,6 +35,7 @@ function applyRotorSettings() {
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
   if (typeof applyKino === 'function') applyKino();
+  if (typeof applyNews === 'function') applyNews();
   if (typeof rbMusicStop === 'function') { if (!rotorMusicOn() && !rbParty) rbMusicStop(); if (!rotorVoiceOn()) rbHush(); }
 }
 
@@ -124,8 +129,9 @@ setInterval(() => {
   if (!s.active || !s.bubbles || !s.auto || robotSleeping() || document.hidden || rbChatting() || !$('settingsWin').hidden) return;
   if (typeof prepareFact === 'function') prepareFact();
   if (!$('robotSay').hidden || rbTalking() || rbParty || !rbQuietFor(sayGap)) return;
-  // eine Wikipedia-Info, wenn sie dran und schon geholt ist, sonst ein Spruch
-  if (typeof factReady !== 'undefined' && factReady && Date.now() >= factAt) sayFact(); else sayNext();
+  // eine neue Schlagzeile oder eine Wikipedia-Info, wenn sie dran und schon geholt ist, sonst ein Spruch
+  if (typeof newsPending !== 'undefined' && newsPending && $('newsWin').hidden) sayNews();
+  else if (typeof factReady !== 'undefined' && factReady && Date.now() >= factAt) sayFact(); else sayNext();
 }, 2000);
 
 /* ---------- Antippen ----------

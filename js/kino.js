@@ -20,6 +20,7 @@ function showKino(open, page = null) {
   hideSay();
   if (!$('settingsWin').hidden) showSettings(false);
   if (!$('chatWin').hidden) showChat(false);
+  if (typeof showNews === 'function' && !$('newsWin').hidden) showNews(false);
   drawKino(page || kinoPageNow);
 }
 
