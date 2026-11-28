@@ -9,7 +9,7 @@ const BOARDS = {
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
 const BOARD_NAMES = {kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
-let boardKind = 'sport', boardTab = 'ts:sport';
+let boardKind = 'sport', boardTab = 'ts:sport', boardFrom = '';
 const boardFor = {};   // zuletzt gewählte Rubrik je Kachel
 const moneyFmt = (n, cur = 'EUR', digits) => n == null ? '–' : n.toLocaleString('de-DE', {style: cur ? 'currency' : 'decimal', currency: cur || undefined, minimumFractionDigits: digits ?? (n < 1 ? 4 : 2), maximumFractionDigits: digits ?? (n < 1 ? 4 : 2)});
 const moneyChange = c => c == null ? '' : `<em class="${c >= 0 ? 'up' : 'down'}">${c >= 0 ? '▲' : '▼'} ${Math.abs(c).toLocaleString('de-DE', {maximumFractionDigits: 2, minimumFractionDigits: 2})} %</em>`;
@@ -28,6 +28,7 @@ async function boardNews(key) {
   if (key.startsWith('ts:')) return newsGet(key.slice(3));
   const src = (await moneyData()).sources?.[key];
   if (!src) throw new Error((BOARD_NAMES[key] || key) + ' hat beim letzten Abruf nicht geantwortet');
+  boardFrom = src.from ? new URL(src.from).hostname.replace(/^(www|rss|newsfeed)\./, '') : '';
   return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: '', breaking: false}));
 }
 let coinsCache = null;
@@ -71,7 +72,7 @@ async function drawBoard(tab = boardTab) {
         ${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
         <span><small>${esc(n.top)}${n.top ? ' · ' : ''}${newsTime(n.date)}</small><b>${esc(n.title)}</b>${n.text ? `<span>${esc(n.text)}</span>` : ''}</span></a>`).join('')
         : '<p class="hint">Hier gibt es gerade keine Meldungen.</p>';
-      note.textContent = `Quelle: ${tab.startsWith('ts:') ? 'tagesschau.de (ARD)' : BOARD_NAMES[tab]}. Tippe auf eine Meldung, um sie dort zu lesen.`;
+      note.textContent = `Quelle: ${tab.startsWith('ts:') ? 'tagesschau.de (ARD)' : boardFrom || BOARD_NAMES[tab]}. Tippe auf eine Meldung, um sie dort zu lesen.`;
     }
     box.scrollTop = 0;
   } catch (err) { box.innerHTML = `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; }
