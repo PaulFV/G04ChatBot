@@ -62,8 +62,10 @@ async function pageImage(url) {
     if (!r.ok) { if (!pageImage.told) { pageImage.told = 1; console.log(`  Seite ${url}: ${r.status}`); } return ''; }
     const html = (await r.text()).slice(0, 300000);
     const m = html.match(/<meta[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
-    return httpsUrl(m?.[1]);
-  } catch { return ''; }
+    const u = httpsUrl(m?.[1]);
+    if (!u && !pageImage.told) { pageImage.told = 1; console.log(`  Seite ${url}: kein og:image (${html.length} Zeichen, ${(html.match(/<meta[^>]*image[^>]*>/i) || ['-'])[0].slice(0, 160)})`); }
+    return u;
+  } catch (err) { if (!pageImage.told) { pageImage.told = 1; console.log(`  Seite ${url}: ${err.message}`); } return ''; }
 }
 
 const out = {saved: new Date().toISOString(), sources: {}};
@@ -127,8 +129,9 @@ for (const lg of LEAGUES) {
     const table = entries.map(e => ({rank: stat(e, 'rank'), team: e.team?.shortDisplayName || e.team?.displayName, logo: e.team?.logos?.[0]?.href || '', played: stat(e, 'gamesPlayed'), diff: stat(e, 'pointDifferential'), points: stat(e, 'points')}))
       .filter(r => r.team).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     const now = new Date(), from = new Date(now - 14 * 864e5);
-    const sb = await espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${ymd(from)}-${ymd(now)}`).catch(err => { console.log(`Fußball ${lg} Ergebnisse: ${err.message}`); return {}; });
-    const games = (sb.events || []).filter(e => e.status?.type?.completed).map(e => {
+    const days = Array.from({length: 12}, (_, i) => ymd(new Date(now - i * 864e5)));
+    const evs = (await Promise.all(days.map(d => espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`).catch(err => { if (d === days[0]) console.log(`Fußball ${lg} Ergebnisse: ${err.message}`); return {}; })))).flatMap(sb => sb.events || []);
+    const games = evs.filter(e => e.status?.type?.completed).map(e => {
       const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
       return {home: h?.team?.shortDisplayName || h?.team?.displayName, away: a?.team?.shortDisplayName || a?.team?.displayName, hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
     }).filter(g => g.home && g.away).sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 20);
