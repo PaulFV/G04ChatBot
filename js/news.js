@@ -22,6 +22,8 @@ const newsCache = {};
 
 const newsUrl = tab => tab === 'top' ? NEWS_API + 'homepage/'
   : tab === 'region' ? `${NEWS_API}news/?regions=${newsRegion()}` : `${NEWS_API}news/?ressort=${tab}`;
+// Quellen ohne Bilder im Feed (kicker, transfermarkt): ein passendes Bild aus der App
+const feedPic = key => 'icons/tiles/' + ({kicker: 'sport', sportschau: 'sport', sport1: 'sport', boerse: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
 async function newsFeed(key) {
   const hit = newsCache.feeds;
   let data = hit && Date.now() - hit.at < NEWS_KEEP_MS ? hit.data : null;
@@ -33,7 +35,7 @@ async function newsFeed(key) {
   }
   const src = data.sources?.[key];
   if (!src) throw new Error((NEWS_FEEDS.find(f => f[0] === key) || [, key])[1] + ' hat beim letzten Abruf nicht geantwortet');
-  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || '', breaking: false}));
+  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || feedPic(key), breaking: false}));
 }
 async function newsGet(tab) {
   if (isFeed(tab)) return newsFeed(tab);

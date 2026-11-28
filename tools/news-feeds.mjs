@@ -117,6 +117,8 @@ try {   // Bitvavo: nur öffentliche Kurse (Ersatz, falls der Browser Bitvavo ni
 
 // ---------- Fußball: ganze Tabellen und letzte Ergebnisse (ESPN, ohne Schlüssel) ----------
 const LEAGUES = ['ger.1', 'ger.2', 'eng.1', 'esp.1', 'ita.1', 'fra.1', 'uefa.champions'];
+const DE_NAMES = {'Cologne': 'Köln', 'Bayern Munich': 'Bayern München', 'Munich': 'München', 'Nuremberg': 'Nürnberg', 'Hanover': 'Hannover', 'Fortuna Dusseldorf': 'Fortuna Düsseldorf', 'Dusseldorf': 'Düsseldorf', 'Munster': 'Münster', 'Furth': 'Fürth', 'Greuther Furth': 'Greuther Fürth', 'Saarbrucken': 'Saarbrücken', 'Borussia Monchengladbach': 'Mönchengladbach', "M'gladbach": 'Mönchengladbach', 'Monchengladbach': 'Mönchengladbach', 'Bayer Leverkusen': 'Leverkusen', 'Inter Milan': 'Inter Mailand', 'AC Milan': 'AC Mailand', 'Rome': 'Rom', 'Naples': 'Neapel', 'Seville': 'Sevilla', 'Lisbon': 'Lissabon'};
+const deName = n => DE_NAMES[n] || n;
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const espn = async url => { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(15000)}); if (!r.ok) throw new Error(`${r.status} bei ${url.split('/soccer/')[1]}: ${(await r.text()).slice(0, 150)}`); return r.json(); };
 out.football = {};
@@ -126,14 +128,14 @@ for (const lg of LEAGUES) {
     const groups = st.children?.length ? st.children : [st];
     const entries = groups.flatMap(g => g.standings?.entries || []);
     const stat = (e, n) => e.stats?.find(x => x.name === n || x.type === n.toLowerCase())?.value;
-    const table = entries.map(e => ({rank: stat(e, 'rank'), team: e.team?.shortDisplayName || e.team?.displayName, logo: e.team?.logos?.[0]?.href || '', played: stat(e, 'gamesPlayed'), diff: stat(e, 'pointDifferential'), points: stat(e, 'points')}))
+    const table = entries.map(e => ({rank: stat(e, 'rank'), team: deName(e.team?.shortDisplayName || e.team?.displayName), logo: e.team?.logos?.[0]?.href || '', played: stat(e, 'gamesPlayed'), diff: stat(e, 'pointDifferential'), points: stat(e, 'points')}))
       .filter(r => r.team).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     const now = new Date(), from = new Date(now - 14 * 864e5);
     const days = Array.from({length: 12}, (_, i) => ymd(new Date(now - i * 864e5)));
     const evs = (await Promise.all(days.map(d => espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`).catch(err => { if (d === days[0]) console.log(`Fußball ${lg} Ergebnisse: ${err.message}`); return {}; })))).flatMap(sb => sb.events || []);
     const games = evs.filter(e => e.status?.type?.completed).map(e => {
       const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
-      return {home: h?.team?.shortDisplayName || h?.team?.displayName, away: a?.team?.shortDisplayName || a?.team?.displayName, hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
+      return {home: deName(h?.team?.shortDisplayName || h?.team?.displayName), away: deName(a?.team?.shortDisplayName || a?.team?.displayName), hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
     }).filter(g => g.home && g.away).sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 20);
     out.football[lg] = {table, games};
     console.log(`Fußball ${lg}: Tabelle ${table.length}, Ergebnisse ${games.length}`);
