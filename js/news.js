@@ -162,7 +162,7 @@ function sayNews() {
 // Kachel: die neueste Schlagzeile als Vorschau
 async function newsTilePreview() {
   if (!rotorNewsOn()) return;
-  try { const top = (await newsGet('top'))[0]; if (top) $('newsTileLine').textContent = 'Neu: ' + top.title; } catch { /* dann bleibt der Text */ }
+  try { const top = (await newsGet('top'))[0]; if (top) $('newsTileLine') && ($('newsTileLine').textContent = 'Neu: ' + top.title); } catch { /* dann bleibt der Text */ }
 }
 setTimeout(newsTilePreview, 2500);
 setInterval(() => { if (!document.hidden) newsTilePreview(); }, NEWS_KEEP_MS + 1000);
