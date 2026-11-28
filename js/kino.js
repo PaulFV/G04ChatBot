@@ -1,7 +1,7 @@
 /* G04ChatBot – Kino: zeigt kino.de in einem eigenen Fenster (wie im G04TradingBot).
    kino.de wird erst geladen, wenn das Fenster aufgeht. Abschaltbar in den Einstellungen. */
 const KINO_PAGES = {films: 'https://www.kino.de/filme/aktuell/', times: 'https://www.kino.de/kinoprogramm/'};
-const rotorKinoOn = () => rotorSettings().kino;
+const rotorKinoOn = () => rotorSettings().kino !== false;   // auch an, wenn eine ältere rotor.js noch im Zwischenspeicher liegt
 let kinoPageNow = 'films';
 
 function drawKino(page) {
