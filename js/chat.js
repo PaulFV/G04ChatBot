@@ -87,6 +87,10 @@ const CHAT_SMALLTALK = [
     [() => robotRoom() >= 20 && rotorOn() && !rotorStill() ? (chatMove('moonwalk'), 'Klar! Schau nach unten.') : 'Gerade geht es nicht: Ich brauche etwas Platz, und Bewegung muss an sein.']],
   [/^((kannst du|magst du) (gern |gerne )?tanzen|tanz(st du)?( mal)?( bitte)?|lass uns tanzen)$/, [() => { chatMove('dance'); return 'Na klar, schau mal!'; }]],
   [/^(mach|mache|zeig|zeige)( mal| bitte)? (sport|gymnastik|uebungen|fitness)$/, [() => { chatMove('jacks'); return 'Hampelmann! Eins, zwei, eins, zwei …'; }]],
+  [/^((spiel|spiele|mach|mache)( mal| bitte)?( etwas| was| ein bisschen)? (musik|party|ein lied|lied)( an)?|musik( an| bitte)?|party( machen)?|lass uns feiern)$/,
+    [() => { if (!rotorOn()) return 'Ich bin gerade ausgeschaltet.'; rbChatMove = 'party'; return 'Musik an! 30 Sekunden Party.'; }]],
+  [/^((musik|ton|lied) (aus|stopp|stop)|(stopp|stop|halt)( die)? musik|mach (die )?musik aus)$/, [() => { rbMusicStop(); return 'Musik ist aus.'; }]],
+  [/^(sei (mal )?(still|ruhig|leise)|psst|ruhe|klappe)$/, [() => { rbHush(); return 'Okay, ich bin still.'; }]],
   [/^(spring|huepf)( mal| bitte)?$/, [() => { chatMove('jump'); return 'Hopp!'; }]],
   [/^(wink|winke)( mal| bitte)?$/, [() => { chatMove('wave'); return 'Hallo-ho!'; }]],
   [/^(dreh dich|dreh)( mal| bitte)?$/, [() => { chatMove('spin'); return 'Einmal rundherum!'; }]],
@@ -99,12 +103,15 @@ const CHAT_TOPICS = [
   [['motivier', 'motivation', 'mut', 'aufbauen'], () => chatSaying('motivation')],
   [['trocken', 'schlagfertig'], () => chatSaying('dry')],
   [['hilfe', 'help', 'anleitung', 'bedienung', 'was kann'], () => CHAT_HELP],
-  [['einstellung', 'option', 'abschalt', 'ausschalt', 'ausmachen', 'leiser', 'ruhig'], () => 'In den ⚙️ Einstellungen (oben rechts) kannst du alles ein- und ausschalten: mich selbst, die Sprechblasen, wie oft ich rede, Bewegung, jede Sorte Sprüche, eigene Sätze und eigene Antworten.'],
+  [['einstellung', 'option', 'abschalt', 'ausschalt', 'ausmachen', 'leiser', '=ton', 'stimme', 'lautstaerke'], () => 'In den ⚙️ Einstellungen (oben rechts) kannst du alles ein- und ausschalten: mich selbst, Töne, Musik, meine Stimme, die Sprechblasen, wie oft ich rede, Bewegung, jede Sorte Sprüche, eigene Sätze und eigene Antworten.'],
   [['eigene saetze', 'eigenen satz', 'satz hinzu', 'beibringen', 'lernen', 'eigene antwort'], () => 'Eigene Sätze und Antworten legst du in den ⚙️ Einstellungen an. Sie bleiben nur in diesem Browser gespeichert.'],
   [['datenschutz', 'daten', 'speicher', 'privat', 'cookie'], () => 'Alles, was du hier eingibst, bleibt in deinem Browser. Es gibt kein Konto, keine Cookies und kein Tracking. Mehr steht in der Datenschutzerklärung unten auf der Seite.'],
   [['installier', 'app', 'startbildschirm', 'homescreen'], () => 'Du kannst mich als App installieren: am Handy im Browsermenü „Zum Startbildschirm hinzufügen“, am PC über das Installieren-Symbol in der Adresszeile.'],
   [['schlaf', 'muede', 'nickerchen'], () => 'Ab und zu mache ich ein Nickerchen, davor Liegestütze und danach Gymnastik. Antippen weckt mich.'],
 ];
+// Antwort zum Vorlesen: Zeilen werden zu Sätzen, Zeichen zum Anschauen fallen weg
+const chatSpeech = text => text.split('\n').map(line => line.replace(/^\s*(•|\d+\.)\s*/, '').trim()).filter(Boolean)
+  .map(line => /[.!?:]$/.test(line) ? line : line + '.').join(' ').replace(/\s*→\s*/g, ', dann ').replace(/[✕„“”"⚙️💬]/gu, '');
 const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: dieser Chat\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
 
 function chatSaying(kind) {
@@ -121,6 +128,7 @@ function chatRunMove() {
   rbExplainUntil = 0;
   const now = performance.now();
   rbMotion.walk = rbMotion.action = null; rbMotion.queue = []; rbMotion.face = 0; rbMotion.quick = true;
+  if (name === 'party') { rbMotion.chatShow = false; return rbTuneParty(); }
   if (name === 'moonwalk') { rbMotion.queue = [{to: .05}, {to: .95, moon: true}, {act: 'spin'}, {act: 'bow'}]; rbMotion.next = now + 300; }
   else robotAct(name, now + 200);
   rbMotion.chatShow = true;
@@ -145,7 +153,7 @@ function chatAnswer(question) {
 }
 
 /* ---------- Chatfenster ---------- */
-const CHAT_CHIPS = ['Erzähl einen Witz', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Wer bist du?', 'Hilfe'];
+const CHAT_CHIPS = ['Erzähl einen Witz', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Wer bist du?', 'Hilfe'];
 const CHAT_GREETING = 'Hallo! Ich bin Rotor. Frag mich etwas, oder tipp unten auf eine Idee.';
 const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten
@@ -173,13 +181,16 @@ async function chatAsk(question) {
     // später: KI, Wikipedia, Kino, News … (der Reihe nach, bis eine Quelle antwortet)
     for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); }
   } catch (err) { console.error(err); }
-  chatAdd('bot', answer || CHAT_UNKNOWN + CHAT_TEACH);
+  answer ||= CHAT_UNKNOWN + CHAT_TEACH;
+  chatAdd('bot', answer);
+  if (!$('chatWin').hidden && !rbChatMove) rbSpeak(chatSpeech(answer));
   chatRunMove();
 }
 function showChat(open) {
   $('chatWin').hidden = !open;
   if (!open) {
     rbExplainUntil = 0;
+    rbHush();
     return;
   }
   rbGreeted = true;

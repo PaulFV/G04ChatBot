@@ -9,6 +9,11 @@ const SWITCHES = [   // [Schlüssel, Name, Erklärung]
   ['own', '✍️ Eigene Sätze mitsagen', 'Deine Sätze von unten mischt er unter seine Sprüche.'],
   ['keepChat', '💾 Chatverlauf speichern', 'An: Der Chat ist beim nächsten Öffnen noch da.'],
 ];
+const SOUND_SWITCHES = [
+  ['sound', '🔊 Töne', 'Kurze Pieptöne, wenn er spricht oder aufwacht.'],
+  ['music', '🎵 Musik', 'Musik beim Tanzen, beim Sport und zum Einschlafen.'],
+  ['voice', '🗣️ Stimme', 'Er liest vor, was er sagt. Nur mit Stimmen auf deinem Gerät.'],
+];
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
 const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
@@ -20,6 +25,8 @@ function drawSettings() {
   const s = rotorSettings();
   $('setSwitches').innerHTML = SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
+  $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
+  drawVoicePick();
   $('setKinds').innerHTML = Object.entries(RB_SAYINGS).map(([kind, {label, list}]) =>
     switchBtn('kind:' + kind, sayingOn(kind), label, `${list.length} Sprüche`)).join('');
   drawPhrases();
@@ -62,6 +69,8 @@ $('settingsWin').addEventListener('click', e => {
       rotorSet(key, on);
       if (key === 'keepChat' && !on) store.set('chatLog', []);
       if (key === 'active' && on) setTimeout(() => say('Da bin ich wieder!'), 400);
+      if (key === 'sound' && on) { rbAudioReady(); setTimeout(() => rbSound('say', .1), 50); }
+      if (key === 'voice' && on) rbTryVoice();
     }
     return drawSettings();
   }
@@ -71,6 +80,10 @@ $('settingsWin').addEventListener('click', e => {
   if (delA) { store.set('ownAnswers', ownAnswers().filter((_, i) => i !== +delA.dataset.delAnswer)); return drawAnswers(); }
 });
 $('setPause').onchange = e => rotorSet('pause', +e.target.value);
+$('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
+$('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
+$('voiceTry').onclick = () => rbTryVoice();
+$('musicTry').onclick = () => { showSettings(false); rbTuneParty(); };
 
 // Eigene Sätze
 $('phraseForm').addEventListener('submit', e => {

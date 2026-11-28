@@ -10,6 +10,10 @@ const RB_DEFAULTS = {
   pause: 0,          // Sekunden zwischen zwei Sprüchen, 0 = automatisch
   own: true,         // eigene Sätze mitsagen
   keepChat: true,    // Chatverlauf in diesem Browser speichern
+  sound: true,       // Töne (Piep beim Sprechen, Aufwachen …)
+  music: true,       // Musik beim Tanzen, Sport und Schlafen
+  voice: true,       // Stimme: liest vor, was er sagt
+  voiceName: '',     // gewählte Stimme, leer = automatisch
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
@@ -23,6 +27,7 @@ function applyRotorSettings() {
   document.documentElement.classList.toggle('rotor-off', !rotorOn());
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
+  if (typeof rbMusicStop === 'function') { if (!rotorMusicOn() && !rbParty) rbMusicStop(); if (!rotorVoiceOn()) rbHush(); }
 }
 
 /* ---------- Sprüche ---------- */
@@ -75,10 +80,18 @@ function say(text) {
   sayLasts = Math.min(13000, Math.max(SAY_FOR_MS, 4000 + text.length * 60));
   // bei einem Witz freut er sich ein bisschen mit
   if (kindOf(text) === 'jokes') { $('robot').classList.add('happy'); setTimeout(() => $('robot').classList.remove('happy'), sayLasts + 3000); }
+  rbSound('say');
+  if (rbSpeak(text, true)) sayLasts = Math.min(30000, 3000 + text.length * 95);   // liest er vor, bleibt die Blase länger
   clearTimeout(sayTimer);
-  sayTimer = setTimeout(hideSay, sayLasts);
+  sayTimer = setTimeout(expireSay, sayLasts);
 }
-function hideSay() { $('robotSay').hidden = true; }
+// die geschätzte Zeit ist um: liest er noch vor, bleibt die Blase, bis er fertig ist
+function expireSay() { if (rbVoiceNow?.bubble && rbTalking()) sayTimer = setTimeout(expireSay, 400); else hideSay(); }
+// Blase weg heißt auch: nicht weiterreden
+function hideSay() {
+  if (rbVoiceNow?.bubble && !$('robotSay').hidden) rbHush();
+  $('robotSay').hidden = true;
+}
 
 const RB_HELLO = ['Hallo! Ich bin Rotor. Tipp mich einmal an, dann erzähle ich dir was. Zweimal antippen öffnet den Chat.', 'Da bin ich wieder! Einmal antippen: ein Spruch. Zweimal: Chat.'];
 function greetFirst() { rbGreeted = true; say(RB_HELLO[store.get('visits', 0) > 1 ? 1 : 0]); }
@@ -105,7 +118,7 @@ function pickOwn(list) {
 setInterval(() => {
   const s = rotorSettings();
   if (!s.active || !s.bubbles || !s.auto || robotSleeping() || document.hidden || rbChatting() || !$('settingsWin').hidden) return;
-  if ($('robotSay').hidden && rbQuietFor(sayGap)) sayNext();
+  if ($('robotSay').hidden && !rbTalking() && !rbParty && rbQuietFor(sayGap)) sayNext();
 }, 2000);
 
 /* ---------- Antippen ----------
@@ -128,4 +141,5 @@ rbMotion.thumbAt = performance.now() + 45000;   // zuerst losgehen, nicht gleich
 rbMotion.napAt = performance.now() + 600000 + Math.random() * 300000;   // etwa alle 10 bis 15 Minuten ein Nickerchen
 applyRotorSettings();
 setTimeout(() => { if (rotorInfosOn()) greetFirst(); }, 1800);
-requestAnimationFrame(robotFrame);
+// erst loslegen, wenn alle Teile geladen sind
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(robotFrame)); else requestAnimationFrame(robotFrame);

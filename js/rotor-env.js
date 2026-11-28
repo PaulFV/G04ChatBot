@@ -20,19 +20,17 @@ const rbSmoother = v => { const t = rbClamp(v); return t * t * t * (t * (t * 6 -
 const rbBounce = () => 0, rbRageStomp = () => ({hit: 0});
 const RB_RAGE = {up: .11, land: .8}, RB_LEAP_FROM = .24, RB_LEAP_TO = .74;
 
-// Musik und Töne: noch nicht dabei
-let rbParty = false, partyStep = 0, rbSong = null;
-const RB_PARTY = ['dance'];
-const rbMusicFor = () => {}, rbMusicStop = () => {}, rbSound = () => {};
+// Party: so lange die Musik läuft, tanzt er eine Bewegung nach der anderen (Ton steht in rotor-sound.js)
+let rbParty = false, partyStep = 0;
+const RB_PARTY = ['groove', 'disco', 'sway', 'twist', 'robot', 'spin', 'jump', 'groove', 'clap'];
 
 // Ausflüge zu Stellen auf der Seite (gab es im TradingBot fürs Depot): hier nicht nötig
 const rbTrip = {k: 0, goal: null, x: 0, y: 0, scale: 1, pending: null};
 const stepDepotTrip = () => null, endDepotTrip = () => {};
 const nearBell = () => false, sayBell = () => {};
 
-// Schnellmenü und Stimme folgen später
+// Schnellmenü folgt später
 const quickOpen = () => false;
-const rbTalking = () => false;
 
 /* Beim Chatten bleibt er bei dir: er läuft und turnt nicht, sondern steht da und erklärt dir seine Antwort.
    Nur was du im Chat ausdrücklich wünschst (tanzen, Moonwalk …), macht er auch jetzt. */
