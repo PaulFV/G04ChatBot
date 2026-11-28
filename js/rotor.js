@@ -15,6 +15,7 @@ const RB_DEFAULTS = {
   music: true,       // Musik beim Tanzen, Sport und Schlafen
   voice: true,       // Stimme: liest vor, was er sagt
   voiceName: '',     // gewählte Stimme, leer = automatisch
+  mic: true,         // Spracheingabe: Mikrofon-Knopf im Chat
   facts: true,       // ab und zu eine Info aus der Wikipedia
   wiki: true,        // im Chat bei Wikipedia nachschlagen
   kino: true,        // Kino: kino.de im Fenster

@@ -42,12 +42,18 @@ function stayForChat(now) {
 
 // Glocke: Benachrichtigungen des Browsers (Schalter in menu.js)
 const notifyOn = () => store.get('notify', false) === true && 'Notification' in window && Notification.permission === 'granted';
-function rbNotify(title, body, url) {
-  if (!notifyOn()) return;
+// Handy, Tablet, iPad (als App auf dem Home-Bildschirm): nur über den Service Worker; am PC geht auch der direkte Weg
+async function rbNotify(title, body, url, force = false) {
+  if (!force && !notifyOn()) return;
+  const options = {body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'g04chatbot-' + (url || body), data: {url: url || ''}};
   try {
-    const n = new Notification(title, {body, icon: 'icons/icon-192.png', tag: 'g04chatbot-' + (url || body)});
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) return await reg.showNotification(title, options);
+  } catch { /* dann direkt */ }
+  try {
+    const n = new Notification(title, options);
     n.onclick = () => { window.focus(); if (url) window.open(url, '_blank', 'noopener'); n.close(); };
-  } catch { /* manche Handys erlauben das nur über den Service Worker: dann eben nicht */ }
+  } catch { /* geht in diesem Browser nicht */ }
 }
 
 // Weitere Antwortquellen für den Chat (später: KI, Wikipedia, Kino, News …).

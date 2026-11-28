@@ -3,7 +3,7 @@
 /* ---------- Seitenmenü ---------- */
 function setDrawer(open) {
   const wasOpen = $('drawer').classList.contains('is-open');
-  if (open) $('drawerNotify').textContent = notifyOn() ? '📣 Benachrichtigungen an' : '📣 Benachrichtigungen aus';
+  if (open) $('drawerNotify').textContent = notifyOn() ? '📣 Mitteilungen an' : '📣 Mitteilungen aus';
   $('drawer').classList.toggle('is-open', open);
   $('scrim').hidden = !open;
   document.body.style.overflow = open ? 'hidden' : '';
@@ -75,12 +75,19 @@ drawSpeaker();
 
 /* ---------- Benachrichtigungen des Browsers (im Menü) ----------
    An: Ist die Seite im Hintergrund, meldet Rotor neue Schlagzeilen als Benachrichtigung. */
-const drawNotify = () => { $('drawerNotify').textContent = notifyOn() ? '📣 Benachrichtigungen an' : '📣 Benachrichtigungen aus'; };
+const drawNotify = () => { $('drawerNotify').textContent = $('setNotify').textContent = notifyOn() ? '📣 Mitteilungen an' : '📣 Mitteilungen aus'; };
+$('setNotify').onclick = () => toggleNotify();
+drawNotify();
 async function toggleNotify() {
-  if (!('Notification' in window)) return say('Dieser Browser kann keine Benachrichtigungen zeigen. Am iPhone geht das nur, wenn die App auf dem Home-Bildschirm liegt.');
-  if (notifyOn()) { store.set('notify', false); drawNotify(); return say('Benachrichtigungen sind aus.'); }
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (!('Notification' in window)) return say(apple && !installed
+    ? 'Am iPhone und iPad gehen Mitteilungen nur, wenn die App auf dem Home-Bildschirm liegt: in Safari auf Teilen ⬆️ tippen, dann „Zum Home-Bildschirm“. Danach die App von dort öffnen und hier nochmal tippen.'
+    : 'Dieser Browser kann keine Mitteilungen zeigen.');
+  if (notifyOn()) { store.set('notify', false); drawNotify(); return say('Mitteilungen sind aus.'); }
   const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   store.set('notify', perm === 'granted');
   drawNotify();
-  say(perm === 'granted' ? 'Benachrichtigungen sind an. Bist du in einem anderen Fenster, melde ich dir neue Schlagzeilen.' : 'Der Browser hat Benachrichtigungen nicht erlaubt. Du kannst das in den Website-Einstellungen ändern.');
+  say(perm === 'granted' ? 'Mitteilungen sind an. Ist die App im Hintergrund, melde ich dir neue Schlagzeilen.' : 'Mitteilungen sind nicht erlaubt. Du kannst das in den Einstellungen des Browsers (am iPhone: Einstellungen → Mitteilungen → G04ChatBot) ändern.');
+  if (perm === 'granted') rbNotify('🤖 Rotor', 'So sehen meine Mitteilungen aus. 👋', '', true);
 }

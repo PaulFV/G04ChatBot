@@ -128,6 +128,10 @@ button,input,select,textarea{font:inherit}
 #chatInput{flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.7);color:#fff;font-size:16px}
 #chatForm button{flex:none;width:42px;display:grid;place-items:center;border:0;border-radius:12px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3b8dff,#1d55c4)}
 #chatForm svg{width:20px;height:20px}
+#chatForm .mic{font-size:19px;background:linear-gradient(180deg,#3a4677,#222b55);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a1026}
+#chatForm .mic[hidden]{display:none}
+#chatForm .mic.on{background:linear-gradient(180deg,#ff4d6d,#c41d3f);box-shadow:0 0 0 0 rgba(255,77,109,.7);animation:micPulse 1.2s infinite}
+@keyframes micPulse{70%{box-shadow:0 0 0 10px rgba(255,77,109,0)}100%{box-shadow:0 0 0 0 rgba(255,77,109,0)}}
 
 /* Einstellungen */
 .set-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px;align-content:start;padding-right:2px}

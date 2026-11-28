@@ -41,7 +41,8 @@
     <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settingsWin">⚙️ Einstellungen</button>
     <button type="button" id="chatBtn">🤖 Rotor fragen</button>
     <button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpWin">❓ Hilfe</button>
-    <button type="button" id="drawerNotify">📣 Benachrichtigungen aus</button>
+    <button type="button" id="drawerTalk" hidden>🎤 Mit Rotor sprechen</button>
+    <button type="button" id="drawerNotify">📣 Mitteilungen aus</button>
     <a class="drawer-link" href="https://github.com/PaulFV/G04ChatBot/releases/download/desktop-latest/G04-Rotor-Windows.zip" target="_blank" rel="noopener noreferrer">🖥️ Rotor für den Windows-Desktop</a>
   </div>
   <div class="drawer-foot">© 2026 Paul FV · G04ChatBot · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></div>
@@ -76,7 +77,7 @@
     <div id="chatChips"></div>
     <button type="button" class="chip-arrow" id="chipsNext" aria-label="Weitere Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
+  <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="button" id="micBtn" class="mic" aria-pressed="false" aria-label="Mit Rotor sprechen" title="Mit Rotor sprechen" hidden>🎤</button><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
 </div>
 
 <div id="helpWin" role="dialog" aria-label="Hilfe" hidden>
@@ -171,6 +172,10 @@
       <label class="set-row"><span>Stimme</span><select id="rotorVoicePick" aria-label="Stimme wählen"></select></label>
       <p class="hint" id="rotorVoiceHint"></p>
       <div class="data-btns"><button type="button" id="soundTry" class="small-btn">🔔 Ton testen</button><button type="button" id="voiceTry" class="small-btn">🗣️ Stimme testen</button><button type="button" id="musicTry" class="small-btn">🎵 30 s Party</button></div>
+    </section>
+    <section class="set-group"><h2>Mitteilungen</h2>
+      <div class="data-btns"><button type="button" id="setNotify" class="small-btn">📣 Mitteilungen aus</button></div>
+      <p class="hint">An: Ist die App im Hintergrund, meldet Rotor neue Schlagzeilen als Mitteilung (am PC, Handy und Tablet). Am iPhone und iPad nur, wenn die App auf dem Home-Bildschirm liegt (Safari: Teilen ⬆️ → „Zum Home-Bildschirm“). Ist die App ganz geschlossen, kommen keine Mitteilungen.</p>
     </section>
     <section class="set-group"><h2>Nachrichten (tagesschau.de)</h2>
       <div id="setNews" class="switches"></div>
@@ -431,6 +436,7 @@
 <script src="js/ki.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/menu.js"></script>
+<script src="js/listen.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

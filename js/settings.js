@@ -14,6 +14,7 @@ const SOUND_SWITCHES = [
   ['sound', '🔊 Töne', 'Kurze Pieptöne, wenn er spricht oder aufwacht.'],
   ['music', '🎵 Musik', 'Musik beim Tanzen, beim Sport und zum Einschlafen.'],
   ['voice', '🗣️ Stimme', 'Er liest vor, was er sagt. Nur mit Stimmen auf deinem Gerät.'],
+  ['mic', '🎤 Spracheingabe', 'Knopf 🎤 im Chat: mit Rotor sprechen, er antwortet laut. Der Browser fragt einmal nach dem Mikrofon. Geht in Chrome, Edge und Safari.'],
 ];
 const WIKI_SWITCHES = [
   ['facts', '📚 Wissen von selbst', 'Ab und zu eine Info aus der Wikipedia: „Schon gewusst?“, Artikel des Tages, was heute geschah.'],
@@ -121,6 +122,7 @@ $('settingsWin').addEventListener('click', e => {
       if (key === 'active' && on) setTimeout(() => say('Da bin ich wieder!'), 400);
       if (key === 'sound' && on) { rbAudioReady(); setTimeout(() => rbSound('say', .1), 50); }
       if (key === 'voice' && on) rbTryVoice();
+      if (key === 'mic' && typeof drawMic === 'function') drawMic();
     }
     return drawSettings();
   }

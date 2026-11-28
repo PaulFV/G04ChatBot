@@ -4,7 +4,7 @@
    Browser erlauben Ton erst, nachdem man einmal irgendwo getippt oder geklickt hat. */
 const rotorSoundOn = () => rotorOn() && rotorSettings().sound;
 const rotorMusicOn = () => rotorOn() && rotorSettings().music;
-const rotorVoiceOn = () => rotorOn() && rotorSettings().voice;
+const rotorVoiceOn = () => rotorOn() && (rotorSettings().voice || window.rbHeardAsk === true);   // per Mikrofon gefragt: immer vorlesen
 const rotorMuted = () => rotorSettings().muted === true;   // Ton ganz aus (Schnellmenü)
 const rbPickedName = () => rotorSettings().voiceName || '';
 

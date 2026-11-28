@@ -1,8 +1,8 @@
 /* G04ChatBot – Service Worker: App startet auch offline. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = 'g04chatbot-v17';
+const VERSION = 'g04chatbot-v19';
 const FILES = ['./', './index.html', './datenschutz.html', './impressum.html', './manifest.webmanifest',
   './css/app.css', './css/rotor.css',
-  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-mega.js', './js/rotor-quick.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/maps.js', './js/ki.js', './js/settings.js', './js/menu.js', './js/pwa.js',
+  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-mega.js', './js/rotor-quick.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/maps.js', './js/ki.js', './js/settings.js', './js/menu.js', './js/listen.js', './js/pwa.js',
   './icons/icon-32.png', './icons/tiles/chat.svg', './icons/tiles/news.svg', './icons/tiles/kino.svg', './icons/tiles/karte.svg', './icons/tiles/wissen.svg', './icons/tiles/party.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -15,4 +15,15 @@ self.addEventListener('fetch', e => {
     if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true})));
+});
+
+// Tippen auf eine Mitteilung: die App nach vorn holen, bei Schlagzeilen den Artikel öffnen
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = e.notification.data?.url;
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    if (url) return self.clients.openWindow(url);
+    const app = list.find(c => 'focus' in c);
+    return app ? app.focus() : self.clients.openWindow('./');
+  }));
 });
