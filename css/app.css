@@ -167,3 +167,4 @@ select,.own-new input,.own-answer input,.own-answer textarea{min-width:0;padding
 .back{display:inline-block;margin-bottom:16px}
 .chat-msg.wait{opacity:.7;font-style:italic}
 .set-row[hidden]{display:none}
+a.small-btn{display:inline-block;text-decoration:none}

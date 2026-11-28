@@ -1,0 +1,29 @@
+{
+  "name": "g04-rotor-desktop",
+  "productName": "G04 Rotor",
+  "version": "1.0.0",
+  "description": "Rotor aus G04ChatBot frei auf dem Windows-Desktop",
+  "author": "Paul FV",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "copy-web": "node copy-web.mjs",
+    "start": "node copy-web.mjs && electron .",
+    "dist": "node copy-web.mjs && electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "de.paulfv.g04rotor",
+    "productName": "G04 Rotor",
+    "copyright": "© 2026 Paul FV",
+    "directories": {"output": "dist", "buildResources": "build"},
+    "files": ["main.js", "preload.js", "renderer/**/*", "package.json"],
+    "win": {"icon": "renderer/web/icons/icon-512.png", "artifactName": "G04-Rotor-${version}-${arch}-${target}.${ext}"},
+    "nsis": {"oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "G04 Rotor", "artifactName": "G04-Rotor-Setup-${version}.${ext}"},
+    "portable": {"artifactName": "G04-Rotor-${version}-portable.${ext}"}
+  }
+}

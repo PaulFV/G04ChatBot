@@ -1,0 +1,10 @@
+/* Desktop: durchsichtiges Fenster, nur Rotor und seine Sprechblase sind zu sehen */
+html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#fff;user-select:none}
+#rotorDock{position:fixed;right:16px;bottom:10px;pointer-events:none}
+#rotorDock #robot{pointer-events:auto;width:96px;height:114px}
+.top #rotorDock{top:10px;bottom:auto}
+/* linke Ecken: gespiegelt, damit er von der Ecke aus nach rechts läuft */
+.left #rotorDock{right:auto;left:16px;transform:scaleX(-1)}
+#robotSay{font-size:14px}
+.away #robot,.away #robotSay{opacity:0;transition:opacity .6s}
+#robot{transition:opacity .6s}

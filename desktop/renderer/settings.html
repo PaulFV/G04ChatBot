@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>G04 Rotor – Einstellungen</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<header><img src="web/icons/icon-192.png" alt="" width="40" height="40"><div><small>ROTOR AUF DEM DESKTOP</small><b>Einstellungen</b></div></header>
+<main>
+  <section><h2>Rotor</h2>
+    <label class="row sw"><span><b>🤖 Rotor aktiv</b><small>Aus: Rotor kommt gar nicht, auch keine Erinnerungen.</small></span><input type="checkbox" data-k="active"></label>
+    <label class="row"><span>Ecke</span><select data-k="corner"><option value="br">Unten rechts</option><option value="bl">Unten links</option><option value="tr">Oben rechts</option><option value="tl">Oben links</option></select></label>
+    <label class="row sw"><span><b>🚀 Mit Windows starten</b><small>Rotor ist nach dem Einschalten des PCs gleich bereit.</small></span><input type="checkbox" data-k="autostart"></label>
+  </section>
+  <section><h2>Wann kommt er?</h2>
+    <label class="row"><span>Modus</span><select data-k="when"><option value="interval">Ab und zu vorbeischauen</option><option value="always">Immer da</option></select></label>
+    <div class="when-interval">
+      <label class="row"><span>Kommt alle</span><span><input type="number" min="1" max="600" data-k="every" data-num> Minuten</span></label>
+      <label class="row"><span>Bleibt jeweils</span><span><input type="number" min="1" max="240" data-k="stay" data-num> Minuten</span></label>
+    </div>
+    <label class="row"><span>Nur von … bis</span><span><input type="time" data-k="from"> – <input type="time" data-k="to"></span></label>
+    <div class="row days" id="days"></div>
+  </section>
+  <section><h2>Erinnerungen</h2>
+    <p class="hint">Zur Uhrzeit kommt Rotor und sagt deinen Text, mit Ton.</p>
+    <form id="remForm" class="add"><input id="remTime" type="time" required><input id="remText" type="text" maxlength="140" placeholder="z. B. Mittagessen!" required><button>➕</button></form>
+    <div id="remList" class="list"></div>
+    <label class="row"><span>💧 Trink-Erinnerung</span><select data-k="drink" data-num><option value="0">Aus</option><option value="30">alle 30 Min.</option><option value="45">alle 45 Min.</option><option value="60">jede Stunde</option><option value="90">alle 90 Min.</option><option value="120">alle 2 Stunden</option></select></label>
+    <label class="row"><span>🤸 Bewegungs-Erinnerung</span><select data-k="move" data-num><option value="0">Aus</option><option value="30">alle 30 Min.</option><option value="45">alle 45 Min.</option><option value="60">jede Stunde</option><option value="90">alle 90 Min.</option><option value="120">alle 2 Stunden</option></select></label>
+  </section>
+  <section><h2>Reden und Ton</h2>
+    <label class="row sw"><span><b>💬 Sprechblasen</b><small>Aus: Rotor sagt nichts, nur Erinnerungen.</small></span><input type="checkbox" data-k="bubbles"></label>
+    <label class="row sw"><span><b>⏱️ Von selbst reden</b><small>Aus: nur wenn du ihn antippst.</small></span><input type="checkbox" data-k="auto"></label>
+    <label class="row"><span>Pause zwischen Sprüchen</span><select data-k="pause" data-num><option value="0">Automatisch</option><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="180">3 Minuten</option><option value="600">10 Minuten</option></select></label>
+    <label class="row sw"><span><b>🔊 Töne</b><small>Kurze Pieptöne.</small></span><input type="checkbox" data-k="sound"></label>
+    <label class="row sw"><span><b>🎵 Musik</b><small>Beim Tanzen und beim Sport.</small></span><input type="checkbox" data-k="music"></label>
+    <label class="row sw"><span><b>🗣️ Stimme</b><small>Er liest vor, was er sagt (Windows-Stimmen).</small></span><input type="checkbox" data-k="voice"></label>
+    <div class="row kinds" id="kinds"></div>
+  </section>
+  <section><h2>Eigene Sätze</h2>
+    <form id="phForm" class="add"><input id="phText" type="text" maxlength="160" placeholder="z. B. Du schaffst das!" required><button>➕</button></form>
+    <div id="phList" class="list"></div>
+  </section>
+  <section><h2>Ausprobieren</h2>
+    <div class="btns"><button type="button" data-test="show">🤖 Rotor holen</button><button type="button" data-test="remind">⏰ Erinnerung testen</button><button type="button" data-test="party">🎵 Party</button></div>
+  </section>
+  <p class="saved" id="saved" aria-live="polite"></p>
+  <p class="foot">© 2026 Paul FV · G04 Rotor · <a href="https://paulfv.github.io/G04ChatBot/datenschutz.html" target="_blank">Datenschutz</a> · <a href="https://paulfv.github.io/G04ChatBot/impressum.html" target="_blank">Impressum</a><br>Alles bleibt nur auf diesem PC. Die Desktop-App sendet nichts ins Internet.</p>
+</main>
+<script src="settings.js"></script>
+</body>
+</html>

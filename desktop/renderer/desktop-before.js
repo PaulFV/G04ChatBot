@@ -1,0 +1,16 @@
+/* Läuft vor dem Rotor-Code: Einstellungen aus der Desktop-App in den Speicher legen, den der Rotor-Code liest */
+(() => {
+  const d = window.desk.settings();
+  const prefix = 'g04chatbot.';
+  const web = {active: true, bubbles: d.bubbles, auto: d.auto, still: false, pause: d.pause, own: true, keepChat: false,
+    sound: d.sound, music: d.music, voice: d.voice, voiceName: d.voiceName || '', facts: false, wiki: false, kinds: d.kinds || {},
+    news: false, newsAuto: false, kino: false, maps: false, ki: false, place: 'free'};
+  try {
+    localStorage.setItem(prefix + 'settings', JSON.stringify(web));
+    localStorage.setItem(prefix + 'ownPhrases', JSON.stringify(d.ownPhrases || []));
+  } catch { /* egal */ }
+  document.documentElement.classList.toggle('left', d.corner === 'bl' || d.corner === 'tl');
+  document.documentElement.classList.toggle('top', d.corner === 'tl' || d.corner === 'tr');
+})();
+// Doppelt antippen öffnet hier keinen Chat: Rotor tanzt mit Musik
+function showChat(open) { if (open) rbTuneParty(); }

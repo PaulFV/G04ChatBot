@@ -1,0 +1,44 @@
+# G04ChatBot – baut den Desktop-Rotor für Windows und stellt ihn unter Releases bereit ("desktop-latest")
+name: Desktop-Rotor bauen
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'js/rotor*.js', 'js/sayings.js', 'css/rotor.css', 'index.html', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Installer bauen
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Unter Releases bereitstellen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release delete desktop-latest -y --cleanup-tag || true
+          gh release create desktop-latest dist/*.exe --target "${{ github.sha }}" --title "G04 Rotor für Windows" --latest --notes "Rotor frei auf dem Windows-Desktop.
+
+          - **G04-Rotor-Setup-….exe**: Installer (empfohlen)
+          - **G04-Rotor-…-portable.exe**: ohne Installation, einfach starten
+
+          Windows kann beim ersten Start warnen („Der Computer wurde durch Windows geschützt“), weil die App nicht signiert ist. Dann auf „Weitere Informationen“ und „Trotzdem ausführen“ tippen.
+
+          Einstellungen: Symbol im Infobereich der Taskleiste (unten rechts)."

@@ -1,0 +1,170 @@
+/* G04 Rotor – Desktop-App für Windows.
+   Rotor läuft in einem durchsichtigen Fenster in einer Bildschirmecke, immer im Vordergrund.
+   Wann er kommt und wie lange er bleibt, steht in den Einstellungen (Symbol im Infobereich der Taskleiste). */
+const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell} = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+
+const DEFAULTS = {
+  active: true,          // Rotor überhaupt zeigen
+  corner: 'br',          // br, bl, tr, tl
+  when: 'interval',      // 'always' = immer da, 'interval' = ab und zu
+  every: 30,             // alle so viele Minuten kommt er …
+  stay: 5,               // … und bleibt so viele Minuten
+  from: '08:00', to: '22:00',          // nur in dieser Zeit
+  days: [1, 2, 3, 4, 5, 6, 0],         // Wochentage (0 = Sonntag)
+  autostart: false,      // mit Windows starten
+  bubbles: true, auto: true, pause: 0, // Sprechblasen, von selbst reden, Pause zwischen Sprüchen
+  sound: true, music: true, voice: false, voiceName: '',
+  kinds: {},             // Sprüche-Sorten aus
+  ownPhrases: [],        // eigene Sätze
+  reminders: [],         // [{time: '12:00', text: 'Mittagessen!', days: [1..]}]
+  drink: 0,              // Trink-Erinnerung alle so viele Minuten, 0 = aus
+  move: 0,               // Bewegungs-Erinnerung alle so viele Minuten, 0 = aus
+};
+const WIN_W = 560, WIN_H = 330;
+
+const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
+let settings = {...DEFAULTS};
+function loadSettings() { try { settings = {...DEFAULTS, ...JSON.parse(fs.readFileSync(file(), 'utf8'))}; } catch { settings = {...DEFAULTS}; } }
+function saveSettings() { try { fs.mkdirSync(path.dirname(file()), {recursive: true}); fs.writeFileSync(file(), JSON.stringify(settings, null, 2)); } catch (err) { console.error(err); } }
+
+let rotorWin = null, setWin = null, tray = null;
+let visible = false, visibleUntil = 0, nextVisit = 0, lastDrink = Date.now(), lastMove = Date.now(), lastReminder = '';
+
+/* ---------- Fenster mit Rotor ---------- */
+function cornerBounds() {
+  const area = screen.getPrimaryDisplay().workArea;
+  const x = settings.corner.endsWith('l') ? area.x : area.x + area.width - WIN_W;
+  const y = settings.corner.startsWith('t') ? area.y : area.y + area.height - WIN_H;
+  return {x, y, width: WIN_W, height: WIN_H};
+}
+function createRotor() {
+  rotorWin = new BrowserWindow({...cornerBounds(), frame: false, transparent: true, resizable: false, movable: false, minimizable: false, maximizable: false,
+    alwaysOnTop: true, skipTaskbar: true, focusable: false, hasShadow: false, show: false, backgroundColor: '#00000000',
+    webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false}});
+  rotorWin.setAlwaysOnTop(true, 'screen-saver');
+  rotorWin.setIgnoreMouseEvents(true, {forward: true});
+  rotorWin.loadFile(path.join(__dirname, 'renderer', 'rotor.html'));
+  rotorWin.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
+  rotorWin.on('closed', () => { rotorWin = null; });
+}
+function send(channel, data) { if (rotorWin && !rotorWin.isDestroyed()) rotorWin.webContents.send(channel, data); }
+
+function showRotor(minutes, why = 'appear') {
+  if (!rotorWin) createRotor();
+  visibleUntil = minutes === Infinity ? Infinity : Math.max(visibleUntil, Date.now() + minutes * 60000);
+  if (!visible) {
+    visible = true;
+    rotorWin.setBounds(cornerBounds());
+    rotorWin.showInactive();
+    if (why === 'appear') setTimeout(() => send('appear'), 300);
+  }
+  drawTray();
+}
+function hideRotor(sayBye = true) {
+  if (!visible) return;
+  visible = false; visibleUntil = 0;
+  if (sayBye && rotorWin) { send('leave'); setTimeout(() => { if (!visible) rotorWin?.hide(); }, 4500); }
+  else rotorWin?.hide();
+  drawTray();
+}
+
+/* ---------- Wann kommt er? ---------- */
+const minutesOf = hhmm => { const [h, m] = String(hhmm).split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+function inTime(now = new Date()) {
+  if (!settings.days.includes(now.getDay())) return false;
+  const t = now.getHours() * 60 + now.getMinutes(), a = minutesOf(settings.from), b = minutesOf(settings.to);
+  return a <= b ? t >= a && t < b : t >= a || t < b;   // auch über Mitternacht
+}
+function tick() {
+  const now = new Date(), ms = now.getTime();
+  // Erinnerungen kommen immer (auch außerhalb der Zeit), solange Rotor aktiv ist
+  if (settings.active) {
+    const hhmm = now.toTimeString().slice(0, 5), key = now.toDateString() + hhmm;
+    for (const r of settings.reminders) {
+      if (r.time === hhmm && lastReminder !== key + r.text && (!r.days?.length || r.days.includes(now.getDay()))) {
+        lastReminder = key + r.text;
+        showRotor(Math.max(2, settings.stay), 'remind');
+        setTimeout(() => send('remind', r.text), 800);
+      }
+    }
+    if (inTime(now)) {
+      if (settings.drink > 0 && ms - lastDrink >= settings.drink * 60000) { lastDrink = ms; showRotor(2, 'remind'); setTimeout(() => send('remind', 'Trink mal ein Glas Wasser!'), 800); }
+      if (settings.move > 0 && ms - lastMove >= settings.move * 60000) { lastMove = ms; showRotor(3, 'remind'); setTimeout(() => send('move'), 800); }
+    }
+  }
+  if (!settings.active) return hideRotor(false);
+  if (settings.when === 'always') { if (inTime(now)) showRotor(Infinity); else if (visibleUntil === Infinity) hideRotor(); return; }
+  if (visible && ms >= visibleUntil) { hideRotor(); nextVisit = ms + settings.every * 60000; }
+  if (!visible && inTime(now) && ms >= nextVisit) { showRotor(settings.stay); nextVisit = ms + (settings.every + settings.stay) * 60000; }
+}
+
+/* ---------- Symbol im Infobereich ---------- */
+function drawTray() {
+  if (!tray) return;
+  const corners = [['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
+  tray.setToolTip(visible ? 'G04 Rotor: ist da' : settings.active ? 'G04 Rotor: macht Pause' : 'G04 Rotor: ausgeschaltet');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5))},
+    {label: 'Party! (30 Sekunden)', enabled: visible, click: () => send('party')},
+    {type: 'separator'},
+    {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
+    {label: 'Ecke', submenu: corners.map(([v, label]) => ({label, type: 'radio', checked: settings.corner === v, click: () => applySettings({...settings, corner: v})}))},
+    {label: 'Einstellungen …', click: openSettings},
+    {label: 'Web-App öffnen', click: () => shell.openExternal('https://paulfv.github.io/G04ChatBot/')},
+    {type: 'separator'},
+    {label: 'Beenden', click: () => { app.isQuitting = true; app.quit(); }},
+  ]));
+}
+function openSettings() {
+  if (setWin) return setWin.focus();
+  setWin = new BrowserWindow({width: 520, height: 760, title: 'G04 Rotor – Einstellungen', autoHideMenuBar: true, backgroundColor: '#0b1020',
+    icon: path.join(__dirname, 'renderer', 'web', 'icons', 'icon-192.png'),
+    webPreferences: {preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true}});
+  setWin.loadFile(path.join(__dirname, 'renderer', 'settings.html'));
+  setWin.webContents.setWindowOpenHandler(({url}) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return {action: 'deny'}; });
+  setWin.on('closed', () => { setWin = null; });
+}
+function applySettings(next) {
+  const cornerChanged = next.corner !== settings.corner;
+  settings = {...DEFAULTS, ...next};
+  saveSettings();
+  app.setLoginItemSettings({openAtLogin: !!settings.autostart});
+  if (rotorWin) { if (cornerChanged) rotorWin.setBounds(cornerBounds()); send('settings'); }
+  if (settings.when === 'interval' && visibleUntil === Infinity) visibleUntil = Date.now() + settings.stay * 60000;
+  drawTray(); tick();
+}
+
+/* ---------- Verbindungen zur Seite ---------- */
+ipcMain.on('settings:get', e => { e.returnValue = settings; });
+ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
+ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
+ipcMain.on('test', (_e, what) => {
+  if (what === 'show') showRotor(Math.max(settings.stay, 2));
+  if (what === 'remind') { showRotor(2, 'remind'); setTimeout(() => send('remind', 'So sieht eine Erinnerung aus.'), 800); }
+  if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
+});
+
+/* ---------- Start ---------- */
+app.commandLine.appendSwitch('lang', 'de');   // deutsche Uhrzeit-Felder und Stimmen
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on('second-instance', openSettings);
+  app.whenReady().then(() => {
+    app.setAppUserModelId('de.paulfv.g04rotor');
+    loadSettings();
+    const icon = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'web', 'icons', 'icon-32.png'));
+    tray = new Tray(icon);
+    tray.on('click', () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5)));
+    createRotor();
+    drawTray();
+    // beim Start einmal kurz zeigen, damit man weiß, dass er da ist
+    if (settings.active) rotorWin.webContents.once('did-finish-load', () => showRotor(settings.when === 'always' ? Infinity : settings.stay));
+    nextVisit = Date.now() + (settings.every + settings.stay) * 60000;
+    if (process.argv.includes('--settings') || !fs.existsSync(file())) { saveSettings(); openSettings(); }
+    setInterval(tick, 15000);
+    screen.on('display-metrics-changed', () => { if (rotorWin) rotorWin.setBounds(cornerBounds()); });
+  });
+  app.on('window-all-closed', () => { /* läuft im Infobereich weiter */ });
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; media-src 'self' data: blob:">
+<title>G04 Rotor</title>
+<link rel="stylesheet" href="web/css/rotor.css">
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<!-- Platzhalter, damit der Rotor-Code aus der Web-App unverändert läuft -->
+<div id="chatWin" hidden></div><input id="chatInput" hidden><div id="settingsWin" hidden></div>
+<div id="kinoWin" hidden></div><div id="newsWin" hidden></div><div id="mapWin" hidden></div>
+<select id="rotorVoicePick" hidden></select><p id="rotorVoiceHint" hidden></p>
+<!--ROTOR-->
+<script src="desktop-before.js"></script>
+<script src="web/js/rotor-env.js"></script>
+<script src="web/js/sayings.js"></script>
+<script src="web/js/rotor-motion.js"></script>
+<script src="web/js/rotor-sound.js"></script>
+<script src="web/js/rotor.js"></script>
+<script src="desktop.js"></script>
+</body>
+</html>
