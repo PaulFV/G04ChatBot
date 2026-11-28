@@ -1,0 +1,657 @@
+[
+{
+"s": "^GDAXI",
+"n": "DAX",
+"k": "index"
+},
+{
+"s": "^MDAXI",
+"n": "MDAX",
+"k": "index"
+},
+{
+"s": "^TECDAX",
+"n": "TecDAX",
+"k": "index"
+},
+{
+"s": "^STOXX50E",
+"n": "Euro Stoxx 50",
+"k": "index"
+},
+{
+"s": "^DJI",
+"n": "Dow Jones",
+"k": "index"
+},
+{
+"s": "^GSPC",
+"n": "S&P 500",
+"k": "index"
+},
+{
+"s": "^IXIC",
+"n": "Nasdaq",
+"k": "index"
+},
+{
+"s": "^N225",
+"n": "Nikkei 225",
+"k": "index"
+},
+{
+"s": "^FTSE",
+"n": "FTSE 100",
+"k": "index"
+},
+{
+"s": "^FCHI",
+"n": "CAC 40",
+"k": "index"
+},
+{
+"s": "ADS.DE",
+"n": "Adidas",
+"k": "de"
+},
+{
+"s": "AIR.DE",
+"n": "Airbus",
+"k": "de"
+},
+{
+"s": "ALV.DE",
+"n": "Allianz",
+"k": "de"
+},
+{
+"s": "BAS.DE",
+"n": "BASF",
+"k": "de"
+},
+{
+"s": "BAYN.DE",
+"n": "Bayer",
+"k": "de"
+},
+{
+"s": "BEI.DE",
+"n": "Beiersdorf",
+"k": "de"
+},
+{
+"s": "BMW.DE",
+"n": "BMW",
+"k": "de"
+},
+{
+"s": "BNR.DE",
+"n": "Brenntag",
+"k": "de"
+},
+{
+"s": "CBK.DE",
+"n": "Commerzbank",
+"k": "de"
+},
+{
+"s": "CON.DE",
+"n": "Continental",
+"k": "de"
+},
+{
+"s": "1COV.DE",
+"n": "Covestro",
+"k": "de"
+},
+{
+"s": "DTG.DE",
+"n": "Daimler Truck",
+"k": "de"
+},
+{
+"s": "DBK.DE",
+"n": "Deutsche Bank",
+"k": "de"
+},
+{
+"s": "DB1.DE",
+"n": "Deutsche Börse",
+"k": "de"
+},
+{
+"s": "DHL.DE",
+"n": "DHL Group",
+"k": "de"
+},
+{
+"s": "DTE.DE",
+"n": "Deutsche Telekom",
+"k": "de"
+},
+{
+"s": "EOAN.DE",
+"n": "E.ON",
+"k": "de"
+},
+{
+"s": "FRE.DE",
+"n": "Fresenius",
+"k": "de"
+},
+{
+"s": "HNR1.DE",
+"n": "Hannover Rück",
+"k": "de"
+},
+{
+"s": "HEI.DE",
+"n": "Heidelberg Materials",
+"k": "de"
+},
+{
+"s": "HEN3.DE",
+"n": "Henkel",
+"k": "de"
+},
+{
+"s": "IFX.DE",
+"n": "Infineon",
+"k": "de"
+},
+{
+"s": "MBG.DE",
+"n": "Mercedes-Benz",
+"k": "de"
+},
+{
+"s": "MRK.DE",
+"n": "Merck",
+"k": "de"
+},
+{
+"s": "MTX.DE",
+"n": "MTU Aero Engines",
+"k": "de"
+},
+{
+"s": "MUV2.DE",
+"n": "Münchener Rück",
+"k": "de"
+},
+{
+"s": "P911.DE",
+"n": "Porsche",
+"k": "de"
+},
+{
+"s": "PAH3.DE",
+"n": "Porsche Holding",
+"k": "de"
+},
+{
+"s": "QIA.DE",
+"n": "Qiagen",
+"k": "de"
+},
+{
+"s": "RHM.DE",
+"n": "Rheinmetall",
+"k": "de"
+},
+{
+"s": "RWE.DE",
+"n": "RWE",
+"k": "de"
+},
+{
+"s": "SAP.DE",
+"n": "SAP",
+"k": "de"
+},
+{
+"s": "SRT3.DE",
+"n": "Sartorius",
+"k": "de"
+},
+{
+"s": "SIE.DE",
+"n": "Siemens",
+"k": "de"
+},
+{
+"s": "ENR.DE",
+"n": "Siemens Energy",
+"k": "de"
+},
+{
+"s": "SHL.DE",
+"n": "Siemens Healthineers",
+"k": "de"
+},
+{
+"s": "SY1.DE",
+"n": "Symrise",
+"k": "de"
+},
+{
+"s": "VOW3.DE",
+"n": "Volkswagen",
+"k": "de"
+},
+{
+"s": "VNA.DE",
+"n": "Vonovia",
+"k": "de"
+},
+{
+"s": "ZAL.DE",
+"n": "Zalando",
+"k": "de"
+},
+{
+"s": "LHA.DE",
+"n": "Lufthansa",
+"k": "de"
+},
+{
+"s": "HFG.DE",
+"n": "HelloFresh",
+"k": "de"
+},
+{
+"s": "PUM.DE",
+"n": "Puma",
+"k": "de"
+},
+{
+"s": "TUI1.DE",
+"n": "TUI",
+"k": "de"
+},
+{
+"s": "HAG.DE",
+"n": "Hensoldt",
+"k": "de"
+},
+{
+"s": "RENK.DE",
+"n": "Renk",
+"k": "de"
+},
+{
+"s": "NDX1.DE",
+"n": "Nordex",
+"k": "de"
+},
+{
+"s": "EVT.DE",
+"n": "Evotec",
+"k": "de"
+},
+{
+"s": "AAPL",
+"n": "Apple",
+"k": "us"
+},
+{
+"s": "MSFT",
+"n": "Microsoft",
+"k": "us"
+},
+{
+"s": "NVDA",
+"n": "Nvidia",
+"k": "us"
+},
+{
+"s": "AMZN",
+"n": "Amazon",
+"k": "us"
+},
+{
+"s": "GOOGL",
+"n": "Alphabet (Google)",
+"k": "us"
+},
+{
+"s": "META",
+"n": "Meta (Facebook)",
+"k": "us"
+},
+{
+"s": "TSLA",
+"n": "Tesla",
+"k": "us"
+},
+{
+"s": "NFLX",
+"n": "Netflix",
+"k": "us"
+},
+{
+"s": "AMD",
+"n": "AMD",
+"k": "us"
+},
+{
+"s": "INTC",
+"n": "Intel",
+"k": "us"
+},
+{
+"s": "AVGO",
+"n": "Broadcom",
+"k": "us"
+},
+{
+"s": "ORCL",
+"n": "Oracle",
+"k": "us"
+},
+{
+"s": "CRM",
+"n": "Salesforce",
+"k": "us"
+},
+{
+"s": "ADBE",
+"n": "Adobe",
+"k": "us"
+},
+{
+"s": "IBM",
+"n": "IBM",
+"k": "us"
+},
+{
+"s": "CSCO",
+"n": "Cisco",
+"k": "us"
+},
+{
+"s": "QCOM",
+"n": "Qualcomm",
+"k": "us"
+},
+{
+"s": "PLTR",
+"n": "Palantir",
+"k": "us"
+},
+{
+"s": "UBER",
+"n": "Uber",
+"k": "us"
+},
+{
+"s": "ABNB",
+"n": "Airbnb",
+"k": "us"
+},
+{
+"s": "PYPL",
+"n": "PayPal",
+"k": "us"
+},
+{
+"s": "V",
+"n": "Visa",
+"k": "us"
+},
+{
+"s": "MA",
+"n": "Mastercard",
+"k": "us"
+},
+{
+"s": "JPM",
+"n": "JPMorgan Chase",
+"k": "us"
+},
+{
+"s": "GS",
+"n": "Goldman Sachs",
+"k": "us"
+},
+{
+"s": "BAC",
+"n": "Bank of America",
+"k": "us"
+},
+{
+"s": "BRK-B",
+"n": "Berkshire Hathaway",
+"k": "us"
+},
+{
+"s": "KO",
+"n": "Coca-Cola",
+"k": "us"
+},
+{
+"s": "PEP",
+"n": "PepsiCo",
+"k": "us"
+},
+{
+"s": "MCD",
+"n": "McDonald's",
+"k": "us"
+},
+{
+"s": "SBUX",
+"n": "Starbucks",
+"k": "us"
+},
+{
+"s": "NKE",
+"n": "Nike",
+"k": "us"
+},
+{
+"s": "DIS",
+"n": "Disney",
+"k": "us"
+},
+{
+"s": "WMT",
+"n": "Walmart",
+"k": "us"
+},
+{
+"s": "COST",
+"n": "Costco",
+"k": "us"
+},
+{
+"s": "PG",
+"n": "Procter & Gamble",
+"k": "us"
+},
+{
+"s": "JNJ",
+"n": "Johnson & Johnson",
+"k": "us"
+},
+{
+"s": "PFE",
+"n": "Pfizer",
+"k": "us"
+},
+{
+"s": "LLY",
+"n": "Eli Lilly",
+"k": "us"
+},
+{
+"s": "MRNA",
+"n": "Moderna",
+"k": "us"
+},
+{
+"s": "XOM",
+"n": "ExxonMobil",
+"k": "us"
+},
+{
+"s": "BA",
+"n": "Boeing",
+"k": "us"
+},
+{
+"s": "F",
+"n": "Ford",
+"k": "us"
+},
+{
+"s": "GM",
+"n": "General Motors",
+"k": "us"
+},
+{
+"s": "SONY",
+"n": "Sony",
+"k": "us"
+},
+{
+"s": "NTDOY",
+"n": "Nintendo",
+"k": "us"
+},
+{
+"s": "TSM",
+"n": "TSMC",
+"k": "us"
+},
+{
+"s": "ASML",
+"n": "ASML",
+"k": "us"
+},
+{
+"s": "BABA",
+"n": "Alibaba",
+"k": "us"
+},
+{
+"s": "NIO",
+"n": "NIO",
+"k": "us"
+},
+{
+"s": "COIN",
+"n": "Coinbase",
+"k": "us"
+},
+{
+"s": "MSTR",
+"n": "MicroStrategy",
+"k": "us"
+},
+{
+"s": "SPOT",
+"n": "Spotify",
+"k": "us"
+},
+{
+"s": "SHOP",
+"n": "Shopify",
+"k": "us"
+},
+{
+"s": "RBLX",
+"n": "Roblox",
+"k": "us"
+},
+{
+"s": "EA",
+"n": "Electronic Arts",
+"k": "us"
+},
+{
+"s": "TTWO",
+"n": "Take-Two",
+"k": "us"
+},
+{
+"s": "GME",
+"n": "GameStop",
+"k": "us"
+},
+{
+"s": "AMC",
+"n": "AMC Entertainment",
+"k": "us"
+},
+{
+"s": "NVO",
+"n": "Novo Nordisk",
+"k": "us"
+},
+{
+"s": "EUNL.DE",
+"n": "iShares Core MSCI World (ETF)",
+"k": "etf"
+},
+{
+"s": "SXR8.DE",
+"n": "iShares Core S&P 500 (ETF)",
+"k": "etf"
+},
+{
+"s": "EXS1.DE",
+"n": "iShares Core DAX (ETF)",
+"k": "etf"
+},
+{
+"s": "VWCE.DE",
+"n": "Vanguard FTSE All-World (ETF)",
+"k": "etf"
+},
+{
+"s": "EQQQ.DE",
+"n": "Invesco Nasdaq-100 (ETF)",
+"k": "etf"
+},
+{
+"s": "IS3N.DE",
+"n": "iShares Core MSCI EM (ETF)",
+"k": "etf"
+},
+{
+"s": "GC=F",
+"n": "Gold",
+"k": "raw"
+},
+{
+"s": "SI=F",
+"n": "Silber",
+"k": "raw"
+},
+{
+"s": "CL=F",
+"n": "Öl (WTI)",
+"k": "raw"
+},
+{
+"s": "BZ=F",
+"n": "Öl (Brent)",
+"k": "raw"
+},
+{
+"s": "EURUSD=X",
+"n": "Euro in Dollar",
+"k": "raw"
+},
+{
+"s": "EURCHF=X",
+"n": "Euro in Franken",
+"k": "raw"
+},
+{
+"s": "EURGBP=X",
+"n": "Euro in Pfund",
+"k": "raw"
+}
+]

@@ -2,7 +2,7 @@
 // dazu Kurse von Börsen-Indizes, Aktien und Kryptowährungen, und schreibt alles in news.json.
 // Läuft als GitHub Action (.github/workflows/news.yml), weil diese Seiten einen direkten Abruf aus dem Browser nicht erlauben.
 // Gespeichert werden nur Titel, ein kurzer Anrisstext, Zeit und Link zum Original.
-import {writeFileSync} from 'node:fs';
+import {writeFileSync, readFileSync} from 'node:fs';
 
 const FEEDS = {
   ntv: {name: 'n-tv', urls: ['https://www.n-tv.de/rss', 'https://www.n-tv.de/23.rss']},
@@ -47,36 +47,29 @@ for (const [key, {name, urls}] of Object.entries(FEEDS)) {
   }
 }
 
-// ---------- Kurse: Indizes und Aktien (Yahoo Finance, sonst stooq), Krypto (CoinGecko) ----------
-const STOCKS = [   // [Kürzel bei Yahoo, bei stooq, Name, Art]
-  ['^GDAXI', '^dax', 'DAX', 'index'], ['^STOXX50E', '^sx5e', 'Euro Stoxx 50', 'index'], ['^DJI', '^dji', 'Dow Jones', 'index'], ['^GSPC', '^spx', 'S&P 500', 'index'], ['^IXIC', '^ndq', 'Nasdaq', 'index'],
-  ['SAP.DE', 'sap.de', 'SAP', 'de'], ['SIE.DE', 'sie.de', 'Siemens', 'de'], ['ALV.DE', 'alv.de', 'Allianz', 'de'], ['MBG.DE', 'mbg.de', 'Mercedes-Benz', 'de'], ['VOW3.DE', 'vow3.de', 'Volkswagen', 'de'], ['DTE.DE', 'dte.de', 'Telekom', 'de'], ['RHM.DE', 'rhm.de', 'Rheinmetall', 'de'],
-  ['AAPL', 'aapl.us', 'Apple', 'us'], ['MSFT', 'msft.us', 'Microsoft', 'us'], ['NVDA', 'nvda.us', 'Nvidia', 'us'], ['AMZN', 'amzn.us', 'Amazon', 'us'], ['GOOGL', 'googl.us', 'Alphabet (Google)', 'us'], ['META', 'meta.us', 'Meta', 'us'], ['TSLA', 'tsla.us', 'Tesla', 'us'],
-  ['GC=F', 'xauusd', 'Gold', 'raw'], ['EURUSD=X', 'eurusd', 'Euro in Dollar', 'raw'],
-];
+// ---------- Kurse mit Verlauf (für Charts): alle Werte aus data/stocks.json, von Yahoo Finance ----------
+const STOCKS = JSON.parse(readFileSync(new URL('../data/stocks.json', import.meta.url), 'utf8'));
 const UA = {'user-agent': 'Mozilla/5.0 (G04ChatBot GitHub Action)', accept: 'application/json,text/csv,*/*'};
-async function yahoo([sym, , name, kind]) {
-  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1d`, {headers: UA, signal: AbortSignal.timeout(15000)});
+const round = n => n == null ? null : +(+n).toPrecision(6);
+async function yahoo({s, n, k}) {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s)}?range=1y&interval=1d`, {headers: UA, signal: AbortSignal.timeout(15000)});
   if (!r.ok) throw new Error(r.status);
-  const m = (await r.json()).chart?.result?.[0]?.meta;
+  const res = (await r.json()).chart?.result?.[0], m = res?.meta;
   if (!m || !m.regularMarketPrice) throw new Error('leer');
-  const prev = m.chartPreviousClose || m.previousClose;
-  return {name, kind, price: m.regularMarketPrice, change: prev ? (m.regularMarketPrice / prev - 1) * 100 : null, cur: m.currency || '', time: m.regularMarketTime ? new Date(m.regularMarketTime * 1000).toISOString() : ''};
+  const closes = (res.indicators?.quote?.[0]?.close || []).map((c, i) => [res.timestamp?.[i], c]).filter(([t, c]) => t && c != null);
+  const prev = closes.length > 1 ? closes[closes.length - 2][1] : m.chartPreviousClose;
+  const last = closes.slice(-23);   // etwa ein Monat, täglich
+  const year = closes.filter((_, i) => (closes.length - 1 - i) % 5 === 0);   // ein Jahr, wöchentlich
+  return {s, name: n, kind: k, price: round(m.regularMarketPrice), change: prev ? +((m.regularMarketPrice / prev - 1) * 100).toFixed(3) : null, cur: m.currency || '',
+    time: m.regularMarketTime ? new Date(m.regularMarketTime * 1000).toISOString() : '',
+    m: last.map(([t, c]) => [t, round(c)]), y: year.map(([t, c]) => [t, round(c)])};
 }
-async function stooq([, sym, name, kind]) {
-  const r = await fetch(`https://stooq.com/q/l/?s=${encodeURIComponent(sym)}&f=sd2t2ohlcv&h&e=csv`, {headers: UA, signal: AbortSignal.timeout(15000)});
-  if (!r.ok) throw new Error(r.status);
-  const [, row] = (await r.text()).trim().split(/\r?\n/), f = (row || '').split(',');
-  const close = +f[6], open = +f[3];
-  if (!close) throw new Error('leer');
-  return {name, kind, price: close, change: open ? (close / open - 1) * 100 : null, cur: sym.endsWith('.de') || sym === '^dax' || sym === '^sx5e' ? 'EUR' : 'USD', time: f[1] ? new Date(`${f[1]}T${f[2] || '00:00:00'}Z`).toISOString() : ''};
+const quotes = [];
+for (let i = 0; i < STOCKS.length; i += 6) {   // immer 6 auf einmal
+  const got = await Promise.all(STOCKS.slice(i, i + 6).map(x => yahoo(x).catch(async () => { await new Promise(r => setTimeout(r, 1500)); return yahoo(x); }).catch(err => { console.log(`Kurs ${x.n}: geht nicht (${err.message})`); return null; })));
+  quotes.push(...got.filter(Boolean));
 }
-out.quotes = [];
-for (const s of STOCKS) {
-  try { out.quotes.push(await yahoo(s)); }
-  catch (e1) { try { out.quotes.push(await stooq(s)); } catch (e2) { console.log(`Kurs ${s[2]}: geht nicht (${e1.message} / ${e2.message})`); } }
-}
-console.log(`Kurse: ${out.quotes.length} von ${STOCKS.length}`);
+console.log(`Kurse: ${quotes.length} von ${STOCKS.length}`);
 try {
   const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=20&page=1&price_change_percentage=24h', {headers: UA, signal: AbortSignal.timeout(20000)});
   if (!r.ok) throw new Error(r.status);
@@ -85,4 +78,6 @@ try {
 } catch (err) { console.log(`Krypto: geht nicht (${err.message})`); }
 
 writeFileSync(process.argv[2] || 'news.json', JSON.stringify(out));
+// Kurse mit Verlauf in eine eigene Datei (größer, nur für Aktien-Fenster und Chat)
+if (quotes.length) writeFileSync(process.argv[3] || 'quotes.json', JSON.stringify({saved: out.saved, quotes}));
 if (!Object.keys(out.sources).length) process.exit(1);
