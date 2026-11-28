@@ -265,3 +265,9 @@ a.small-btn{display:inline-block;text-decoration:none}
 @media(max-width:420px){.quote{gap:7px;padding:9px}.quote b,.quote span{font-size:13px}.quote em{min-width:66px;font-size:12px}}
 .tile[hidden],.drawer-item[hidden]{display:none!important}
 @media(max-width:600px){#boardWin{width:auto}}
+/* Abschnitte klappbar */
+.set-group.folded>:not(h2){display:none!important}
+.set-group>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}
+.set-group>h2::after{content:"▾";margin-left:auto;font-size:15px;transition:transform .2s}
+.set-group.folded>h2::after{transform:rotate(-90deg)}
+.set-group>h2:hover{filter:brightness(1.25)}

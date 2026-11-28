@@ -49,3 +49,21 @@ document.getElementById('phForm').addEventListener('submit', e => {
   document.getElementById('phText').value = '';
 });
 draw();
+
+// Abschnitte auf- und zuklappen (Überschrift antippen); der erste ist offen, gemerkt wird es in diesem Browser
+function makeFoldable(sections, storeKey) {
+  let open = {};
+  try { open = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch { /* egal */ }
+  sections.forEach((sec, i) => {
+    const h = sec.querySelector("h2");
+    if (!h || h.dataset.fold) return;
+    const name = (h.childNodes[0]?.textContent || h.textContent).trim();
+    h.dataset.fold = "1"; h.tabIndex = 0; h.setAttribute("role", "button");
+    const set = on => { sec.classList.toggle("folded", !on); h.setAttribute("aria-expanded", String(on)); };
+    set(name in open ? open[name] : i === 0);
+    const flip = () => { const on = sec.classList.contains("folded"); set(on); open[name] = on; try { localStorage.setItem(storeKey, JSON.stringify(open)); } catch { /* egal */ } };
+    h.addEventListener("click", flip);
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+  });
+}
+makeFoldable([...document.querySelectorAll("section")], "g04rotor.settingsOpen");

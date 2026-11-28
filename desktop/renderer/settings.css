@@ -27,3 +27,9 @@ button:hover{background:rgba(94,225,240,.22)}
 .saved{margin:0;text-align:center;color:#2fd6a0;min-height:1.5em}
 .foot{margin:0;text-align:center;color:#9aa6c4;font-size:12px}.foot a{color:#5ee1f0}
 .is-always .when-interval{display:none}
+/* Abschnitte klappbar */
+section.folded>:not(h2){display:none!important}
+section>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}
+section>h2::after{content:"▾";margin-left:auto;font-size:15px;transition:transform .2s}
+section.folded>h2::after{transform:rotate(-90deg)}
+section>h2:hover{filter:brightness(1.25)}
