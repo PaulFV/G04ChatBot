@@ -272,3 +272,36 @@ a.small-btn{display:inline-block;text-decoration:none}
 .set-group.folded>h2::after{transform:rotate(-90deg)}
 .set-group>h2:hover{filter:brightness(1.25)}
 #chatForm .mic.on.wait{animation:none;background:linear-gradient(180deg,#ffb547,#c87a12)}
+/* Jeder Bereich als eigene große Ansicht unter der Kopfleiste (PC, Tablet, Handy) */
+#chatWin,#settingsWin,#helpWin,#kinoWin,#newsWin,#mapWin,#boardWin{top:var(--bar-h,84px)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;max-height:none!important;
+  border-radius:0!important;border-width:1px 0 0!important;box-shadow:0 -10px 30px -12px rgba(0,0,0,.6)!important;
+  padding:16px max(16px,calc((100vw - 1000px) / 2)) calc(16px + env(safe-area-inset-bottom))!important;
+  background:radial-gradient(120% 50% at 50% 0%,rgba(60,90,190,.35),transparent 60%),linear-gradient(180deg,#121a3d,#0a0f24)!important;animation:viewIn .22s ease-out}
+#kinoWin,#mapWin{padding-left:max(12px,calc((100vw - 1400px) / 2))!important;padding-right:max(12px,calc((100vw - 1400px) / 2))!important}
+@keyframes viewIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#chatWin .chat-head,#settingsWin .chat-head,#helpWin .chat-head,#kinoWin .chat-head,#newsWin .chat-head,#mapWin .chat-head,#boardWin .chat-head{font-size:20px;padding-bottom:6px}
+.view-open{overflow:hidden}
+.view-open .app,.view-open .foot{visibility:hidden}
+@media(max-width:600px){#chatWin,#settingsWin,#helpWin,#kinoWin,#newsWin,#mapWin,#boardWin{padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important}}
+@media(prefers-reduced-motion:reduce){#chatWin,#settingsWin,#helpWin,#kinoWin,#newsWin,#mapWin,#boardWin{animation:none}}
+#chatWin .chat-head button,#settingsWin .chat-head button,#helpWin .chat-head button,#kinoWin .chat-head button,#newsWin .chat-head button,#mapWin .chat-head button,#boardWin .chat-head button{padding:8px 14px;font-size:17px;border-radius:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a1026}
+/* Watchlist, Suche, Charts */
+#boardSearchRow[hidden]{display:none}
+.board-search{display:flex;align-items:center;gap:8px;flex:none;padding:0 12px;border-radius:12px;background:rgba(8,12,28,.6);border:1px solid rgba(124,156,255,.4)}
+.board-search:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(94,225,240,.2)}
+.board-search input{flex:1;min-width:0;padding:11px 0;border:0;background:none;color:#fff;font:inherit;font-size:16px;outline:none}
+.quote{padding:0;gap:0}
+.quote.open{border-color:var(--cyan);border-bottom-left-radius:0;border-bottom-right-radius:0}
+.quote .star{flex:none;width:44px;align-self:stretch;border:0;background:none;color:#ffd35a;font-size:19px;cursor:pointer}
+.quote .star[aria-pressed="false"]{color:#7f8bb3}
+.quote-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 0;border:0;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.quote-main:hover b{color:var(--cyan)}
+.chart-box{margin-top:-8px;padding:10px 12px 12px;border:1px solid var(--cyan);border-top:0;border-radius:0 0 12px 12px;background:rgba(8,12,28,.6)}
+.chart-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.chart-tabs button{padding:5px 11px;border-radius:999px;border:1px solid rgba(94,225,240,.45);background:none;color:#bdf6ff;font-size:12.5px;cursor:pointer}
+.chart-tabs button[aria-pressed="true"]{background:rgba(94,225,240,.22);color:#fff;border-color:var(--cyan)}
+.chart svg{display:block;width:100%;height:150px}
+.chart-info{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.chart-diff{margin-top:4px;font-size:13px;font-weight:800}
+.chart-diff.up{color:#3df08f}.chart-diff.down{color:#ff5f7a}
+@media(max-width:420px){.quote .star{width:36px;font-size:17px}.quote-main{gap:7px;padding:9px 9px 9px 0}.chart-info{font-size:10.5px}}

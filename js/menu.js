@@ -106,3 +106,19 @@ async function toggleNotify() {
   say(perm === 'granted' ? 'Mitteilungen sind an. Ist die App im Hintergrund, melde ich dir neue Schlagzeilen.' : 'Mitteilungen sind nicht erlaubt. Du kannst das in den Einstellungen des Browsers (am iPhone: Einstellungen → Mitteilungen → G04ChatBot) ändern.');
   if (perm === 'granted') rbNotify('🤖 Rotor', 'So sehen meine Mitteilungen aus. 👋', '', true);
 }
+
+/* Große Ansichten: beginnen direkt unter der Kopfleiste; solange eine offen ist, ruht die Startseite dahinter */
+const VIEW_IDS = ['chatWin', 'settingsWin', 'helpWin', 'kinoWin', 'newsWin', 'mapWin', 'boardWin'];
+const barHeight = () => document.documentElement.style.setProperty('--bar-h', Math.round(document.querySelector('.bar').getBoundingClientRect().height) + 'px');
+barHeight();
+if ('ResizeObserver' in window) new ResizeObserver(barHeight).observe(document.querySelector('.bar'));
+window.addEventListener('resize', barHeight);
+let viewScroll = 0;
+function viewCheck() {
+  const open = VIEW_IDS.some(id => $(id) && !$(id).hidden), was = document.documentElement.classList.contains('view-open');
+  if (open && !was) { viewScroll = scrollY; scrollTo(0, 0); }   // Kopfleiste ganz oben, die Ansicht darunter
+  document.documentElement.classList.toggle('view-open', open);
+  if (!open && was) scrollTo(0, viewScroll);
+}
+VIEW_IDS.forEach(id => $(id) && new MutationObserver(viewCheck).observe($(id), {attributes: true, attributeFilter: ['hidden']}));
+viewCheck();
