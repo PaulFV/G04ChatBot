@@ -31,8 +31,8 @@ window.rbQuickHost = {
 };
 
 // Nachrichten aus der App (Hauptprozess)
-window.desk.on('appear', () => { document.documentElement.classList.remove('away'); setTimeout(() => say(deskPick(DESK_HI)), 700); });
-window.desk.on('leave', () => { say(deskPick(DESK_BYE)); setTimeout(() => document.documentElement.classList.add('away'), 2500); });
+window.desk.on('appear', () => { deskShown = true; document.documentElement.classList.remove('away'); setTimeout(() => say(deskPick(DESK_HI)), 700); });
+window.desk.on('leave', () => { say(deskPick(DESK_BYE)); setTimeout(() => { document.documentElement.classList.add('away'); deskHush(); }, 2500); });
 window.desk.on('remind', text => {
   document.documentElement.classList.remove('away');
   rbAudioReady(); rbSound('wake');
@@ -44,6 +44,15 @@ window.desk.on('move', () => {   // Bewegungs-Erinnerung: Rotor macht Sport vor
   rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500;
 });
 window.desk.on('corner', c => deskCorner(c));
+// Hat Rotor Pause oder ist er nicht auf dem Bildschirm, sagt er nichts: keine Blase, keine Stimme, keine Töne, keine Musik
+let deskShown = true;
+const deskQuiet = () => !deskShown || document.documentElement.classList.contains('away');
+for (const name of ['say', 'rbSound', 'rbSpeak', 'rbMusic', 'rbTuneParty']) {
+  const real = window[name];
+  if (typeof real === 'function') window[name] = (...args) => deskQuiet() ? undefined : real(...args);
+}
+const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusicStop(); } catch { /* egal */ } };
+window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) deskHush(); });
 window.desk.on('morph', kind => { document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)

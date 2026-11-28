@@ -60,6 +60,9 @@ function createRotor() {
   rotorWin.loadFile(path.join(__dirname, 'renderer', 'rotor.html'));
   rotorWin.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
   rotorWin.on('closed', () => { rotorWin = null; });
+  // Rotor erfährt, ob er zu sehen ist: unsichtbar (Pause, weggeschickt, aus) sagt er nichts
+  rotorWin.on('show', () => send('shown', true));
+  rotorWin.on('hide', () => send('shown', false));
 }
 function send(channel, data) { if (rotorWin && !rotorWin.isDestroyed()) rotorWin.webContents.send(channel, data); }
 
@@ -70,7 +73,7 @@ function showRotor(minutes, why = 'appear') {
     visible = true;
     pickCorner(true);
     rotorWin.setBounds(cornerBounds());
-    rotorWin.showInactive();
+    rotorWin.showInactive(); send('shown', true);
     if (why === 'appear') setTimeout(() => send('appear'), 300);
   }
   drawTray();
@@ -122,7 +125,7 @@ function wander() {
   setTimeout(() => {
     if (!visible || !rotorWin) return;
     rotorWin.hide(); pickCorner(true); rotorWin.setBounds(cornerBounds());
-    setTimeout(() => { if (visible && rotorWin) { rotorWin.showInactive(); send('appear'); } }, 1500);
+    setTimeout(() => { if (visible && rotorWin) { rotorWin.showInactive(); send('shown', true); send('appear'); } }, 1500);
   }, 4500);
 }
 
