@@ -10,7 +10,7 @@ const RB_DEFAULTS = {
   pause: 0,          // Sekunden zwischen zwei Sprüchen, 0 = automatisch
   own: true,         // eigene Sätze mitsagen
   keepChat: true,    // Chatverlauf in diesem Browser speichern
-  muted: false,      // Ton ganz aus (Töne, Musik, Stimme)
+  muted: true,       // Ton ganz aus (Töne, Musik, Stimme); beim ersten Start lautlos
   sound: true,       // Töne (Piep beim Sprechen, Aufwachen …)
   music: true,       // Musik beim Tanzen, Sport und Schlafen
   voice: true,       // Stimme: liest vor, was er sagt

@@ -15,7 +15,7 @@ const DEFAULTS = {
   days: [1, 2, 3, 4, 5, 6, 0],         // Wochentage (0 = Sonntag)
   autostart: false,      // mit Windows starten
   bubbles: true, auto: true, pause: 0, // Sprechblasen, von selbst reden, Pause zwischen Sprüchen
-  muted: false, still: false,          // Ton ganz aus, weniger Bewegung
+  muted: true, still: false,           // Ton ganz aus (beim ersten Start lautlos), weniger Bewegung
   sound: true, music: true, voice: false, voiceName: '',
   kinds: {},             // Sprüche-Sorten aus
   ownPhrases: [],        // eigene Sätze

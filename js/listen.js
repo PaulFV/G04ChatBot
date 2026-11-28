@@ -34,6 +34,7 @@ function micStart() {
     if (!text) return;
     $('chatInput').value = '';
     window.rbHeardAsk = true; rbSpeechOpen = true;   // das Tippen auf 🎤 war die Erlaubnis zum Sprechen
+    if (rotorMuted() && !store.get('micMutedHint', false)) { store.set('micMutedHint', true); setTimeout(() => chatAdd('bot', 'Mein Ton ist aus, deshalb lese ich nicht vor. Lautsprecher 🔇 oben antippen, dann rede ich mit dir.'), 1500); }
     chatAsk(text).finally(() => setTimeout(() => { window.rbHeardAsk = false; }, 300));
   };
   rbHearing = hear;
