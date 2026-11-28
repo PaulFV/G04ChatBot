@@ -76,6 +76,15 @@ try {
   out.crypto = (await r.json()).map(c => ({id: c.id, name: c.name, sym: (c.symbol || '').toUpperCase(), price: c.current_price, change: c.price_change_percentage_24h, img: c.image}));
   console.log(`Krypto: ${out.crypto.length}`);
 } catch (err) { console.log(`Krypto: geht nicht (${err.message})`); }
+try {   // Bitvavo: nur öffentliche Kurse (Ersatz, falls der Browser Bitvavo nicht direkt erreicht)
+  const [tick, assets] = await Promise.all(['ticker/24h', 'assets'].map(p => fetch('https://api.bitvavo.com/v2/' + p, {headers: UA, signal: AbortSignal.timeout(20000)}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })));
+  const names = Object.fromEntries(assets.map(a => [a.symbol, a.name]));
+  out.bitvavo = tick.filter(t => /-EUR$/.test(t.market) && +t.last > 0).map(t => {
+    const sym = t.market.slice(0, -4), last = +t.last, open = +t.open;
+    return {name: names[sym] || sym, sym, market: t.market, price: last, change: open ? +((last / open - 1) * 100).toFixed(3) : null, vol: Math.round(+t.volumeQuote || 0)};
+  }).sort((a, b) => b.vol - a.vol);
+  console.log(`Bitvavo: ${out.bitvavo.length}`);
+} catch (err) { console.log(`Bitvavo: geht nicht (${err.message})`); }
 
 writeFileSync(process.argv[2] || 'news.json', JSON.stringify(out));
 // Kurse mit Verlauf in eine eigene Datei (größer, nur für Aktien-Fenster und Chat)

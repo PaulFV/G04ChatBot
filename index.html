@@ -207,6 +207,19 @@
       <p class="hint" id="kiHint" aria-live="polite"></p>
       <p class="hint" id="kiHelp"></p>
     </section>
+    <section class="set-group"><h2>🔑 Eigene Schlüssel (Aktien, Krypto, Sport)</h2>
+      <p class="hint" id="apiHelp"></p>
+      <label class="set-row"><span>📈 Aktien</span><select id="apiStockProv"><option value="">Ohne Schlüssel (Yahoo, alle 30 Min)</option><option value="td">Twelve Data</option><option value="fh">Finnhub</option><option value="av">Alpha Vantage</option></select></label>
+      <label class="set-row own-new" id="apiStockKeyRow" hidden><span>Schlüssel Aktien</span><input id="apiStockKey" type="password" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel" aria-label="API-Schlüssel für Aktien"></label>
+      <label class="set-row"><span>🪙 Krypto</span><select id="apiCoinSrc"><option value="cg">CoinGecko</option><option value="bv">Bitvavo (Euro-Kurse)</option></select></label>
+      <label class="set-row own-new" id="apiCoinKeyRow"><span>CoinGecko-Schlüssel (freiwillig)</span><input id="apiCoinKey" type="password" autocomplete="off" spellcheck="false" placeholder="leer lassen geht auch" aria-label="CoinGecko-Schlüssel"></label>
+      <label class="set-row" id="apiCoinProRow"><span>CoinGecko Pro-Tarif</span><input id="apiCoinPro" type="checkbox"></label>
+      <p class="hint" id="apiCoinNote"></p>
+      <label class="set-row"><span>⚽ Fußball</span><select id="apiSportProv"><option value="">Ohne Schlüssel (TheSportsDB)</option><option value="fd">football-data.org</option><option value="af">API-Football</option></select></label>
+      <label class="set-row own-new" id="apiSportKeyRow" hidden><span>Schlüssel Fußball</span><input id="apiSportKey" type="password" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel" aria-label="API-Schlüssel für Fußball"></label>
+      <div class="data-btns"><button type="button" id="apiTest" class="small-btn">▶ Schlüssel testen</button><button type="button" id="apiForget" class="small-btn danger">🗑️ Schlüssel löschen</button></div>
+      <p class="hint" id="apiHint" aria-live="polite"></p>
+    </section>
     <section class="set-group"><h2>Karte (Google Maps)</h2>
       <div id="setMaps" class="switches"></div>
       <label class="set-row own-new"><span>Dein Ort</span><input id="setHome" type="text" maxlength="120" placeholder="z. B. Eberdingen" aria-label="Dein Ort für Routen"></label>
@@ -451,6 +464,7 @@
 <script src="js/settings.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/listen.js"></script>
+<script src="js/apis.js"></script>
 <script src="js/money.js"></script>
 <script src="js/pwa.js"></script>
 </body>

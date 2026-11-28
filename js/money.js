@@ -4,7 +4,7 @@
    Krypto: Kurse live von CoinGecko (sonst aus news.json), Krypto-Nachrichten.
    Keine Anlageberatung: Rotor zeigt nur Kurse und Nachrichten. */
 const BOARDS = {
-  sport: {title: '⚽ Sport', tabs: [['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['sport1', 'Mehr Sport']]},
+  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['table', '📊 Tabelle'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['sport1', 'Mehr Sport']]},
   stocks: {title: '📈 Aktien', tabs: [['quotes', '📈 Kurse'], ['boerse', '📰 Börse'], ['ts:wirtschaft', 'Wirtschaft']]},
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
@@ -34,15 +34,22 @@ async function boardNews(key) {
 let coinsCache = null;
 async function moneyCoins() {
   if (coinsCache && Date.now() - coinsCache.at < 60000) return coinsCache;
+  if (coinSrc() === 'bv') {
+    try { const all = await bvMarkets(); coinsCache = {at: Date.now(), list: all.slice(0, 20), all, live: true, src: 'bv'}; return coinsCache; }
+    catch {   // Bitvavo im Browser nicht erreichbar: die Bitvavo-Kurse der letzten halben Stunde (GitHub Action)
+      const data = await moneyData().catch(() => ({}));
+      if (data.bitvavo?.length) { const all = data.bitvavo.map(c => ({...c, id: 'bv:' + c.sym, img: coinIcon(c.sym)})); coinsCache = {at: Date.now(), list: all.slice(0, 20), all, live: false, saved: data.saved, src: 'bv'}; return coinsCache; }
+    }
+  }
   try {
-    const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&order=market_cap_desc&per_page=20&page=1&price_change_percentage=24h', {referrerPolicy: 'no-referrer'});
+    const r = await fetch(cgUrl('coins/markets?vs_currency=eur&order=market_cap_desc&per_page=20&page=1&price_change_percentage=24h'), {referrerPolicy: 'no-referrer'});
     if (!r.ok) throw new Error(r.status);
     const list = (await r.json()).map(c => ({id: c.id, name: c.name, sym: (c.symbol || '').toUpperCase(), price: c.current_price, change: c.price_change_percentage_24h, img: c.image}));
-    coinsCache = {at: Date.now(), list, live: true};
+    coinsCache = {at: Date.now(), list, live: true, src: 'cg'};
   } catch {   // CoinGecko gerade nicht erreichbar: die Kurse der letzten halben Stunde
     const data = await moneyData();
     if (!data.crypto?.length) throw new Error('die Kurse sind gerade nicht da');
-    coinsCache = {at: Date.now(), list: data.crypto, live: false, saved: data.saved};
+    coinsCache = {at: Date.now(), list: data.crypto, live: false, saved: data.saved, src: 'cg'};
   }
   return coinsCache;
 }
@@ -51,7 +58,9 @@ const QUOTES_URL = 'https://raw.githubusercontent.com/PaulFV/G04ChatBot/news-dat
 const QUOTES_SHOW = ['^GDAXI', '^STOXX50E', '^DJI', '^GSPC', '^IXIC', 'SAP.DE', 'SIE.DE', 'ALV.DE', 'MBG.DE', 'VOW3.DE', 'DTE.DE', 'RHM.DE', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'GC=F', 'EURUSD=X'];
 const QUOTE_KINDS = [['index', 'Indizes (Punkte)'], ['de', 'Deutsche Aktien'], ['us', 'US- und Welt-Aktien'], ['etf', 'ETFs'], ['raw', 'Rohstoffe und Währungen']];
 const marketQuery = {quotes: '', coins: ''};
-let marketChart = null;   // {key, range} – welcher Chart gerade offen ist
+let marketChart = null;
+const apiHits = {};   // Treffer vom eigenen Aktien-Anbieter, Schlüssel '@Symbol~Börse'
+const apiKey = w => '@' + w.s + '~' + (w.x || '');   // {key, range} – welcher Chart gerade offen ist
 const watchStocks = () => store.get('watchStocks', []) || [];
 const watchCoins = () => store.get('watchCoins', []) || [];
 let quotesCache = null, stockCatalog = null;
@@ -91,7 +100,8 @@ const coinCharts = {};
 async function coinChart(id, days) {
   const k = id + days, hit = coinCharts[k];
   if (hit && Date.now() - hit.at < 300000) return hit.pts;
-  const r = await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(id)}/market_chart?vs_currency=eur&days=${days}`, {referrerPolicy: 'no-referrer'});
+  if (id.startsWith('bv:')) { const pts = await bvChart(id.slice(3), days); coinCharts[k] = {at: Date.now(), pts}; return pts; }
+  const r = await fetch(cgUrl(`coins/${encodeURIComponent(id)}/market_chart?vs_currency=eur&days=${days}`), {referrerPolicy: 'no-referrer'});
   if (!r.ok) throw new Error('CoinGecko antwortet nicht (' + r.status + ')');
   const pts = ((await r.json()).prices || []).filter((_, i, all) => all.length < 400 || i % Math.ceil(all.length / 300) === 0);
   coinCharts[k] = {at: Date.now(), pts};
@@ -101,14 +111,19 @@ async function coinChart(id, days) {
 function marketRow(tab, key, name, sub, price, cur, change, img, starred) {
   const open = marketChart?.key === key;
   return `<div class="quote${open ? ' open' : ''}"><button type="button" class="star" data-star="${esc(key)}" aria-pressed="${starred}" title="${starred ? 'Aus der Watchlist nehmen' : 'In die Watchlist'}">${starred ? '⭐' : '☆'}</button>
-    <button type="button" class="quote-main" data-chart="${esc(key)}" aria-expanded="${open}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<b>${esc(name)}${sub ? ` <small>${esc(sub)}</small>` : ''}</b><span>${price == null ? '–' : moneyFmt(price, cur, priceDigits(price))}</span>${moneyChange(change)}</button></div>`
+    <button type="button" class="quote-main" data-chart="${esc(key)}" aria-expanded="${open}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : ''}<b>${esc(name)}${sub ? ` <small>${esc(sub)}</small>` : ''}</b><span>${price == null ? '–' : moneyFmt(price, cur, priceDigits(price))}</span>${moneyChange(change)}</button></div>`
     + (open ? `<div class="chart-box" data-chart-box="${esc(key)}">${chartTabs(tab, key, marketChart.range)}<div class="chart-slot"><p class="hint">Chart wird geladen …</p></div></div>` : '');
 }
 async function fillChart(tab, list) {
   const slot = document.querySelector('.chart-slot');
   if (!slot || !marketChart) return;
   try {
-    if (tab === 'quotes') { const x = list.find(q => q.s === marketChart.key); slot.innerHTML = moneyChart(x?.[marketChart.range], x ? quoteCur(x) : 'EUR'); }
+    if (tab === 'quotes' && marketChart.key.startsWith('@')) {
+      const key = marketChart.key, w = apiHits[key] || (store.get('watchStockInfo', {}) || {})[key];
+      if (!apiStock()) throw new Error('dafür braucht es einen eigenen Schlüssel (Einstellungen → 🔑)');
+      const pts = await apiStockSeries(w, marketChart.range);
+      if (marketChart?.key === key) slot.innerHTML = moneyChart(pts, w.cur || '');
+    } else if (tab === 'quotes') { const x = list.find(q => q.s === marketChart.key); slot.innerHTML = moneyChart(x?.[marketChart.range], x ? quoteCur(x) : 'EUR'); }
     else slot.innerHTML = moneyChart(await coinChart(marketChart.key, marketChart.range), 'EUR');
   } catch (err) { slot.innerHTML = `<p class="hint">Der Chart geht gerade nicht: ${esc(err.message)}.</p>`; }
 }
@@ -120,41 +135,63 @@ async function drawMarket(tab) {
     if (!q.length) throw new Error('die Kurse sind gerade nicht da');
     const bySym = Object.fromEntries(q.map(x => [x.s, x]));
     const row = x => marketRow('quotes', x.s, x.name, x.kind === 'index' ? '' : x.s.replace(/\.DE$/, ''), x.price, quoteCur(x), x.change, '', watch.includes(x.s));
+    const api = apiStock(), apiName = api ? API_STOCKS[api.prov].name : '';
+    const apiRow = (w, q) => marketRow('quotes', apiKey(w), w.name, [w.s, w.where].filter(Boolean).join(' · '), q?.price ?? null, q?.cur || w.cur || '', q?.change ?? null, '', watch.includes(apiKey(w)));
     let html = '';
     if (query) {
       const cat = await stockList();
       const hits = cat.filter(c => marketNorm(c.n).includes(query) || marketNorm(c.s).startsWith(query)).slice(0, 25);
       html = `<h3 class="board-h">🔎 Gefunden (${hits.length})</h3>` + (hits.length ? hits.map(c => row(bySym[c.s] || {s: c.s, name: c.n, kind: c.k, price: null, cur: '', change: null})).join('')
-        : '<p class="hint">Nichts gefunden. Ich kenne die DAX-Werte, große US- und Welt-Aktien, beliebte ETFs, Gold, Öl und Währungen.</p>');
+        : `<p class="hint">${api ? 'In meiner Liste nichts.' : 'Nichts gefunden. Ich kenne die DAX-Werte, große US- und Welt-Aktien, beliebte ETFs, Gold, Öl und Währungen. Mit eigenem Schlüssel (Einstellungen → 🔑) findest du Aktien an allen Börsen.'}</p>`);
+      if (api) {
+        let more = '';
+        try {
+          const found = await apiStockSearch(marketQuery.quotes);
+          if (tab !== boardTab || marketNorm(marketQuery.quotes) !== query) return;
+          found.forEach(w => { apiHits[apiKey(w)] = w; });
+          more = found.length ? found.map(w => apiRow(w)).join('') : '<p class="hint">Dort auch nichts gefunden.</p>';
+        } catch (err) { more = `<p class="hint">${esc(apiName)} antwortet nicht: ${esc(err.message)}.</p>`; }
+        html += `<h3 class="board-h">🌍 Bei ${esc(apiName)}</h3>` + more;
+      }
     } else {
-      const mine = watch.map(s => bySym[s]).filter(Boolean);
-      html = `<h3 class="board-h">⭐ Meine Watchlist</h3>` + (mine.length ? mine.map(row).join('') : '<p class="hint">Noch leer. Tippe bei einem Wert auf ☆ oder suche oben nach einer Aktie.</p>');
+      const info = store.get('watchStockInfo', {}) || {};
+      const own = watch.filter(k => k.startsWith('@') && info[k]);
+      const live = await Promise.all(own.map(k => api ? apiStockQuote(info[k]).catch(() => null) : null));
+      if (tab !== boardTab) return;
+      const liveBy = Object.fromEntries(own.map((k, i) => [k, live[i]]));
+      const mine = watch.map(s => s.startsWith('@') ? (info[s] ? {own: info[s], q: liveBy[s]} : null) : bySym[s]).filter(Boolean);
+      html = `<h3 class="board-h">⭐ Meine Watchlist</h3>` + (mine.length ? mine.map(x => x.own ? apiRow(x.own, x.q) : row(x)).join('') : '<p class="hint">Noch leer. Tippe bei einem Wert auf ☆ oder suche oben nach einer Aktie.</p>')
+        + (own.length && !api ? '<p class="hint">Für die Live-Kurse deiner eigenen Werte trage in den Einstellungen wieder einen Schlüssel ein.</p>' : '');
       html += QUOTE_KINDS.map(([kind, title]) => { const rows = QUOTES_SHOW.map(s => bySym[s]).filter(x => x && x.kind === kind); return rows.length ? `<h3 class="board-h">${title}</h3>` + rows.map(row).join('') : ''; }).join('');
     }
     box.innerHTML = html;
-    note.textContent = `Kurse von Yahoo Finance, etwa alle 30 Minuten neu · ${moneyStand(data.saved)} · Wert antippen für den Chart · Keine Anlageberatung`;
+    note.textContent = `Kurse von Yahoo Finance, etwa alle 30 Minuten neu · ${moneyStand(data.saved)}${api ? ` · eigene Werte live von ${apiName}` : ''} · Wert antippen für den Chart · Keine Anlageberatung`;
     return fillChart('quotes', q);
   }
-  // Krypto: Top 20 und Watchlist live von CoinGecko, Suche über CoinGecko
-  const watch = watchCoins(), ids = watch.map(c => c.id);
-  const {list, live, saved} = await moneyCoins();
+  // Krypto: Top 20 und Watchlist live von CoinGecko, Suche über CoinGecko (oder alles von Bitvavo)
+  const cc = await moneyCoins();
+  if (tab !== boardTab) return;
+  if (cc.src === 'bv') return drawBitvavo(cc);
+  const watch = watchCoins(), ids = watch.map(c => c.id), {list, live, saved} = cc;
   let mine = [];
   if (ids.length) {
     const known = Object.fromEntries(list.map(c => [c.id, c]));
-    const missing = ids.filter(id => !known[id]);
+    const bySym = Object.fromEntries(list.map(c => [c.sym, c]));
+    watch.forEach(c => { if (c.id.startsWith('bv:') && bySym[c.sym]) known[c.id] = bySym[c.sym]; });
+    const missing = ids.filter(id => !known[id] && !id.startsWith('bv:'));
     if (missing.length) try {
-      const r = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=eur&price_change_percentage=24h&ids=' + encodeURIComponent(missing.join(',')), {referrerPolicy: 'no-referrer'});
+      const r = await fetch(cgUrl('coins/markets?vs_currency=eur&price_change_percentage=24h&ids=' + encodeURIComponent(missing.join(','))), {referrerPolicy: 'no-referrer'});
       if (r.ok) (await r.json()).forEach(c => { known[c.id] = {id: c.id, name: c.name, sym: (c.symbol || '').toUpperCase(), price: c.current_price, change: c.price_change_percentage_24h, img: c.image}; });
     } catch { /* dann ohne Kurs */ }
     mine = watch.map(c => known[c.id] || {...c, price: null, change: null});
   }
   if (tab !== boardTab) return;
-  const row = c => marketRow('coins', c.id, c.name, c.sym, c.price, 'EUR', c.change, c.img, ids.includes(c.id));
+  const row = c => marketRow('coins', c.id, c.name, c.sym, c.price, 'EUR', c.change, c.img, watch.some(w => coinSame(w, c.id, c.sym)));
   let html = '';
   if (query) {
     let hits = [];
     try {
-      const r = await fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(marketQuery.coins.trim()), {referrerPolicy: 'no-referrer'});
+      const r = await fetch(cgUrl('search?query=' + encodeURIComponent(marketQuery.coins.trim())), {referrerPolicy: 'no-referrer'});
       hits = r.ok ? ((await r.json()).coins || []).slice(0, 20) : [];
     } catch { hits = list.filter(c => marketNorm(c.name).includes(query) || marketNorm(c.sym).startsWith(query)).map(c => ({id: c.id, name: c.name, symbol: c.sym, thumb: c.img})); }
     if (tab !== boardTab || marketNorm(marketQuery.coins) !== query) return;
@@ -168,16 +205,40 @@ async function drawMarket(tab) {
   note.textContent = `Kurse in Euro von CoinGecko, Änderung seit gestern · ${live ? 'live' : moneyStand(saved)} · Coin antippen für den Chart · Keine Anlageberatung`;
   return fillChart('coins', list);
 }
+// gleicher Coin? (CoinGecko-Kennung oder bei Bitvavo das Kürzel)
+const coinSame = (w, id, sym) => w.id === id || ((w.id.startsWith('bv:') || id.startsWith('bv:')) && (w.sym || '').toUpperCase() === (sym || '').toUpperCase());
+function drawBitvavo({list, all, live, saved}) {
+  const box = $('boardList'), query = marketNorm(marketQuery.coins || ''), watch = watchCoins();
+  const bySym = Object.fromEntries(all.map(c => [c.sym, c]));
+  const row = c => marketRow('coins', c.id, c.name, c.sym, c.price, 'EUR', c.change, c.img, watch.some(w => coinSame(w, c.id, c.sym)));
+  let html;
+  if (query) {
+    const hits = all.filter(c => marketNorm(c.name).includes(query) || marketNorm(c.sym).startsWith(query)).slice(0, 25);
+    html = `<h3 class="board-h">🔎 Gefunden bei Bitvavo (${hits.length})</h3>` + (hits.length ? hits.map(row).join('') : '<p class="hint">Diesen Coin gibt es bei Bitvavo nicht in Euro.</p>');
+  } else {
+    const mine = watch.map(c => bySym[(c.sym || '').toUpperCase()] || {id: 'bv:' + c.sym, name: c.name, sym: c.sym, price: null, change: null, img: c.img});
+    html = `<h3 class="board-h">⭐ Meine Watchlist</h3>` + (mine.length ? mine.map(row).join('') : '<p class="hint">Noch leer. Tippe bei einem Coin auf ☆ oder suche oben.</p>')
+      + `<h3 class="board-h">Die 20 meistgehandelten bei Bitvavo</h3>` + list.map(row).join('');
+  }
+  box.innerHTML = html;
+  $('boardSource').textContent = `Kurse in Euro von Bitvavo (nur Kurse, kein Handel), Änderung in 24 Stunden · ${live ? 'live' : moneyStand(saved)} · Coin antippen für den Chart · Keine Anlageberatung`;
+  return fillChart('coins', list);
+}
 // Watchlist: Stern antippen; Chart: Zeile antippen; Zeitraum wählen
 $('boardWin').addEventListener('click', e => {
   const star = e.target.closest('[data-star]'), chart = e.target.closest('[data-chart]'), range = e.target.closest('[data-range]');
   if (star) {
     const key = star.dataset.star;
-    if (boardTab === 'quotes') { const w = watchStocks(); store.set('watchStocks', w.includes(key) ? w.filter(s => s !== key) : [...w, key]); }
+    if (boardTab === 'quotes') {
+      const w = watchStocks();
+      if (key.startsWith('@') && !w.includes(key) && apiHits[key]) store.set('watchStockInfo', {...(store.get('watchStockInfo', {}) || {}), [key]: apiHits[key]});
+      store.set('watchStocks', w.includes(key) ? w.filter(s => s !== key) : [...w, key]);
+    }
     else {
       const w = watchCoins();
-      if (w.some(c => c.id === key)) store.set('watchCoins', w.filter(c => c.id !== key));
-      else { const row = star.closest('.quote'); store.set('watchCoins', [...w, {id: key, name: row.querySelector('b').childNodes[0].textContent.trim(), sym: row.querySelector('b small')?.textContent || '', img: row.querySelector('img')?.src || ''}]); }
+      const row = star.closest('.quote'), sym = row.querySelector('b small')?.textContent || '';
+      if (w.some(c => coinSame(c, key, sym))) store.set('watchCoins', w.filter(c => !coinSame(c, key, sym)));
+      else store.set('watchCoins', [...w, {id: key, name: row.querySelector('b').childNodes[0].textContent.trim(), sym, img: row.querySelector('img')?.src || ''}]);
     }
     return drawBoard(boardTab);
   }
@@ -185,7 +246,43 @@ $('boardWin').addEventListener('click', e => {
   if (chart) { const key = chart.dataset.chart; marketChart = marketChart?.key === key ? null : {key, range: boardTab === 'quotes' ? 'm' : '7'}; return drawBoard(boardTab); }
 });
 let marketTimer = 0;
-$('boardSearch').addEventListener('input', e => { marketQuery[boardTab] = e.target.value; clearTimeout(marketTimer); marketTimer = setTimeout(() => drawBoard(boardTab), boardTab === 'coins' ? 450 : 120); });
+$('boardSearch').addEventListener('input', e => { marketQuery[boardTab] = e.target.value; clearTimeout(marketTimer); marketTimer = setTimeout(() => drawBoard(boardTab), boardTab === 'coins' && coinSrc() === 'cg' || boardTab === 'quotes' && apiStock() ? 500 : 120); });
+/* ---------- Fußball: Ergebnisse und Tabelle ---------- */
+const sportCache = {};
+const sportDay = t => { const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(t || '') ? t : (t || '').replace(' ', 'T') + (t?.length > 10 ? 'Z' : '')); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', {weekday: 'short', day: 'numeric', month: 'short'}); };
+async function sportGet(tab) {
+  const a = apiSport(), id = [tab, sportLeague()[0], a?.prov || ''].join('|'), hit = sportCache[id];
+  if (hit && Date.now() - hit.at < 300000) return hit.d;
+  const get = tab === 'results' ? sportResults : sportTable;
+  let d;
+  try { d = await get(); }
+  catch (err) { if (!a) throw err; d = await get(true); d.warn = `${API_SPORT[a.prov].name}: ${err.message}. Darum ohne Schlüssel`; }
+  sportCache[id] = {at: Date.now(), d};
+  return d;
+}
+async function drawSport(tab) {
+  const box = $('boardList'), li = LEAGUES.indexOf(sportLeague());
+  const leagues = `<div class="chart-tabs league-tabs">${LEAGUES.map((l, i) => `<button type="button" data-league="${i}" aria-pressed="${i === li}">${esc(l[0])}</button>`).join('')}</div>`;
+  box.innerHTML = leagues + '<p class="hint">Ich hole die Daten …</p>';
+  let d;
+  try { d = await sportGet(tab); }
+  catch (err) { if (tab === boardTab) { box.innerHTML = leagues + `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; $('boardSource').textContent = ''; } return; }
+  if (tab !== boardTab) return;
+  const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '';
+  let html;
+  if (tab === 'results') {
+    const games = (d.games || []).filter(g => g.hs != null && g.hs !== '');
+    html = games.length ? games.map(g => `<div class="match"><small>${sportDay(g.date)}</small><span class="team home">${esc(g.home)} ${logo(g.hl)}</span><b class="score">${esc(g.hs)} : ${esc(g.as)}</b><span class="team away">${logo(g.al)} ${esc(g.away)}</span></div>`).join('')
+      : '<p class="hint">Gerade gibt es hier keine Ergebnisse.</p>';
+  } else {
+    const rows = d.rows || [];
+    html = rows.length ? `<table class="league-table"><thead><tr><th>#</th><th>Mannschaft</th><th>Sp.</th><th>Diff.</th><th>Pkt.</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.rank}</td><td>${logo(r.logo)}${esc(r.team)}</td><td>${r.played}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td><td><b>${r.points}</b></td></tr>`).join('')}</tbody></table>`
+      : '<p class="hint">Für diese Liga gibt es gerade keine Tabelle.</p>';
+  }
+  box.innerHTML = leagues + (d.warn ? `<p class="hint">⚠️ ${esc(d.warn)}.</p>` : '') + html;
+  $('boardSource').textContent = `Quelle: ${d.src}${apiSport() ? '' : ' (ohne Schlüssel, eigenen Schlüssel in den Einstellungen unter 🔑 eintragen)'}`;
+}
+$('boardWin').addEventListener('click', e => { const b = e.target.closest('[data-league]'); if (b) { store.set('sportLeague', +b.dataset.league); drawBoard(boardTab); } });
 const moneyStand = iso => iso ? `Stand: ${newsTime(iso)}` : '';
 async function drawBoard(tab = boardTab) {
   boardTab = tab; boardFor[boardKind] = tab;
@@ -194,7 +291,8 @@ async function drawBoard(tab = boardTab) {
   box.innerHTML = '<p class="hint">Ich hole die Daten …</p>';
   try {
     $('boardSearchRow').hidden = !(tab === 'quotes' || tab === 'coins');
-    if (tab === 'quotes' || tab === 'coins') {
+    if (tab === 'results' || tab === 'table') await drawSport(tab);
+    else if (tab === 'quotes' || tab === 'coins') {
       $('boardSearch').value = marketQuery[tab] || '';
       $('boardSearch').placeholder = tab === 'quotes' ? 'Aktie, Index oder ETF suchen (z. B. Apple, BMW, MSCI World)' : 'Coin suchen (z. B. Solana, Dogecoin, Pepe)';
       await drawMarket(tab);
@@ -260,4 +358,21 @@ chatExtraSources.unshift(async question => {
   const show = (named.length ? named : q.filter(x => x.kind === 'index')).slice(0, 5);
   chatThen = () => showBoard(true, 'stocks', 'quotes');
   return `Börse (${moneyStand(data.saved)}):\n${show.map(x => `• ${x.name}: ${moneyFmt(x.price, x.kind === 'index' ? '' : x.cur, 2)} (${x.change >= 0 ? '+' : ''}${(x.change || 0).toFixed(2).replace('.', ',')} %)`).join('\n')}\n\nMehr im 📈 Aktien-Fenster. Keine Anlageberatung.`;
+});
+
+/* ---------- Chat: „Bundesliga Tabelle“, „Ergebnisse Premier League“ ---------- */
+chatExtraSources.unshift(async question => {
+  const core = chatNorm(question);
+  if (!/(tabelle|tabellenfuehrer|tabellenspitze|ergebnis(se)?|spieltag)/.test(core)) return null;
+  const i = LEAGUES.findIndex(l => core.includes(chatNorm(l[0])) || (l[0] === 'Champions League' && /(^| )cl( |$)/.test(core)));
+  if (i < 0 && !/(bundesliga|fussball)/.test(core)) return null;
+  const before = store.get('sportLeague', 0);
+  store.set('sportLeague', i < 0 ? 0 : i);
+  const name = sportLeague()[0], results = /ergebnis|spieltag/.test(core) && !/tabelle/.test(core);
+  try {
+    const d = await sportGet(results ? 'results' : 'table');
+    chatThen = () => showBoard(true, 'sport', results ? 'results' : 'table');
+    if (results) return `${name}, letzte Ergebnisse:\n${(d.games || []).filter(g => g.hs != null && g.hs !== '').slice(0, 6).map(g => `• ${g.home} ${g.hs}:${g.as} ${g.away}`).join('\n')}\n\nMehr im ⚽ Sport-Fenster.`;
+    return `${name}, Tabelle:\n${(d.rows || []).slice(0, 6).map(r => `${r.rank}. ${r.team} (${r.points} Punkte)`).join('\n')}\n\nDie ganze Tabelle steht im ⚽ Sport-Fenster.`;
+  } catch (err) { store.set('sportLeague', before); return `Gerade komme ich nicht an die ${name}-Daten: ${err.message}.`; }
 });
