@@ -110,7 +110,7 @@ const CHAT_TOPICS = [
   [['schlaf', 'muede', 'nickerchen'], () => 'Ab und zu mache ich ein Nickerchen, davor Liegestütze und danach Gymnastik. Antippen weckt mich.'],
 ];
 // Antwort zum Vorlesen: Zeilen werden zu Sätzen, Zeichen zum Anschauen fallen weg
-const chatSpeech = text => text.split('\n').map(line => line.replace(/^\s*(•|\d+\.)\s*/, '').trim()).filter(Boolean)
+const chatSpeech = text => text.split('\n').filter(line => !/^\s*(🤖|Quelle:)/u.test(line)).map(line => line.replace(/^\s*(•|\d+\.)\s*/, '').trim()).filter(Boolean)
   .map(line => /[.!?:]$/.test(line) ? line : line + '.').join(' ').replace(/\s*→\s*/g, ', dann ').replace(/[✕„“”"⚙️💬]/gu, '');
 const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: dieser Chat\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Was ist ein Quasar?“, „Was gibt es Neues?“, „Was läuft im Kino?“, „Route nach München“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
 
@@ -193,7 +193,7 @@ async function chatAsk(question) {
     for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); }
   } catch (err) { console.error(err); answer = 'Ich komme gerade nicht ins Netz. Bist du online?'; }
   wait?.remove();
-  answer ||= CHAT_UNKNOWN + CHAT_TEACH;
+  answer ||= CHAT_UNKNOWN + CHAT_TEACH + (typeof kiReady === 'function' && !kiReady() ? '\nOder schalte in den Einstellungen die KI ein (Claude, ChatGPT oder Ollama).' : '');
   chatAdd('bot', answer);
   if (!$('chatWin').hidden && !rbChatMove) rbSpeak(chatSpeech(answer));
   chatRunMove();

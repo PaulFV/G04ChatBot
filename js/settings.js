@@ -19,7 +19,7 @@ const WIKI_SWITCHES = [
   ['wiki', '🔎 Im Chat nachschlagen', '„Was ist …?“, „Wer war …?“ und „Erzähl was Interessantes“ beantwortet er mit Wikipedia.'],
 ];
 const NEWS_SWITCHES = [
-  ['news', '📰 Nachrichten', 'Nachrichten von tagesschau.de: über 📰 oben und im Chat („Was gibt es Neues?“).'],
+  ['news', '📰 Nachrichten', 'Nachrichten von tagesschau.de: über die Kachel 📰 Nachrichten und im Chat („Was gibt es Neues?“).'],
   ['newsAuto', '🗞️ Schlagzeilen von selbst', 'Höchstens alle 15 Minuten sagt Rotor eine neue Schlagzeile.'],
 ];
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
@@ -35,9 +35,10 @@ function drawSettings() {
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
-  $('setMaps').innerHTML = switchBtn('maps', s.maps !== false, '🗺️ Karte', 'Google Maps über 🗺️ oben und im Chat („Route nach …“, „Karte von …“).');
+  drawKi();
+  $('setMaps').innerHTML = switchBtn('maps', s.maps !== false, '🗺️ Karte', 'Google Maps über die Kachel 🗺️ Karte und im Chat („Route nach …“, „Karte von …“).');
   $('setHome').value = s.home || '';
-  $('setKino').innerHTML = switchBtn('kino', !!s.kino, '🎬 Kino', 'Kinoprogramm und aktuelle Filme von kino.de, im Chat und über 🎬 oben.');
+  $('setKino').innerHTML = switchBtn('kino', !!s.kino, '🎬 Kino', 'Kinoprogramm und aktuelle Filme von kino.de, im Chat und über die Kachel 🎬 Kino.');
   $('setNews').innerHTML = NEWS_SWITCHES.map(([key, label, hint]) => switchBtn(key, s[key] !== false, label, hint)).join('')
     + NEWS_FEEDS.map(([key, label]) => switchBtn('src:' + key, newsFeedOn(key), label, key === 'ps5' ? 'PlayStation-News (PS5)' : key === 'nintendo' ? 'Nintendo-News (Switch)' : `Schlagzeilen von ${label}`)).join('');
   $('setNewsRegion').innerHTML = NEWS_REGIONS.map((name, i) => `<option value="${i + 1}"${newsRegion() === i + 1 ? ' selected' : ''}>${name}</option>`).join('');
@@ -187,3 +188,50 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pr
     tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); });
   });
 }
+
+// KI: Anbieter, Schlüssel (nur in diesem Browser), Modell, wann sie gefragt wird
+const KI_HELP = {
+  claude: 'Schlüssel bekommst du unter console.anthropic.com → API Keys (eine Frage kostet meist weniger als einen Cent). Claude kann auch im Internet suchen.',
+  openai: 'Schlüssel bekommst du unter platform.openai.com → API keys (eine Frage kostet meist weniger als einen Cent).',
+  ollama: 'Ollama läuft kostenlos auf deinem Rechner (ollama.com). Damit diese Seite es fragen darf, starte Ollama mit OLLAMA_ORIGINS=https://paulfv.github.io (Windows: als Umgebungsvariable setzen, dann Ollama neu starten).',
+};
+function drawKi() {
+  const s = rotorSettings(), k = kiSettings();
+  $('setKi').innerHTML = switchBtn('ki', !!s.ki, '🧠 KI einschalten', 'Rotor fragt eine KI, wenn er selbst keine Antwort hat. Deine Frage und die letzten Chatnachrichten gehen dann an den Anbieter.')
+    + (k.provider === 'claude' ? switchBtn('kiSearch', s.kiSearch !== false, '🔎 Im Internet suchen', 'Claude darf für aktuelle Fragen im Web suchen (kostet etwas mehr).') : '');
+  $('kiProvider').value = k.provider;
+  $('kiKeyRow').hidden = !KI_PROVIDERS[k.provider].key;
+  $('kiUrlRow').hidden = k.provider !== 'ollama';
+  $('kiKey').value = k.key;
+  $('kiUrl').value = s.kiOllama || '';
+  $('kiModel').value = k.model;
+  $('kiModel').placeholder = KI_PROVIDERS[k.provider].model || (k.provider === 'openai' ? 'gpt-4o-mini' : 'z. B. llama3.2');
+  $('kiMode').value = k.mode;
+  $('kiHelp').textContent = KI_HELP[k.provider];
+}
+const kiSetModel = value => rotorSet('kiModels', {...(rotorSettings().kiModels || {}), [kiSettings().provider]: value.trim().slice(0, 100)});
+$('kiProvider').onchange = e => { rotorSet('kiProvider', e.target.value); $('kiModelList').innerHTML = ''; $('kiHint').textContent = ''; drawSettings(); };
+$('kiKey').onchange = e => { store.set('kiKeys', {...(store.get('kiKeys', {}) || {}), [kiSettings().provider]: e.target.value.trim()}); $('kiHint').textContent = 'Schlüssel gespeichert (nur in diesem Browser).'; };
+$('kiUrl').onchange = e => rotorSet('kiOllama', e.target.value.trim().slice(0, 200));
+$('kiModel').onchange = e => kiSetModel(e.target.value);
+$('kiMode').onchange = e => rotorSet('kiMode', e.target.value);
+$('kiForget').onclick = () => { const keys = store.get('kiKeys', {}) || {}; delete keys[kiSettings().provider]; store.set('kiKeys', keys); $('kiKey').value = ''; $('kiHint').textContent = 'Schlüssel gelöscht.'; };
+$('kiLoad').onclick = async () => {
+  $('kiHint').textContent = 'Ich hole die Modelle …';
+  try {
+    const list = await kiModels();
+    $('kiModelList').innerHTML = list.map(m => `<option value="${esc(m)}">`).join('');
+    $('kiHint').textContent = list.length ? `${list.length} Modelle gefunden. Tipp ins Feld „Modell“, um eins auszuwählen.` : 'Keine Modelle gefunden.';
+    if (list.length && !kiSettings().model && kiSettings().provider !== 'claude') { kiSetModel(list[0]); $('kiModel').value = list[0]; }
+  } catch (err) { $('kiHint').textContent = 'Das ging nicht: ' + err.message; }
+};
+$('kiTest').onclick = async () => {
+  const k = kiSettings();
+  if (KI_PROVIDERS[k.provider].key && !k.key) { $('kiHint').textContent = 'Erst den Schlüssel eintragen.'; return; }
+  $('kiHint').textContent = 'Ich frage die KI …';
+  try {
+    const ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
+    const answer = await ask({...k, search: false}, [{role: 'user', content: 'Sag in einem kurzen Satz hallo und wer du bist.'}]);
+    $('kiHint').textContent = answer ? `✅ ${KI_PROVIDERS[k.provider].short} (${kiModelOf(k) || 'Standard'}): ${kiTidy(answer.text)}` + (rotorSettings().ki ? '' : ' Schalte oben „KI einschalten“ an, dann antwortet sie im Chat.') : 'Keine Antwort bekommen.';
+  } catch (err) { $('kiHint').textContent = 'Das ging nicht: ' + err.message; }
+};

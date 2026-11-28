@@ -23,6 +23,12 @@ const RB_DEFAULTS = {
   newsSrc: {},       // weitere Quellen: {bild: false} schaltet BILD aus
   maps: true,        // Karte: Google Maps im Fenster
   place: 'bar',      // wo Rotor läuft: 'bar' = Kopfleiste (wie im G04TradingBot), 'free' = frei unten über allem
+  ki: false,         // KI für Antworten und Suche
+  kiProvider: 'claude',   // claude, openai oder ollama
+  kiMode: 'fallback', // 'fallback' = nur wenn Rotor nichts weiß, 'all' = alle offenen Fragen
+  kiSearch: true,    // Claude darf im Internet suchen
+  kiModels: {},      // gewähltes Modell je Anbieter
+  kiOllama: '',      // Adresse von Ollama, leer = http://localhost:11434
   home: '',          // eigener Ort für Routen und „in der Nähe“ (nur in diesem Browser)
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
