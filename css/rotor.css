@@ -203,3 +203,43 @@
 #rotorDock #robot.mega,#rotorDock #robot.super{width:200px;height:238px}
 #rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:150px;height:178px}
 @media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:120px;height:143px}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:78px;height:93px}}
+
+/* ---------- Schnellmenü (Rechtsklick auf Rotor), wie im G04TradingBot ---------- */
+#rotorMenu{box-sizing:border-box;overflow-x:hidden;position:fixed;z-index:200;width:min(250px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:14px;color:#fff;
+  background:linear-gradient(160deg,rgba(30,44,92,.98),rgba(14,18,40,.99));border:1px solid rgba(124,156,255,.5);box-shadow:0 18px 50px -10px rgba(0,0,0,.8),0 0 28px -8px rgba(94,225,240,.5)}
+#rotorMenu[hidden]{display:none}
+.quick-head{display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px;font-size:13px}
+.quick-head button{padding:2px 8px;border:0;border-radius:7px;cursor:pointer;color:#fff;font:inherit;background:rgba(124,156,255,.2)}
+#rotorMenu .quick-row,#rotorMenu .quick-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:9px;background:none;box-shadow:none;color:#fff;font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
+#rotorMenu .quick-row:hover,#rotorMenu .quick-link:hover{background:rgba(124,156,255,.18)}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#rotorMenu .quick-tile{display:grid;justify-items:center;gap:1px;padding:6px 1px;min-width:0;border:1px solid rgba(124,156,255,.22);border-radius:10px;background:rgba(124,156,255,.07);box-shadow:none;color:#8f9bc4;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
+#rotorMenu .quick-tile i{font-style:normal;font-size:15px;filter:grayscale(1) opacity(.6)}
+#rotorMenu .quick-tile[aria-checked="true"]{color:#fff;border-color:rgba(94,225,240,.75);background:rgba(94,225,240,.2);box-shadow:0 0 8px -2px rgba(94,225,240,.7)}
+#rotorMenu .quick-tile[aria-checked="true"] i{filter:none}
+#rotorMenu .quick-more{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid;box-shadow:none;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-align:left}
+#rotorMenu .quick-more span{flex:1}
+.quick-more em{font-style:normal;font-size:10px;text-transform:uppercase;opacity:.9}
+#rotorMenu .quick-more.quick-mega{background:linear-gradient(90deg,rgba(80,170,20,.38),rgba(80,170,20,.12));border-color:rgba(140,230,60,.55)}
+#rotorMenu .quick-more.quick-super{background:linear-gradient(90deg,rgba(35,100,235,.42),rgba(230,40,60,.2));border-color:rgba(90,150,255,.65)}
+#rotorMenu .quick-more[aria-expanded="true"]{box-shadow:0 0 10px -1px rgba(190,210,255,.65)}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#rotorMenu .quick-links .quick-link{justify-content:center;font-size:11.5px}
+.quick-inline{display:flex;flex-direction:column;gap:5px;flex:none;padding:7px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(124,156,255,.35)}
+.quick-sub-title{font-size:12.5px;font-weight:800;padding:0 2px}
+.quick-inline .quick-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:5px 6px;border:0;border-radius:8px;background:rgba(255,255,255,.07);box-shadow:none;color:#fff;font:inherit;font-size:12px;cursor:pointer;text-align:left}
+.quick-inline .quick-go{padding:7px;border:0;border-radius:9px;background:linear-gradient(180deg,#4f7dff,#2f55c8);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:none}
+.quick-mega .quick-go{background:linear-gradient(180deg,#63b82a,#3c7d14)!important}
+.quick-chips{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.quick-inline .quick-chips button{padding:6px 3px;border:1px solid rgba(190,210,255,.28);border-radius:8px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.quick-inline .quick-chips button:hover{background:rgba(255,255,255,.2)}
+.quick-row em{min-width:34px;padding:2px 7px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;text-transform:uppercase;background:rgba(124,156,255,.16);color:#9aa6c8}
+.quick-row[aria-checked="true"] em{background:rgba(94,225,240,.28);color:#fff;box-shadow:0 0 8px rgba(94,225,240,.55)}
+.quick-row[data-quick="sound"][aria-checked="false"] em{background:#ff2d55;color:#fff;box-shadow:0 0 8px #ff2d55}
+.quick-pause select{max-width:135px;padding:4px 6px;border-radius:8px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.85);color:#fff;font:inherit;font-size:12px}
+#rotorMenu .quick-link{border-top:1px solid rgba(124,156,255,.2);border-radius:0}
+.rotor-off #rotorMenu{display:none!important}
+.quick-inline.quick-mega{border-color:rgba(140,230,60,.7);background:linear-gradient(160deg,#1c3a1c,#0d1522)}
+.quick-inline.quick-super{border-color:rgba(90,150,255,.8);background:linear-gradient(160deg,#17306b,#2a1020 130%)}
+.quick-open #robotSay{display:none!important}   /* solange das Menü offen ist, keine Sprechblase */
+#rotorMenu .quick-pause select{min-width:0;flex:0 1 135px}

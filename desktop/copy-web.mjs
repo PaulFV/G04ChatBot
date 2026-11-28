@@ -4,7 +4,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), web = join(here, '..'), out = join(here, 'renderer', 'web');
 rmSync(out, {recursive: true, force: true});
-for (const f of ['js/rotor-env.js', 'js/sayings.js', 'js/rotor-motion.js', 'js/rotor-sound.js', 'js/rotor.js', 'js/rotor-mega.js', 'css/rotor.css', 'icons/icon-32.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
+for (const f of ['js/rotor-env.js', 'js/sayings.js', 'js/rotor-motion.js', 'js/rotor-sound.js', 'js/rotor.js', 'js/rotor-mega.js', 'js/rotor-quick.js', 'css/rotor.css', 'icons/icon-32.png', 'icons/icon-192.png', 'icons/icon-512.png']) {
   mkdirSync(dirname(join(out, f)), {recursive: true});
   cpSync(join(web, f), join(out, f));
 }

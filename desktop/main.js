@@ -15,6 +15,7 @@ const DEFAULTS = {
   days: [1, 2, 3, 4, 5, 6, 0],         // Wochentage (0 = Sonntag)
   autostart: false,      // mit Windows starten
   bubbles: true, auto: true, pause: 0, // Sprechblasen, von selbst reden, Pause zwischen Sprüchen
+  muted: false, still: false,          // Ton ganz aus, weniger Bewegung
   sound: true, music: true, voice: false, voiceName: '',
   kinds: {},             // Sprüche-Sorten aus
   ownPhrases: [],        // eigene Sätze
@@ -24,7 +25,7 @@ const DEFAULTS = {
   look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
   mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
 };
-const WIN_W = 560, WIN_H = 420;   // hoch genug für Mega-Rotor mit Sprechblase
+const WIN_W = 560, WIN_H = 580;   // hoch genug für Mega-Rotor mit Sprechblase und das Schnellmenü
 
 const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
 let settings = {...DEFAULTS};
@@ -34,6 +35,7 @@ function saveSettings() { try { fs.mkdirSync(path.dirname(file()), {recursive: t
 let rotorWin = null, setWin = null, tray = null;
 const CORNERS = ['br', 'bl', 'tr', 'tl'];
 let here = 'br', movedAt = 0;   // Ecke, in der Rotor gerade ist (bei „automatisch“ wechselt sie)
+let awayUntil = 0;   // weggeschickt bis
 let visible = false, visibleUntil = 0, nextVisit = 0, lastDrink = Date.now(), lastMove = Date.now(), lastReminder = '';
 
 /* ---------- Fenster mit Rotor ---------- */
@@ -106,6 +108,7 @@ function tick() {
     }
   }
   if (!settings.active) return hideRotor(false);
+  if (ms < awayUntil) return;   // weggeschickt: Erinnerungen kommen trotzdem (oben)
   if (visible && settings.corner === 'auto' && ms - movedAt >= 10 * 60000) wander();
   if (settings.when === 'always') { if (inTime(now)) showRotor(Infinity); else if (visibleUntil === Infinity) hideRotor(); return; }
   if (visible && ms >= visibleUntil) { hideRotor(); nextVisit = ms + settings.every * 60000; }
@@ -135,7 +138,7 @@ function drawTray() {
   const corners = [['auto', 'Automatisch (wandert)'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
   tray.setToolTip(visible ? 'G04 Rotor: ist da' : settings.active ? 'G04 Rotor: macht Pause' : 'G04 Rotor: ausgeschaltet');
   tray.setContextMenu(Menu.buildFromTemplate([
-    {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5))},
+    {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => { if (visible) { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); } else { awayUntil = 0; showRotor(Math.max(settings.stay, 5)); } }},
     {label: 'Party! (30 Sekunden)', enabled: visible, click: () => send('party')},
     {label: '💪 Mega-Rotor', click: () => morph('mega')},
     {label: '🦸 Super-Rotor', click: () => morph('super')},
@@ -187,10 +190,12 @@ ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...
 ipcMain.on('settings:open', () => setTimeout(openSettings, 120));   // erst nach dem Klick, sonst bleibt das neue Fenster unter Windows manchmal leer
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
 ipcMain.on('test', (_e, what) => {
+  if (what === 'show') awayUntil = 0;
   if (what === 'show') showRotor(Math.max(settings.stay, 2));
   if (what === 'remind') { showRotor(2, 'remind'); setTimeout(() => send('remind', 'So sieht eine Erinnerung aus.'), 800); }
   if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
   if (what === 'mega' || what === 'super') morph(what);
+  if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });
 
 /* ---------- Start ---------- */

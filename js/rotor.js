@@ -10,6 +10,7 @@ const RB_DEFAULTS = {
   pause: 0,          // Sekunden zwischen zwei Sprüchen, 0 = automatisch
   own: true,         // eigene Sätze mitsagen
   keepChat: true,    // Chatverlauf in diesem Browser speichern
+  muted: false,      // Ton ganz aus (Töne, Musik, Stimme)
   sound: true,       // Töne (Piep beim Sprechen, Aufwachen …)
   music: true,       // Musik beim Tanzen, Sport und Schlafen
   voice: true,       // Stimme: liest vor, was er sagt
@@ -66,7 +67,7 @@ function applyRotorSettings() {
   if (typeof applyKino === 'function') applyKino();
   if (typeof applyNews === 'function') applyNews();
   if (typeof applyMaps === 'function') applyMaps();
-  if (typeof rbMusicStop === 'function') { if (!rotorMusicOn() && !rbParty) rbMusicStop(); if (!rotorVoiceOn()) rbHush(); }
+  if (typeof rbMusicStop === 'function') { if ((!rotorMusicOn() || rotorMuted()) && !rbParty) rbMusicStop(); if (!rotorVoiceOn() || rotorMuted()) rbHush(); }
 }
 
 /* ---------- Sprüche ---------- */

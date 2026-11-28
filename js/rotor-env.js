@@ -21,8 +21,6 @@ const rbTrip = {k: 0, goal: null, x: 0, y: 0, scale: 1, pending: null};
 const stepDepotTrip = () => null, endDepotTrip = () => {};
 const nearBell = () => false, sayBell = () => {};
 
-// Schnellmenü folgt später
-const quickOpen = () => false;
 
 /* Beim Chatten bleibt er bei dir: er läuft und turnt nicht, sondern steht da und erklärt dir seine Antwort.
    Nur was du im Chat ausdrücklich wünschst (tanzen, Moonwalk …), macht er auch jetzt. */

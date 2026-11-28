@@ -10,6 +10,7 @@ const SWITCHES = [   // [Schlüssel, Name, Erklärung]
   ['keepChat', '💾 Chatverlauf speichern', 'An: Der Chat ist beim nächsten Öffnen noch da.'],
 ];
 const SOUND_SWITCHES = [
+  ['muted', '🔇 Ton ganz aus', 'An: keine Töne, keine Musik, keine Stimme. Auch im Schnellmenü (Rechtsklick auf Rotor).'],
   ['sound', '🔊 Töne', 'Kurze Pieptöne, wenn er spricht oder aufwacht.'],
   ['music', '🎵 Musik', 'Musik beim Tanzen, beim Sport und zum Einschlafen.'],
   ['voice', '🗣️ Stimme', 'Er liest vor, was er sagt. Nur mit Stimmen auf deinem Gerät.'],

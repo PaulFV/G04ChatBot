@@ -5,7 +5,7 @@
 const rotorSoundOn = () => rotorOn() && rotorSettings().sound;
 const rotorMusicOn = () => rotorOn() && rotorSettings().music;
 const rotorVoiceOn = () => rotorOn() && rotorSettings().voice;
-const rotorMuted = () => false;
+const rotorMuted = () => rotorSettings().muted === true;   // Ton ganz aus (Schnellmenü)
 const rbPickedName = () => rotorSettings().voiceName || '';
 
 let rbAudio = null;
