@@ -2,7 +2,7 @@
 
 Rotor aus der Web-App G04ChatBot läuft frei auf dem Windows-Desktop, in einer Bildschirmecke über allen Fenstern.
 
-- **Einstellungen:** Symbol im Infobereich der Taskleiste (unten rechts) → „Einstellungen …“
+- **Einstellungen:** Rechtsklick auf Rotor, oder Symbol im Infobereich der Taskleiste (unten rechts) → „Einstellungen …“
 - Ecke, aktiv/aus, mit Windows starten
 - Wann er kommt: immer da, oder alle X Minuten für Y Minuten, nur in einer Uhrzeit und an bestimmten Tagen
 - Erinnerungen zu festen Uhrzeiten, Trink- und Bewegungs-Erinnerung

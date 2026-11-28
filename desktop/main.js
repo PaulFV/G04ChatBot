@@ -139,6 +139,7 @@ function applySettings(next) {
 /* ---------- Verbindungen zur Seite ---------- */
 ipcMain.on('settings:get', e => { e.returnValue = settings; });
 ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
+ipcMain.on('settings:open', () => openSettings());
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
 ipcMain.on('test', (_e, what) => {
   if (what === 'show') showRotor(Math.max(settings.stay, 2));

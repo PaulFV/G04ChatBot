@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('desk', {
   settings: () => ipcRenderer.sendSync('settings:get'),
   save: data => ipcRenderer.invoke('settings:save', data),
   setIgnore: ignore => ipcRenderer.send('mouse:ignore', !!ignore),
+  openSettings: () => ipcRenderer.send('settings:open'),
   test: what => ipcRenderer.send('test', String(what)),
   on: (channel, fn) => { if (CHANNELS.includes(channel)) ipcRenderer.on(channel, (_e, data) => fn(data)); },
 });
