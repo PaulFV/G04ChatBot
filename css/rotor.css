@@ -1,0 +1,107 @@
+/* G04ChatBot – Rotor: Aussehen der Figur und der Sprechblase (übernommen aus G04TradingBot) */
+#robot{width:58px;height:69px;flex:none;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#robotSay{position:fixed;z-index:150;width:max-content;max-width:min(250px,calc(100vw - 20px));padding:9px 13px;border:0;border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.04) 30%,rgba(255,255,255,0) 62%,rgba(150,190,255,.1) 100%);-webkit-backdrop-filter:blur(4px) saturate(210%) brightness(.9);backdrop-filter:blur(4px) saturate(210%) brightness(.9);color:#fff;font-family:inherit;font-size:12px;font-weight:600;line-height:1.45;letter-spacing:.01em;text-align:left;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.7);cursor:pointer;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.85),inset 2px 2px 8px rgba(255,255,255,.22),inset -1px -1px 1px rgba(255,255,255,.35),inset 0 -6px 12px rgba(94,225,240,.2),inset 0 0 14px rgba(195,139,255,.14),0 8px 24px rgba(0,0,0,.28),0 0 14px rgba(94,225,240,.16);animation:rbSay .35s cubic-bezier(.3,1.6,.5,1)}
+#robotSay[hidden]{display:none}
+#robotSay::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 62% at 28% -14%,rgba(255,255,255,.42),rgba(255,255,255,.07) 55%,transparent 62%),linear-gradient(112deg,transparent 54%,rgba(255,255,255,.17) 61%,rgba(255,255,255,.03) 66%,transparent 74%)}
+#robotSay::before{content:"";position:absolute;top:-8px;left:var(--tail,50%);width:18px;height:8px;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.14));clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateX(-50%)}
+@keyframes rbSay{from{opacity:0;transform:translateY(-6px) scale(.9)}to{opacity:1;transform:none}}
+#robot svg{width:100%;height:100%;display:block;overflow:visible}
+#robot{will-change:transform;position:relative;z-index:1}
+#robot .rb-body{transform-origin:32px 73px}
+#robot .rb-shadow{transform-origin:32px 74px}
+#robot .rb-legL{transform-origin:28.5px 57px}
+#robot .rb-legR{transform-origin:36.5px 57px}
+#robot.run .rb-wave{transform-origin:23px 45.5px}
+#robot .rb-armR{transform-origin:43px 45px}
+#robot .rb-handL{transform-origin:13px 49px}
+#robot .rb-handR{transform-origin:49.5px 54px}
+#robot .rb-thumb{transform-origin:10px 41.5px;transform:scale(0)}
+#robot.run .rb-wave{transform:rotate(-36deg)}
+#robot .rb-finger{transform-origin:51px 56.5px}
+#robot .rb-open,#robot .rb-walk,#robot .rb-warm{display:none}
+#robot.gait .rb-warm{display:inline}
+#robot.gait .rb-wave,#robot.gait .rb-armR,#robot.gait .rb-chest path{display:none}
+#robot .rb-upper{transform-origin:32.5px 57px}
+#robot .rb-back,#robot .rb-headback,#robot .rb-bed,#robot .rb-jarm{display:none}
+#robot.jacking .rb-jarm{display:inline}
+#robot.jacking .rb-wave,#robot.jacking .rb-armR{display:none!important}
+#robot .rb-blanket{transform-origin:5px 74.6px}
+#robot.asleep .rb-eyes,#robot.asleep .rb-joy-eyes,#robot.asleep .rb-brows,#robot.asleep .rb-tear,#robot.asleep .rb-sparkles{display:none!important}
+#robot.asleep .rb-closed,#robot.asleep .rb-zzz{display:inline!important}
+#robot.asleep .rb-zzz text{opacity:0;animation:rbZ 3s ease-in-out infinite}
+#robot.asleep .rb-zzz text+text{animation-delay:1.2s}
+#robot .rb-face{transform-origin:37.5px 24px}
+#robot .rb-earL{transform-origin:14px 24.5px}
+#robot .rb-earR{transform-origin:14px 24.5px;transform:translateX(41.5px) scaleX(.5)}
+#robot .rb-chest,#robot .rb-back,#robot .rb-torso{transform-origin:32.5px 48px}
+#robot .rb-coin,#robot .rb-q,#robot .rb-mouth-talk{display:none}
+#robot .rb-coin{transform-origin:58px 38px}
+#robot .rb-mouth-talk{transform-origin:38px 37.4px}
+#robot.talking .rb-mouth,#robot.talking .rb-mouth-joy,#robot.talking .rb-mouth-sad{display:none!important}
+#robot.run .rb-head{transform-origin:32px 38px}
+#robot .rb-gaze{transition:transform .25s ease-out}
+#robot .rb-light{fill:#39d98a;filter:drop-shadow(0 0 3px #39d98a)}
+/* Augen- und Körperfarbe nach dem Depot: Minus rot mit rotem Glasvisier, bis unter 50 % Plus weiß mit blauen Augen,
+   ab 50 % und über 100 % „Neon-Cyber“ in Grün und Lila. Nichts leuchtet außen herum. Offline weiß mit grauen Augen */
+#robot{--eye:#2f8bff;--eye-light:#c6f4ff;--eye-mid:#45b6ff;--eye-deep:#1467e0;--eye-rim:#08246e;--eye-fib:#04164d;--accent:#1ea7ff}
+#robot{--body-a:#fff;--body-b:#e8edf5;--body-c:#bcc6d8;--body-d:#8591ab}
+#robot .rb-eyering{fill:#05070f;stroke:#222b45;stroke-width:.7}
+/* schwarz mit kräftig roten Augen und roten Linien */
+#robot .rb-iris{fill:url(#rbIris);stroke:var(--eye-rim);stroke-width:.55}
+#robot .rb-closed{stroke:var(--eye-mid)}
+#robot .rb-brows{transform:translate(0,-3.2px)}
+#robot .rb-tear{transform:translate(-2.2px,3.4px)}
+/* der ursprüngliche Rotor: weiß, kleine grüne Leuchtaugen, beim Freuen Lachaugen */
+#robot .rb-eyes-old{display:none;fill:url(#rbEyeOld);filter:drop-shadow(0 0 2.5px #43ee94)}
+#robot{--mouth:#1b2238}
+#robot .rb-md{display:none}
+#robot.talking .rb-mdm{display:none!important}   /* beim Sprechen bewegt sich der Sprechmund */
+@keyframes rbNote{0%{opacity:0;transform:translateY(3px)}35%,65%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+/* Mega-Rotor: nur die Bildteile sind zu sehen, und er ist größer */
+#robot svg{transform-origin:50% 88%}
+/* Zurückverwandeln. Mega: ausatmen und abdampfen, dann fliegen die Hälften zusammen. Super: aufleuchten, Blitz, weich landen */
+@keyframes rbBreatheOut{0%{transform:none;filter:none}25%{transform:scale(.97,1.04)}55%{transform:scale(1.05,.93);filter:drop-shadow(0 0 4px #fff)}75%{transform:scale(1,.98)}100%{transform:scale(.9);filter:brightness(2.4) drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px #b6ff2e)}}
+@keyframes rbSteamOff{from{transform:translateY(0);opacity:.9}to{transform:translateY(-12px);opacity:0}}
+@keyframes rbRelief{0%{transform:scale(1.14,.86);filter:brightness(1.7) drop-shadow(0 0 8px #b6ff2e)}35%{transform:scale(.94,1.08)}65%{transform:scale(1.04,.96)}100%{transform:none;filter:none}}
+@keyframes rbSuperLeave{0%{transform:none;filter:none}60%{transform:translateY(-6px) scale(1.03);filter:drop-shadow(0 0 7px #4aa8ff) drop-shadow(0 0 14px #ffe27a)}100%{transform:translateY(-12px) scale(.8);filter:brightness(3) drop-shadow(0 0 16px #fff) drop-shadow(0 0 28px #2f8bff)}}
+@keyframes rbSuperReturn{0%{transform:translateY(-26px) scale(.7);filter:brightness(3) drop-shadow(0 0 18px #2f8bff)}55%{transform:translateY(0) scale(1.12,.87);filter:brightness(1.3) drop-shadow(0 0 6px #4aa8ff)}75%{transform:translateY(-4px) scale(.96,1.05)}100%{transform:none;filter:none}}
+/* Wut: böses Gesicht, Zittern, er läuft rot an */
+/* Zerreißen: die Hälften kippen nach links und rechts weg */
+@keyframes rbRage{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,.5px)}75%{transform:translate(1px,-.5px)}}
+@keyframes rbRageHard{0%,100%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-2px,1px) scale(1.09)}75%{transform:translate(2px,-1px) scale(1.07)}}
+@keyframes rbFlush{from{filter:none}to{filter:saturate(1.4) drop-shadow(0 0 4px #ff2436) drop-shadow(0 0 9px #ff2436)}}
+@keyframes rbCrack{to{stroke-dashoffset:0}}
+@keyframes rbTearL{0%{transform:none;opacity:1}55%{opacity:1}100%{transform:translate(-27px,6px) rotate(-42deg);opacity:0}}
+@keyframes rbTearR{0%{transform:none;opacity:1}55%{opacity:1}100%{transform:translate(27px,6px) rotate(42deg);opacity:0}}
+@keyframes rbBurst{0%{transform:scale(.2);opacity:.95}100%{transform:scale(5);opacity:0}}
+@keyframes rbBorn{0%{transform:scale(.35);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes rbMegaFlash{0%,100%{filter:none}20%,60%{filter:brightness(2.2) drop-shadow(0 0 6px #b6ff2e) drop-shadow(0 0 16px #7dff1e)}40%,80%{filter:brightness(1.2) drop-shadow(0 0 4px #7dff1e)}}
+@keyframes rbQuake{0%,100%{transform:translateY(0)}35%{transform:translateY(3px)}}
+@keyframes rbRowRage{0%,100%{filter:none}50%{filter:brightness(1.7)}}
+/* Super-Rotor: nur seine Bilder sind zu sehen, er ist groß und die Kopfleiste wächst mit */
+@keyframes rbSuperCharge{0%{transform:none;filter:none}45%{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 0 5px #4aa8ff)}100%{transform:translateY(-9px) scale(1.12);filter:brightness(1.7) drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 18px #2f8bff)}}
+@keyframes rbSuperBurst{0%{filter:brightness(2.8) drop-shadow(0 0 22px #fff) drop-shadow(0 0 30px #2f8bff)}100%{filter:none}}
+#robot .rb-antenna{fill:var(--accent);filter:drop-shadow(0 0 2px var(--accent))}
+#robot.pause .rb-antenna{fill:#7d89a3;filter:none}
+#robot .rb-sit,#robot.run .rb-closed,#robot.run .rb-zzz,#robot.pause .rb-stand,#robot.pause .rb-eyes{display:none}
+#robot .rb-joy-eyes,#robot .rb-mouth-joy,#robot .rb-mouth-sad,#robot .rb-brows,#robot .rb-tear,#robot .rb-sparkles{display:none}
+#robot.pause .rb-sit{display:inline}
+#robot.pause .rb-upper{transform:translateY(8px);animation:rbBreath 4s ease-in-out infinite}
+#robot.pause .rb-head{transform:rotate(7deg);transform-origin:32px 36px}
+#robot.pause .rb-wave{transform:rotate(-48deg);transform-origin:23px 45px}
+#robot.pause .rb-zzz text{opacity:0;animation:rbZ 3s ease-in-out infinite}
+#robot.pause .rb-zzz text+text{animation-delay:1.2s}
+#robot.run .rb-eyes{transform-origin:37px 23.5px;animation:rbBlink 5s infinite}
+#robot.happy .rb-mouth-joy,#robot.run.happy .rb-sparkles{display:inline}
+#robot.run.happy .rb-sparkles path{animation:rbSpark 1.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#robot.run.happy .rb-sparkles path+path{animation-delay:.4s}
+#robot.run.happy .rb-sparkles path+path+path{animation-delay:.8s}
+#robot.run.sad .rb-tear{animation:rbTear 3.2s ease-in infinite}
+@keyframes rbSpark{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.1)}}
+@keyframes rbTear{0%{opacity:0;transform:translateY(-1px)}25%{opacity:1}100%{opacity:0;transform:translateY(7px)}}
+@keyframes rbBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes rbBreath{0%,100%{transform:translateY(8px)}50%{transform:translateY(9.2px)}}
+@keyframes rbZ{0%{opacity:0;transform:translateY(5px)}35%,65%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+#robotSay.above::before{top:auto;bottom:-8px;transform:translateX(-50%) rotate(180deg)}
+/* nicht übernommene Teile der Zeichnung (Launen, alte Augen) bleiben unsichtbar */
+#robot .rb-md,#robot .rb-eyes-old,#robot .rb-note{display:none!important}

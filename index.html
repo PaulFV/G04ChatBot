@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Rotor, ein kleiner Roboter mit Witzen, Sprüchen, Weisheiten und Chat.">
+<title>G04ChatBot</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/rotor.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
+  <div class="bar-btns">
+    <button type="button" id="chatBtn" class="icon-btn" aria-label="Chat öffnen" title="Chat"><span aria-hidden="true">💬</span></button>
+    <button type="button" id="settingsBtn" class="icon-btn" aria-label="Einstellungen" aria-expanded="false" aria-controls="settingsWin" title="Einstellungen"><span aria-hidden="true">⚙️</span></button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="hero">
+    <h1>Hallo, ich bin Rotor.</h1>
+    <p class="sub">Ich laufe hier unten herum und erzähle Witze, coole Sprüche und Weisheiten.</p>
+    <ul class="how">
+      <li><b>Einmal antippen:</b> ich sage etwas</li>
+      <li><b>Zweimal antippen</b> oder 💬: Chat</li>
+      <li><b>⚙️ Einstellungen:</b> alles ein- und ausschalten, eigene Sätze und eigene Antworten</li>
+    </ul>
+    <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>© 2026 Paul FV · G04ChatBot</span>
+  <nav><a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></nav>
+</footer>
+
+<div id="chatWin" role="dialog" aria-label="Rotor fragen" hidden>
+  <div class="chat-head"><b>💬 Rotor fragen</b><button type="button" id="chatClose" aria-label="Chat schließen">✕</button></div>
+  <div id="chatLog" aria-live="polite"></div>
+  <div class="chip-row">
+    <button type="button" class="chip-arrow" id="chipsPrev" aria-label="Vorherige Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="chatChips"></div>
+    <button type="button" class="chip-arrow" id="chipsNext" aria-label="Weitere Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
+</div>
+
+<div id="settingsWin" role="dialog" aria-label="Einstellungen" hidden>
+  <div class="chat-head"><b>⚙️ Einstellungen</b><button type="button" id="settingsClose" aria-label="Einstellungen schließen">✕</button></div>
+  <div class="set-scroll">
+    <section class="set-group"><h2>Rotor</h2>
+      <div id="setSwitches" class="switches"></div>
+      <label class="set-row needs-rotor"><span>Pause zwischen Sprüchen</span><select id="setPause"></select></label>
+    </section>
+    <section class="set-group needs-rotor"><h2>Sprüche</h2>
+      <div id="setKinds" class="switches"></div>
+    </section>
+    <section class="set-group"><h2>Eigene Sätze <span class="count" id="phraseCount"></span></h2>
+      <p class="hint">Rotor sagt sie zwischendurch in der Sprechblase.</p>
+      <form id="phraseForm" class="own-new"><input id="phraseInput" type="text" maxlength="160" placeholder="z. B. Trink mal ein Glas Wasser!" aria-label="Neuer Satz" enterkeyhint="done"><button type="submit">➕</button></form>
+      <div id="phraseList" class="own-list"></div>
+      <button type="button" id="phraseTry" class="small-btn">▶ Einen sagen lassen</button>
+    </section>
+    <section class="set-group"><h2>Eigene Antworten <span class="count" id="answerCount"></span></h2>
+      <p class="hint">Bring Rotor Antworten bei. Kommen die Stichwörter in einer Chat-Frage vor, antwortet er so.</p>
+      <form id="answerForm" class="own-answer">
+        <input id="answerQ" type="text" maxlength="120" placeholder="Frage oder Stichwörter, z. B. Öffnungszeiten Bäcker" aria-label="Frage oder Stichwörter">
+        <textarea id="answerA" maxlength="600" rows="2" placeholder="Antwort, z. B. Der Bäcker hat Mo–Sa 6–18 Uhr offen." aria-label="Antwort"></textarea>
+        <button type="submit">➕ Antwort speichern</button>
+      </form>
+      <div id="answerList" class="own-list"></div>
+    </section>
+    <section class="set-group"><h2>Daten</h2>
+      <p class="hint">Alles bleibt nur in diesem Browser. Mit einer Sicherung nimmst du es auf ein anderes Gerät mit.</p>
+      <div class="data-btns">
+        <button type="button" id="dataExport" class="small-btn">⬇️ Sicherung speichern</button>
+        <label class="small-btn">⬆️ Sicherung laden<input type="file" id="dataImport" accept="application/json,.json" hidden></label>
+        <button type="button" id="chatClear" class="small-btn">🧹 Chatverlauf löschen</button>
+        <button type="button" id="dataReset" class="small-btn danger">🗑️ Alles löschen</button>
+      </div>
+      <p class="hint" id="dataHint" aria-live="polite"></p>
+    </section>
+    <p class="set-foot">© 2026 Paul FV · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
+  </div>
+</div>
+
+<button type="button" id="robotSay" hidden title="Zum Schließen antippen"></button>
+<div id="rotorDock">
+  <div id="robot" class="run" role="img" aria-label="Rotor" title="Rotor: einmal antippen zum Reden, zweimal für den Chat">
+        <svg viewBox="0 0 64 76" aria-hidden="true">
+          <defs>
+            <radialGradient id="rbWhite" cx=".36" cy=".26" r=".85"><stop offset="0" style="stop-color:var(--body-a)"/><stop offset=".55" style="stop-color:var(--body-b)"/><stop offset=".82" style="stop-color:var(--body-c)"/><stop offset="1" style="stop-color:var(--body-d)"/></radialGradient>
+            <radialGradient id="rbDark" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#4a5470"/><stop offset=".6" stop-color="#1b2135"/><stop offset="1" stop-color="#0a0d18"/></radialGradient>
+            <linearGradient id="rbBlanket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c8cff"/><stop offset=".55" stop-color="#5b4fd6"/><stop offset="1" stop-color="#3a2f8f"/></linearGradient>
+            <clipPath id="rbLid0"><ellipse cx="30.0" cy="23.700" rx="6.700" ry="7.400"/></clipPath><clipPath id="rbLid1"><ellipse cx="46.2" cy="23.700" rx="6.700" ry="7.400"/></clipPath><radialGradient id="rbEyeOld" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#eafff3"/><stop offset=".4" stop-color="#43ee94"/><stop offset="1" stop-color="#0a9c52"/></radialGradient><radialGradient id="rbIris" cx=".5" cy=".62" r=".62"><stop offset="0" style="stop-color:var(--eye-light)"/><stop offset=".35" style="stop-color:var(--eye-mid)"/><stop offset=".72" style="stop-color:var(--eye-deep)"/><stop offset="1" style="stop-color:var(--eye-rim)"/></radialGradient>
+            <linearGradient id="rbRedGlass" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ff6a72"/><stop offset="1" stop-color="#8f0012"/></linearGradient><linearGradient id="rbGlass" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#1c2540"/><stop offset=".45" stop-color="#070b16"/><stop offset="1" stop-color="#000"/></linearGradient>
+          </defs>
+          <ellipse class="rb-shadow" cx="32" cy="74" rx="21" ry="2.2" fill="#000" opacity=".35"/>
+          <g class="rb-body">
+            <g class="rb-stand">
+              <g class="rb-legL">
+                <path d="M28.500 57L25 62" stroke="url(#rbDark)" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="24.500" cy="62.500" r="3.600" fill="url(#rbDark)"/>
+                <path d="M21 62.500Q24.500 60.500 27 63L24 70H17.500Z" fill="url(#rbWhite)"/>
+                <circle cx="24.500" cy="62.200" r="1.200" style="fill:var(--accent)"/>
+                <path d="M12 71.500Q12 66.500 19 66.500Q27 66.500 27.500 71.500Q27.500 73.800 24 73.800H15Q12 73.800 12 71.500Z" fill="url(#rbWhite)"/>
+                <path d="M13 72.300H26.500" stroke="#2a3350" stroke-width="1.100" stroke-linecap="round"/>
+                <path d="M15.500 69.200Q19.500 68 23.500 69.200" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-linecap="round"/>
+              </g>
+              <g class="rb-legR">
+                <path d="M36.500 57L40 62" stroke="url(#rbDark)" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="40.500" cy="62.500" r="3.600" fill="url(#rbDark)"/>
+                <path d="M38 63Q40.500 60.500 44 62.500L47.500 70H41Z" fill="url(#rbWhite)"/>
+                <circle cx="40.500" cy="62.200" r="1.200" style="fill:var(--accent)"/>
+                <path d="M37.500 71.500Q38 66.500 46 66.500Q53.500 66.500 53.500 71.500Q53.500 73.800 50 73.800H41Q37.500 73.800 37.500 71.500Z" fill="url(#rbWhite)"/>
+                <path d="M38.500 72.300H52.500" stroke="#2a3350" stroke-width="1.100" stroke-linecap="round"/>
+                <path d="M41.500 69.200Q45.500 68 49.500 69.200" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-linecap="round"/>
+              </g>
+            </g>
+            <g class="rb-walk">
+              <g class="rb-wleg rb-wa">
+                <path class="rb-thigh" fill="none" stroke="#2b3350" stroke-width="5.200" stroke-linecap="round"/>
+                <path class="rb-shin" fill="none" style="stroke:var(--body-b)" stroke-width="5" stroke-linecap="round"/>
+                <circle class="rb-knee" r="2.700" fill="#2b3350"/><circle class="rb-kneedot" r="1" style="fill:var(--accent)"/>
+                <g class="rb-boot"><path d="M-4 3.800Q-4.800 -1.200 0 -1.700Q3.500 -1.500 5.500 .6Q8.600 1.200 8.600 3.800Z" fill="url(#rbWhite)"/><path d="M-4 3.800H8.600" stroke="#2a3350" stroke-width="1.100" stroke-linecap="round"/><path d="M-.5 1.600Q2.500 .6 5.500 1.800" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-linecap="round"/><circle cx="0" cy="0" r="1.700" fill="#2b3350"/></g>
+              </g>
+              <g class="rb-wleg rb-wb">
+                <path class="rb-thigh" fill="none" stroke="#2b3350" stroke-width="5.200" stroke-linecap="round"/>
+                <path class="rb-shin" fill="none" style="stroke:var(--body-b)" stroke-width="5" stroke-linecap="round"/>
+                <circle class="rb-knee" r="2.700" fill="#2b3350"/><circle class="rb-kneedot" r="1" style="fill:var(--accent)"/>
+                <g class="rb-boot"><path d="M-4 3.800Q-4.800 -1.200 0 -1.700Q3.500 -1.500 5.500 .6Q8.600 1.200 8.600 3.800Z" fill="url(#rbWhite)"/><path d="M-4 3.800H8.600" stroke="#2a3350" stroke-width="1.100" stroke-linecap="round"/><path d="M-.5 1.600Q2.500 .6 5.500 1.800" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-linecap="round"/><circle cx="0" cy="0" r="1.700" fill="#2b3350"/></g>
+              </g>
+            </g>
+            <g class="rb-sit">
+              <path d="M27 65L16 68M37 65L48 68" stroke="url(#rbDark)" stroke-width="6.500" stroke-linecap="round"/>
+              <path d="M24 63.500L17 64.500L17 70L24 69ZM40 63.500L47 64.500L47 70L40 69Z" fill="url(#rbWhite)"/>
+              <ellipse cx="12" cy="67.500" rx="6.800" ry="6.300" fill="url(#rbWhite)"/><ellipse cx="52" cy="67.500" rx="6.800" ry="6.300" fill="url(#rbWhite)"/>
+              <ellipse cx="12" cy="67.500" rx="3.800" ry="3.500" fill="url(#rbDark)"/><ellipse cx="52" cy="67.500" rx="3.800" ry="3.500" fill="url(#rbDark)"/>
+              <circle cx="12" cy="67.500" r="1.400" fill="none" style="stroke:var(--accent)" stroke-width=".8"/><circle cx="52" cy="67.500" r="1.400" fill="none" style="stroke:var(--accent)" stroke-width=".8"/>
+            </g>
+            <g class="rb-upper">
+              <g class="rb-warm rb-warm-far">
+                <path class="rb-uarm" fill="none" stroke="#616e8f" stroke-width="4" stroke-linecap="round"/>
+                <path class="rb-farm" fill="none" style="stroke:var(--body-b)" stroke-width="4.600" stroke-linecap="round"/>
+                <circle class="rb-elbow" r="2.100" fill="#616e8f"/>
+                <g class="rb-wfist"><circle r="3.500" fill="url(#rbWhite)"/><path d="M-1.8 .4h3.6M-1.5 2h3" stroke="#4d5873" stroke-width=".6" stroke-linecap="round"/></g>
+                <circle class="rb-shoulder" r="3.300" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/>
+              </g>
+              <g class="rb-torso">
+              <rect x="27.500" y="37" width="10" height="5.500" rx="2" fill="url(#rbDark)"/>
+              <rect x="27" y="53" width="11.500" height="6.500" rx="2.500" fill="url(#rbDark)"/>
+              <path d="M28 55h9.500M28 57.200h9.500" stroke="#59647f" stroke-width=".5"/>
+              <path d="M21.500 45Q21.500 40.500 27 40.500H38Q43.500 40.500 43.500 45Q43 51 39.500 54Q36.500 56 32.500 56Q28.500 56 25.500 54Q22 51 21.500 45Z" fill="url(#rbWhite)"/>
+              </g>
+              <g class="rb-chest">
+              <path d="M23.500 46Q32.500 53.500 41.500 46" fill="none" stroke="#6f7b96" stroke-width=".7"/>
+              <path d="M32.500 49.800V55.600" stroke="#8d99b3" stroke-width=".5"/>
+              <path d="M25 51.500l2 .8M25.600 52.800l1.800 .7" stroke="#4d5873" stroke-width=".6" stroke-linecap="round"/>
+              <circle class="rb-light" cx="32.500" cy="45.200" r="2.100"/>
+              </g>
+              <g class="rb-back"><rect x="25.500" y="43" width="14" height="10.500" rx="3.500" fill="#c9d1e0" stroke="#8d99b3" stroke-width=".7"/><path d="M28 46.200h9M28 48.600h9M28 51h9" stroke="#4d5873" stroke-width="1" stroke-linecap="round"/><circle cx="32.500" cy="41.800" r="1.300" style="fill:var(--accent)"/></g>
+              <g class="rb-armR">
+              <path d="M42 45Q49.500 46 50 52.500" fill="none" stroke="#616e8f" stroke-width="4.200" stroke-linecap="round"/>
+              <path d="M45.500 49Q51 46.500 54.500 50.500L55.500 55.500L47.500 56.500Z" fill="url(#rbWhite)"/>
+                <g class="rb-handR">
+                  <g class="rb-fist">
+              <rect x="46.800" y="53.800" width="9" height="7.400" rx="3.200" fill="url(#rbWhite)"/>
+              <path d="M49 55.800h6M49 57.700h6M49 59.500h5" stroke="#4d5873" stroke-width=".6" stroke-linecap="round"/>
+                  </g>
+                  <g class="rb-open">
+                    <path class="rb-finger" d="M53.4 57.5L58.6 59.6" style="stroke:var(--body-b)" stroke-width="2.300" stroke-linecap="round"/>
+                    <path class="rb-finger" d="M52.9 58.2L58.0 62.8" style="stroke:var(--body-b)" stroke-width="2.300" stroke-linecap="round"/>
+                    <path class="rb-finger" d="M52.2 58.8L55.3 64.6" style="stroke:var(--body-b)" stroke-width="2.300" stroke-linecap="round"/>
+                    <path class="rb-finger" d="M51.4 59.1L52.1 64.2" style="stroke:var(--body-b)" stroke-width="2.300" stroke-linecap="round"/>
+                    <path class="rb-finger" d="M53.3 55.3L56.5 53.6" style="stroke:var(--body-b)" stroke-width="2.300" stroke-linecap="round"/>
+                    <circle cx="51.000" cy="56.500" r="4.200" fill="url(#rbWhite)"/>
+                  </g>
+                </g>
+              <circle cx="43" cy="44.500" r="3.600" fill="url(#rbWhite)"/>
+              </g>
+              <g class="rb-wave">
+                <path d="M23 45.500Q18 53 12.500 48.500" fill="none" stroke="#616e8f" stroke-width="4.200" stroke-linecap="round"/>
+                <path d="M15 45.500L19.500 49.500L16 53.500L10.500 50Z" fill="url(#rbWhite)"/>
+                <g class="rb-handL">
+                <g class="rb-thumb"><path d="M7.800 42V35.800Q7.800 33.200 10.200 33.200Q12.600 33.200 12.400 36L11.800 42Z" fill="url(#rbWhite)"/></g>
+                <rect x="5" y="40.500" width="11.500" height="10.500" rx="3.800" fill="url(#rbWhite)"/>
+                <path d="M8.500 43.300h7.500M8.500 46h7.500M8.500 48.600h6.500" stroke="#4d5873" stroke-width=".7" stroke-linecap="round"/>
+                </g>
+              <circle cx="22" cy="44.500" r="3.800" fill="url(#rbWhite)"/>
+              </g>
+              <g class="rb-warm rb-warm-near">
+                <path class="rb-uarm" fill="none" stroke="#616e8f" stroke-width="4" stroke-linecap="round"/>
+                <path class="rb-farm" fill="none" style="stroke:var(--body-b)" stroke-width="4.600" stroke-linecap="round"/>
+                <circle class="rb-elbow" r="2.100" fill="#616e8f"/>
+                <g class="rb-wfist"><circle r="3.500" fill="url(#rbWhite)"/><path d="M-1.8 .4h3.6M-1.5 2h3" stroke="#4d5873" stroke-width=".6" stroke-linecap="round"/></g>
+                <circle class="rb-shoulder" r="3.300" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/>
+              </g>
+              <g class="rb-tablet"></g>
+              <g class="rb-head">
+                <g class="rb-antennaG"><path d="M20 11V2.800" stroke="#c3cbdb" stroke-width="1.600" stroke-linecap="round"/><rect x="18.300" y="8.500" width="3.400" height="3.500" rx="1" fill="url(#rbDark)"/><circle class="rb-antenna" cx="20" cy="2.600" r="1.700"/></g>
+                <g class="rb-earR">
+                <circle cx="14" cy="24.500" r="8.200" fill="url(#rbWhite)"/><circle cx="14" cy="24.500" r="6.600" fill="url(#rbDark)"/>
+                <circle cx="14" cy="24.500" r="4.700" fill="none" style="stroke:var(--accent)" stroke-width="1.500"/><circle cx="14" cy="24.500" r="2.600" fill="url(#rbDark)"/>
+                </g>
+                <path d="M10.500 24C10.500 12.500 20 6.300 34 6.300C48.500 6.300 57 12.500 57 23C57 34 48 40.700 34.500 40.700C20 40.700 10.500 35 10.500 24Z" fill="url(#rbWhite)"/>
+                <path d="M25 8.200Q38 5.500 49.500 11.500" fill="none" stroke="#8d99b3" stroke-width=".5"/>
+                <ellipse cx="29" cy="10.500" rx="9" ry="2.200" fill="#fff" opacity=".85" transform="rotate(-8 29 10.500)"/>
+                <path class="rb-headback" d="M33.500 7.500V39.500M14 27Q33.500 37 53 27" fill="none" stroke="#8d99b3" stroke-width=".9"/>
+                <g class="rb-face">
+                <path d="M20.500 23.500C20.500 16.500 26 13.800 37 13.800C49 13.800 55 16.800 55 23.500C55 30.800 48.500 34 37.500 34C26 34 20.500 30.500 20.500 23.500Z" class="rb-visor" fill="url(#rbGlass)" stroke="#8d99b3" stroke-width=".6"/>
+                <path d="M26 17.500Q35 14.800 48 17" fill="none" stroke="#fff" stroke-width="1" opacity=".22" stroke-linecap="round"/>
+                <g class="rb-gaze">
+                <g class="rb-eyes"><g class="rb-eyes-new"><ellipse class="rb-eyering" cx="30.00" cy="23.70" rx="6.300" ry="7.000"/><circle class="rb-iris" cx="30.00" cy="23.90" r="5.40"/><path d="M32.48 23.90L35.02 23.90M32.40 24.55L34.17 25.04M32.29 24.85L33.99 25.55M31.96 25.42L33.97 26.98M31.76 25.66L33.05 26.95M31.23 26.06L32.14 27.65M30.95 26.19L31.92 28.54M30.31 26.36L30.54 28.18M30.00 26.38L30.00 28.22M29.35 26.30L28.68 28.74M29.05 26.19L28.35 27.89M28.48 25.86L27.36 27.31M28.24 25.66L26.45 27.45M27.84 25.13L26.25 26.04M27.71 24.85L26.01 25.55M27.54 24.21L25.02 24.53M27.52 23.90L25.68 23.90M27.60 23.25L25.83 22.76M27.70 22.95L25.36 21.98M28.04 22.38L26.59 21.26M28.24 22.14L26.95 20.85M28.77 21.74L27.51 19.54M29.05 21.61L28.35 19.91M29.69 21.44L29.46 19.62M30.00 21.42L30.00 18.88M30.65 21.50L31.14 19.73M30.95 21.60L31.65 19.91M31.52 21.94L33.07 19.93M31.76 22.14L33.05 20.85M32.16 22.67L33.75 21.76M32.29 22.95L34.64 21.98M32.46 23.59L34.28 23.35" style="stroke:var(--eye-light)" stroke-width=".22" opacity=".55"/><path d="M32.97 23.90L35.29 23.90M32.69 25.16L34.12 25.84M32.19 25.90L33.36 26.97M31.13 26.64L32.02 28.79M30.27 26.86L30.42 28.43M28.99 26.69L28.45 28.18M28.21 26.27L26.81 28.12M27.37 25.28L25.97 26.02M27.08 24.45L25.53 24.74M27.13 23.15L24.88 22.57M27.47 22.34L26.13 21.50M28.38 21.41L27.52 20.09M29.19 21.04L28.55 18.81M30.48 20.97L30.74 19.41M31.32 21.24L32.03 19.83M32.33 22.06L34.15 20.62M32.77 22.83L34.24 22.26" style="stroke:var(--eye-fib)" stroke-width=".22" opacity=".45"/><circle cx="30.00" cy="23.90" r="2.43" fill="#02040c"/><ellipse cx="28.06" cy="21.63" rx="1.46" ry="1.24" fill="#fff"/><circle cx="32.16" cy="25.74" r="0.65" fill="#fff" opacity=".85"/><circle cx="31.90" cy="21.00" r=".55" fill="#fff"/><path d="M26.65 26.60Q30.00 28.76 33.35 26.60" fill="none" style="stroke:var(--eye-light)" stroke-width=".4" opacity=".75" stroke-linecap="round"/><ellipse class="rb-eyering" cx="46.20" cy="23.70" rx="6.300" ry="7.000"/><circle class="rb-iris" cx="46.20" cy="23.90" r="5.40"/><path d="M48.68 23.90L51.22 23.90M48.60 24.55L50.37 25.04M48.49 24.85L50.19 25.55M48.16 25.42L50.17 26.98M47.96 25.66L49.25 26.95M47.43 26.06L48.34 27.65M47.15 26.19L48.12 28.54M46.51 26.36L46.74 28.18M46.20 26.38L46.20 28.22M45.55 26.30L44.88 28.74M45.25 26.19L44.55 27.89M44.68 25.86L43.56 27.31M44.44 25.66L42.65 27.45M44.04 25.13L42.45 26.04M43.91 24.85L42.21 25.55M43.74 24.21L41.22 24.53M43.72 23.90L41.88 23.90M43.80 23.25L42.03 22.76M43.90 22.95L41.56 21.98M44.24 22.38L42.79 21.26M44.44 22.14L43.15 20.85M44.97 21.74L43.71 19.54M45.25 21.61L44.55 19.91M45.89 21.44L45.66 19.62M46.20 21.42L46.20 18.88M46.85 21.50L47.34 19.73M47.15 21.60L47.85 19.91M47.72 21.94L49.27 19.93M47.96 22.14L49.25 20.85M48.36 22.67L49.95 21.76M48.49 22.95L50.84 21.98M48.66 23.59L50.48 23.35" style="stroke:var(--eye-light)" stroke-width=".22" opacity=".55"/><path d="M49.17 23.90L51.49 23.90M48.89 25.16L50.32 25.84M48.39 25.90L49.56 26.97M47.33 26.64L48.22 28.79M46.47 26.86L46.62 28.43M45.19 26.69L44.65 28.18M44.41 26.27L43.01 28.12M43.57 25.28L42.17 26.02M43.28 24.45L41.73 24.74M43.33 23.15L41.08 22.57M43.67 22.34L42.33 21.50M44.58 21.41L43.72 20.09M45.39 21.04L44.75 18.81M46.68 20.97L46.94 19.41M47.52 21.24L48.23 19.83M48.53 22.06L50.35 20.62M48.97 22.83L50.44 22.26" style="stroke:var(--eye-fib)" stroke-width=".22" opacity=".45"/><circle cx="46.20" cy="23.90" r="2.43" fill="#02040c"/><ellipse cx="44.26" cy="21.63" rx="1.46" ry="1.24" fill="#fff"/><circle cx="48.36" cy="25.74" r="0.65" fill="#fff" opacity=".85"/><circle cx="48.10" cy="21.00" r=".55" fill="#fff"/><path d="M42.85 26.60Q46.20 28.76 49.55 26.60" fill="none" style="stroke:var(--eye-light)" stroke-width=".4" opacity=".75" stroke-linecap="round"/></g><g class="rb-eyes-old"><ellipse cx="30" cy="23.800" rx="4.100" ry="4.700"/><ellipse cx="45.500" cy="23.800" rx="4.100" ry="4.700"/></g></g>
+                <g class="rb-md m-aggro"><g clip-path="url(#rbLid0)"><path d="M22.5 14H37.5V24.2L22.5 18.6Z" style="fill:var(--body-c)"/><path d="M22.5 18.6L37.5 24.2" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g><g clip-path="url(#rbLid1)"><path d="M53.7 14H38.7V24.2L53.7 18.6Z" style="fill:var(--body-c)"/><path d="M53.7 18.6L38.7 24.2" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g></g><g class="rb-md m-bored"><g clip-path="url(#rbLid0)"><path d="M22.5 14H37.5V23.2H22.5Z" style="fill:var(--body-c)"/><path d="M22.5 23.2H37.5" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g><g clip-path="url(#rbLid1)"><path d="M53.7 14H38.7V23.2H53.7Z" style="fill:var(--body-c)"/><path d="M53.7 23.2H38.7" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g></g><g class="rb-md m-chill"><g clip-path="url(#rbLid0)"><path d="M22.5 14H37.5V22.6Q30.0 19.4 22.5 22.6Z" style="fill:var(--body-c)"/><path d="M37.5 22.6Q30.0 19.4 22.5 22.6" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g><g clip-path="url(#rbLid1)"><path d="M53.7 14H38.7V22.6Q46.2 19.4 53.7 22.6Z" style="fill:var(--body-c)"/><path d="M38.7 22.6Q46.2 19.4 53.7 22.6" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/></g></g><path class="rb-closed" d="M26 23.500q4 3.500 8 0M41.500 23.500q4 3.500 8 0" fill="none" stroke-width="2.200" stroke-linecap="round"/>
+                <path class="rb-joy-eyes" d="M26 26q4 -7.500 8 0M41.500 26q4 -7.500 8 0" fill="none" style="stroke:var(--eye-mid)" stroke-width="2.600" stroke-linecap="round"/>
+                </g>
+                <path class="rb-brows" d="M25.500 19.800L33 16.800M42.500 16.800L50 19.800" fill="none" stroke="#cfe8ff" stroke-width="1.200" stroke-linecap="round"/>
+                <path class="rb-tear" d="M27 28.500q2.300 3.300 0 4.300q-2.300 -1 0 -4.300z" fill="#6fd6ff"/>
+                <path class="rb-mouth" d="M34 36.800q4 2.200 8 -.2" fill="none" stroke="#1b2238" stroke-width="1" stroke-linecap="round"/>
+                <path class="rb-mouth-joy" d="M33 35.800Q38 36.500 43 35.500Q42 40 38 40Q34 40 33 35.800Z" fill="#1b2238"/>
+                <ellipse class="rb-mouth-talk" cx="38" cy="37.400" rx="2.700" ry="2" fill="#1b2238"/>
+                <path class="rb-mouth-sad" d="M34 39q4 -3.200 8 -.2" fill="none" stroke="#1b2238" stroke-width="1.100" stroke-linecap="round"/><g class="rb-md m-aggro"><path d="M22.6 14.6L36.4 20.4M53.6 14.6L39.8 20.4" fill="none" stroke="#05070f" stroke-width="3.400" stroke-linecap="round"/><path d="M22.6 14.6L36.4 20.4M53.6 14.6L39.8 20.4" fill="none" style="stroke:var(--accent)" stroke-width="1.5" stroke-linecap="round"/></g><g class="rb-md rb-mdm m-aggro"><path d="M31.6 37.2Q38 34 44.4 37.2L43 40.6Q38 38.8 33 40.6Z" fill="#fff" stroke="#05070f" stroke-width="1" stroke-linejoin="round"/><path d="M32.4 38.6L34.2 37L35.9 38.9L37.6 36.8L39.3 38.9L41 37L43.4 38.6" fill="none" stroke="#05070f" stroke-width=".800" stroke-linejoin="round"/></g><g class="rb-md m-cool"><path d="M22.300 18.200Q30 16.600 37 18.400Q36.800 29.400 30 29.800Q23 29.600 22.300 18.200ZM39.200 18.400Q46.200 16.600 53.900 18.200Q53.200 29.600 46.200 29.800Q39.400 29.400 39.200 18.400Z" fill="#04060e" fill-opacity=".680" style="stroke:var(--accent)" stroke-width="1.100" stroke-linejoin="round"/><path d="M20.800 18.200H22.300M37 19.400Q38.100 17.900 39.200 19.400M53.900 18.200H55.400" fill="none" style="stroke:var(--accent)" stroke-width="1.3" stroke-linecap="round"/><path d="M24.800 20.600L29 19.600M24.800 23.200L32 20M41.400 20.600L45.600 19.600M41.400 23.200L48.600 20" fill="none" stroke="#fff" stroke-width=".900" stroke-linecap="round" opacity=".650"/></g><g class="rb-md rb-mdm m-cool"><path d="M33.600 37.800Q39.400 39.600 43.800 35.400" fill="none" style="stroke:var(--mouth)" stroke-width="1.3" stroke-linecap="round"/></g><g class="rb-md m-bored"><path d="M24.600 14.800H35.400M40.800 14.800H51.600" fill="none" style="stroke:var(--accent)" stroke-width="1.3" stroke-linecap="round"/></g><g class="rb-md rb-mdm m-bored"><path d="M34.200 38.200H42.200" fill="none" style="stroke:var(--mouth)" stroke-width="1.3" stroke-linecap="round"/></g><g class="rb-md m-chill"><path d="M24.800 15Q30 13 35.200 15M41 15Q46.200 13 51.400 15" fill="none" style="stroke:var(--accent)" stroke-width="1.3" stroke-linecap="round"/><g class="rb-note" style="fill:var(--accent)"><text x="58" y="13" font-size="10" font-weight="700">♪</text><text x="3" y="9" font-size="7" font-weight="700">♫</text></g></g><g class="rb-md rb-mdm m-chill"><path d="M32.600 36.400Q38 41 43.400 36.400" fill="none" style="stroke:var(--mouth)" stroke-width="1.4" stroke-linecap="round"/></g>
+                </g>
+                <g class="rb-earL">
+                <circle cx="14" cy="24.500" r="8.200" fill="url(#rbWhite)"/><circle cx="14" cy="24.500" r="6.600" fill="url(#rbDark)"/>
+                <circle cx="14" cy="24.500" r="4.700" fill="none" style="stroke:var(--accent)" stroke-width="1.500"/><circle cx="14" cy="24.500" r="2.600" fill="url(#rbDark)"/>
+                </g>
+              </g>
+              <g class="rb-jarm rb-jl"><path class="rb-uarm" fill="none" stroke="#616e8f" stroke-width="4.600" stroke-linecap="round"/><path class="rb-farm" fill="none" style="stroke:var(--body-b)" stroke-width="5" stroke-linecap="round"/><circle class="rb-elbow" r="2.300" fill="#616e8f"/><g class="rb-wfist"><circle r="4.300" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/><path d="M-2.2 .2h4.4M-1.9 2.2h3.8" stroke="#4d5873" stroke-width=".7" stroke-linecap="round"/></g><circle class="rb-shoulder" r="3.500" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/></g>
+              <g class="rb-jarm rb-jr"><path class="rb-uarm" fill="none" stroke="#616e8f" stroke-width="4.600" stroke-linecap="round"/><path class="rb-farm" fill="none" style="stroke:var(--body-b)" stroke-width="5" stroke-linecap="round"/><circle class="rb-elbow" r="2.300" fill="#616e8f"/><g class="rb-wfist"><circle r="4.300" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/><path d="M-2.2 .2h4.4M-1.9 2.2h3.8" stroke="#4d5873" stroke-width=".7" stroke-linecap="round"/></g><circle class="rb-shoulder" r="3.500" fill="url(#rbWhite)" stroke="#8d99b3" stroke-width=".5"/></g>
+            </g>
+          </g>
+          <g class="rb-bed">
+            <ellipse cx="13" cy="74.500" rx="47" ry="2.600" fill="#000" opacity=".35"/>
+            <path d="M18 74Q15 62 29 62.500Q42 64.500 53 61.500Q66 59.500 63.500 70Q62.500 75.500 52 74.800Q36 73.500 26 75Q19 75.800 18 74Z" fill="#cfd8ff"/>
+            <path d="M24 69Q40 72.500 59 66.500" fill="none" stroke="#9aa8e0" stroke-width=".8"/>
+            <g class="rb-bedfeet">
+              <ellipse cx="-27.500" cy="68.500" rx="4.600" ry="6.600" fill="url(#rbWhite)" transform="rotate(-16 -27.5 68.5)"/>
+              <ellipse cx="-21" cy="69.500" rx="4.600" ry="6.400" fill="url(#rbWhite)" transform="rotate(7 -21 69.5)"/>
+              <path d="M-30.500 65.500q3.500 -2 6 0M-23.500 66.500q3 -2 5.500 .3" fill="none" style="stroke:var(--accent)" stroke-width="1" stroke-linecap="round"/>
+            </g>
+            <g class="rb-blanket">
+              <path d="M-22 74.600Q-21 60 -6 60.500Q4 53.500 17 57.500Q30 60.500 31 74.600Z" fill="url(#rbBlanket)"/>
+              <path d="M15 57.200Q29 60.500 31 74.600L24.500 74.600Q23.500 63.500 11.500 57.300Z" fill="#dfe6ff"/>
+              <path d="M-14 74Q-12 66 -3 64.500M-1 74Q1 66.500 10 63" fill="none" stroke="#fff" stroke-width=".9" opacity=".3" stroke-linecap="round"/>
+            </g>
+            <rect x="17" y="66.500" width="12" height="8" rx="3.800" fill="url(#rbWhite)" transform="rotate(-9 23 70.5)"/>
+            <path d="M23 69.300h5M23.200 71.600h4.600" stroke="#4d5873" stroke-width=".6" stroke-linecap="round" transform="rotate(-9 23 70.5)"/>
+            <g class="rb-bedhead" transform="translate(40 54) rotate(17)">
+              <path d="M-12 -12.500L-17.500 -19" stroke="#c3cbdb" stroke-width="1.600" stroke-linecap="round"/><circle cx="-17.800" cy="-19.300" r="1.700" fill="#5a6b95"/>
+              <ellipse cx="19.500" cy="0" rx="3.400" ry="7" fill="url(#rbDark)"/>
+              <ellipse cx="0" cy="0" rx="21" ry="16" fill="url(#rbWhite)"/>
+              <ellipse cx="-3" cy="-11" rx="9" ry="2.200" fill="#fff" opacity=".85" transform="rotate(-8 -3 -11)"/>
+              <path d="M-13.500 -.5C-13.500 -7 -8 -9.500 3 -9.500C14 -9.500 19.500 -6.500 19.500 -.5C19.500 6.500 13.500 9.500 3 9.500C-8 9.500 -13.500 6 -13.500 -.5Z" class="rb-visor" fill="url(#rbGlass)" stroke="#8d99b3" stroke-width=".6"/>
+              <path d="M-8 -1q4 4 8 0M7 -1q4 4 8 0" fill="none" style="stroke:var(--eye-mid)" stroke-width="2.100" stroke-linecap="round"/>
+              <path d="M2 12.600q2.500 1.500 5 0" fill="none" stroke="#1b2238" stroke-width="1" stroke-linecap="round"/>
+              <circle cx="-16" cy="1" r="7.200" fill="url(#rbWhite)"/><circle cx="-16" cy="1" r="5.800" fill="url(#rbDark)"/><circle cx="-16" cy="1" r="4" fill="none" style="stroke:var(--accent)" stroke-width="1.300"/>
+            </g>
+          </g>
+          <g class="rb-coin"><circle cx="58" cy="38" r="5" fill="#ffd166" stroke="#c9971f" stroke-width="1.100"/><text x="58" y="41" font-size="8" font-weight="900" font-family="sans-serif" text-anchor="middle" fill="#8a6200">★</text></g>
+          <g class="rb-q"><text x="56" y="15" font-size="17" font-weight="900" font-family="sans-serif" fill="#ffd166">?</text></g>
+          <g class="rb-sparkles" fill="#ffd166"><path d="M6 14l1.300 3.200 3.200 1.300-3.200 1.300L6 23l-1.300-3.200-3.200-1.300 3.200-1.300z"/><path d="M61 36l1 2.400 2.400 1-2.400 1-1 2.400-1-2.400-2.400-1 2.400-1z"/><path d="M52 2l.9 2.100 2.100.9-2.100.9L52 8l-.9-2.100L49 5l2.1-.9z"/></g>
+          <g class="rb-zzz" fill="#9fb4ff" font-weight="800" font-family="sans-serif"><text x="56" y="14" font-size="9">z</text><text x="61" y="7" font-size="7">z</text></g>
+        </svg>
+
+  </div>
+</div>
+
+<script src="js/rotor-env.js"></script>
+<script src="js/sayings.js"></script>
+<script src="js/rotor-motion.js"></script>
+<script src="js/rotor.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

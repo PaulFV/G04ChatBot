@@ -1,0 +1,18 @@
+/* G04ChatBot – Service Worker: App startet auch offline. Bei jeder neuen Version VERSION hochzählen. */
+const VERSION = 'g04chatbot-v2';
+const FILES = ['./', './index.html', './datenschutz.html', './impressum.html', './manifest.webmanifest',
+  './css/app.css', './css/rotor.css',
+  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/chat.js', './js/settings.js', './js/pwa.js',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Erst das Netz (damit Änderungen sofort ankommen), ohne Netz der Zwischenspeicher
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => {
+    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
+    return r;
+  }).catch(() => caches.match(e.request, {ignoreSearch: true})));
+});

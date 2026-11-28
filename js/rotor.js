@@ -1,0 +1,131 @@
+/* G04ChatBot – Rotor: Einstellungen, Sprechblase, Sprüche und Antippen.
+   Die Bewegungen stehen in rotor-motion.js. */
+
+/* ---------- Einstellungen (nur in diesem Browser gespeichert, Oberfläche in settings.js) ---------- */
+const RB_DEFAULTS = {
+  active: true,      // Rotor überhaupt da?
+  bubbles: true,     // Sprechblasen
+  auto: true,        // von selbst etwas sagen
+  still: false,      // weniger Bewegung
+  pause: 0,          // Sekunden zwischen zwei Sprüchen, 0 = automatisch
+  own: true,         // eigene Sätze mitsagen
+  keepChat: true,    // Chatverlauf in diesem Browser speichern
+  kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
+};
+const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
+const rotorSet = (key, value) => { store.set('settings', {...rotorSettings(), [key]: value}); applyRotorSettings(); };
+const rotorOn = () => rotorSettings().active;
+const rotorInfosOn = () => rotorOn() && rotorSettings().bubbles;
+const rotorStill = () => rotorSettings().still;
+const sayingOn = kind => rotorSettings().kinds[kind] !== false;
+
+function applyRotorSettings() {
+  document.documentElement.classList.toggle('rotor-off', !rotorOn());
+  if (!rotorInfosOn()) hideSay();
+  if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
+}
+
+/* ---------- Sprüche ---------- */
+// Ein Spruch aus einer Sorte (oder allen eingeschalteten). Erst wenn alle dran waren, fängt es von vorn an
+function nextSaying(kind = null) {
+  const kinds = kind ? [kind] : Object.keys(RB_SAYINGS).filter(sayingOn);
+  if (!kinds.length) return null;
+  let said = store.get('sayingsSaid', []) || [];
+  const all = kinds.flatMap(k => RB_SAYINGS[k].list);
+  let open = all.filter(x => !said.includes(x));
+  if (!open.length) {
+    const last = said.at(-1);
+    said = said.filter(x => !all.includes(x));
+    open = all.filter(x => x !== last);
+  }
+  const text = open[Math.floor(Math.random() * open.length)];
+  store.set('sayingsSaid', [...said, text].slice(-200));
+  return text;
+}
+const kindOf = text => Object.keys(RB_SAYINGS).find(k => RB_SAYINGS[k].list.includes(text));
+
+/* ---------- Sprechblase ---------- */
+const SAY_FOR_MS = 5000;                    // so lange steht ein kurzer Satz mindestens da
+const SAY_GAPS_S = [25, 35, 45, 60, 80];    // Pause zwischen zwei Sprüchen, ausgelost
+let sayTimer = 0, lastSaid = 0, sayLasts = 0, sayGap = 30000, rbGreeted = false;
+const nextSayGap = () => (rotorSettings().pause || SAY_GAPS_S[Math.floor(Math.random() * SAY_GAPS_S.length)]) * 1000;
+const rbPause = gap => gap;
+// still genug? gezählt ab dem Ende des letzten Satzes
+const rbQuietFor = ms => Date.now() - lastSaid - sayLasts >= ms;
+
+// Die Blase steht über ihm und wandert mit
+function placeBubble() {
+  const box = $('robotSay');
+  if (box.hidden) return;
+  const r = $('robot').getBoundingClientRect(), width = box.offsetWidth, middle = r.left + r.width / 2;
+  const left = Math.min(document.documentElement.clientWidth - width - 8, Math.max(8, middle - width / 2));
+  box.style.left = left + 'px';
+  box.classList.add('above');
+  box.style.top = Math.max(8, r.top - box.offsetHeight - 10) + 'px';
+  box.style.setProperty('--tail', Math.min(width - 18, Math.max(18, middle - left)) + 'px');
+}
+function say(text) {
+  if (!text || !rotorInfosOn() || !$('robot').getClientRects().length) return;
+  const box = $('robotSay');
+  box.replaceChildren(text);
+  box.hidden = false;
+  placeBubble();
+  lastSaid = Date.now();
+  sayGap = nextSayGap();
+  sayLasts = Math.min(13000, Math.max(SAY_FOR_MS, 4000 + text.length * 60));
+  // bei einem Witz freut er sich ein bisschen mit
+  if (kindOf(text) === 'jokes') { $('robot').classList.add('happy'); setTimeout(() => $('robot').classList.remove('happy'), sayLasts + 3000); }
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(hideSay, sayLasts);
+}
+function hideSay() { $('robotSay').hidden = true; }
+
+const RB_HELLO = ['Hallo! Ich bin Rotor. Tipp mich einmal an, dann erzähle ich dir was. Zweimal antippen öffnet den Chat.', 'Da bin ich wieder! Einmal antippen: ein Spruch. Zweimal: Chat.'];
+function greetFirst() { rbGreeted = true; say(RB_HELLO[store.get('visits', 0) > 1 ? 1 : 0]); }
+
+// Was er als Nächstes sagt (auch aus der Bewegungsroutine aufgerufen)
+function sayNext() {
+  if (robotSleeping()) return robotWake('Huaah! Ich bin wieder wach.');
+  if (!rbGreeted) return greetFirst();
+  // eigene Sätze und Sprüche gemischt; viele eigene Sätze kommen öfter dran, höchstens jedes zweite Mal
+  const own = rotorSettings().own ? ownPhrases() : [];
+  if (own.length && Math.random() < Math.min(.5, own.length / (own.length + 10))) return say(pickOwn(own));
+  say(nextSaying() || pickOwn(own) || 'Alle Sprüche sind ausgeschaltet. Ich lächle einfach still.');
+}
+/* Eigene Sätze: in den Einstellungen eingegeben, nur in diesem Browser gespeichert */
+const ownPhrases = () => store.get('ownPhrases', []) || [];
+let lastOwn = '';
+function pickOwn(list) {
+  if (!list.length) return null;
+  const open = list.length > 1 ? list.filter(x => x !== lastOwn) : list;
+  return (lastOwn = open[Math.floor(Math.random() * open.length)]);
+}
+
+// von selbst: ab und zu ein Spruch, nie während er schläft
+setInterval(() => {
+  const s = rotorSettings();
+  if (!s.active || !s.bubbles || !s.auto || robotSleeping() || document.hidden || rbChatting() || !$('settingsWin').hidden) return;
+  if ($('robotSay').hidden && rbQuietFor(sayGap)) sayNext();
+}, 2000);
+
+/* ---------- Antippen ----------
+   Einmal: er sagt etwas. Zweimal: der Chat geht auf. */
+const RB_GYM = ['stretch', 'sidebend', 'squats', 'jacks'];
+let tapTimer = 0;
+$('robot').addEventListener('click', () => {
+  if (tapTimer) {
+    clearTimeout(tapTimer); tapTimer = 0;
+    hideSay();
+    return showChat($('chatWin').hidden);
+  }
+  tapTimer = setTimeout(() => { tapTimer = 0; sayNext(); }, 350);
+});
+$('robotSay').addEventListener('click', hideSay);   // Blase wegtippen
+
+/* ---------- Start ---------- */
+store.set('visits', (store.get('visits', 0) || 0) + 1);
+rbMotion.thumbAt = performance.now() + 45000;   // zuerst losgehen, nicht gleich Daumen hoch
+rbMotion.napAt = performance.now() + 600000 + Math.random() * 300000;   // etwa alle 10 bis 15 Minuten ein Nickerchen
+applyRotorSettings();
+setTimeout(() => { if (rotorInfosOn()) greetFirst(); }, 1800);
+requestAnimationFrame(robotFrame);

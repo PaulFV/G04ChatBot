@@ -1,0 +1,100 @@
+/* G04ChatBot – Seite, Chatfenster und Einstellungen */
+:root{color-scheme:dark;--bg:#0b1020;--text:#e8edf8;--muted:#9aa6c4;--cyan:#5ee1f0;--blue:#3b8dff;--line:rgba(124,156,255,.35)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:150px;
+  background:radial-gradient(120% 80% at 20% 0%,#1d2a55 0%,var(--bg) 55%) fixed,var(--bg);color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--cyan)}
+button,input,select,textarea{font:inherit}
+
+/* Kopfleiste */
+.bar{position:sticky;top:0;z-index:120;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:rgba(11,16,32,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(124,156,255,.18)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{border-radius:9px}
+.brand .eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);line-height:1.2}
+.brand .title{font-size:18px;font-weight:800;line-height:1.2}
+.bar-btns{display:flex;gap:8px}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:rgba(124,156,255,.12);color:#fff;font-size:19px;cursor:pointer}
+.icon-btn:hover{background:rgba(124,156,255,.24)}
+.icon-btn[aria-expanded="true"]{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(94,225,240,.35)}
+
+/* Inhalt */
+.app{flex:1;width:100%;max-width:900px;margin:0 auto;padding:32px 16px}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5.5vw,42px);line-height:1.15}
+.hero .sub{margin:0 0 16px;color:var(--muted);max-width:52ch}
+.how{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:520px}
+.how li{padding:10px 14px;border-radius:12px;background:rgba(124,156,255,.09);border:1px solid rgba(124,156,255,.18)}
+.rotor-gone{display:none;margin-top:16px;padding:10px 14px;border-radius:12px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35)}
+.rotor-off .rotor-gone{display:block}
+.foot{width:100%;max-width:900px;margin:0 auto;padding:0 16px 20px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+
+/* Rotor steht frei unten rechts über allem und läuft von dort aus über die ganze Breite */
+#rotorDock{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:140;pointer-events:none}
+#rotorDock #robot{pointer-events:auto;width:96px;height:114px}
+@media(max-width:600px){#rotorDock #robot{width:72px;height:86px}}
+.rotor-off #robot,.rotor-off #robotSay,.rotor-off #chatWin{display:none!important}
+#robotSay{font-size:13.5px}
+
+/* Fenster: Chat und Einstellungen (Aussehen wie im G04TradingBot) */
+#chatWin,#settingsWin{position:fixed;z-index:165;right:14px;bottom:14px;width:min(390px,calc(100vw - 20px));height:min(560px,calc(100vh - 90px));height:min(560px,calc(100dvh - 90px));
+  display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;color:#fff;
+  background:linear-gradient(160deg,rgba(30,44,92,.985),rgba(14,18,40,.99));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(124,156,255,.45);box-shadow:0 20px 60px -10px rgba(0,0,0,.75),0 0 30px -8px rgba(94,225,240,.45)}
+#settingsWin{width:min(440px,calc(100vw - 20px));height:min(720px,calc(100vh - 90px));height:min(720px,calc(100dvh - 90px));z-index:166}
+#chatWin[hidden],#settingsWin[hidden]{display:none}
+@media(max-width:600px){#chatWin,#settingsWin{right:10px;left:10px;width:auto;bottom:10px;height:calc(100vh - 90px);height:calc(100dvh - 90px)}}
+.chat-head{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.chat-head button{padding:3px 9px;border:0;border-radius:8px;cursor:pointer;color:#fff;background:rgba(124,156,255,.2)}
+#chatLog{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;position:relative;padding-right:2px}
+.chat-msg{flex:none;max-width:90%;padding:8px 11px;border-radius:12px;font-size:13.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.chat-msg.bot{align-self:flex-start;background:rgba(124,156,255,.16);border-bottom-left-radius:4px}
+.chat-msg.me{align-self:flex-end;background:linear-gradient(180deg,#3b8dff,#2563d9);border-bottom-right-radius:4px}
+.chip-row{display:flex;align-items:center;gap:5px;flex:none}
+#chatChips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#chatChips::-webkit-scrollbar{display:none}
+.chip-row .chip-arrow{flex:none;width:28px;height:28px;padding:0;display:grid;place-items:center;border:1px solid rgba(94,225,240,.55);border-radius:50%;background:rgba(94,225,240,.14);color:#bdf6ff;cursor:pointer}
+.chip-row .chip-arrow:disabled{opacity:.3;cursor:default}
+.chip-arrow svg{width:14px;height:14px}
+#chatChips button{flex:none;padding:6px 10px;border:1px solid rgba(94,225,240,.4);border-radius:999px;background:none;color:#bdf6ff;font-size:12px;cursor:pointer;white-space:nowrap}
+#chatForm{display:flex;gap:6px;flex:none}
+#chatInput{flex:1;min-width:0;padding:9px 12px;border-radius:12px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.7);color:#fff;font-size:16px}
+#chatForm button{flex:none;width:42px;display:grid;place-items:center;border:0;border-radius:12px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#3b8dff,#1d55c4)}
+#chatForm svg{width:20px;height:20px}
+
+/* Einstellungen */
+.set-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px;align-content:start;padding-right:2px}
+.set-group{display:grid;gap:8px;padding:12px;border-radius:12px;background:rgba(124,156,255,.08);border:1px solid rgba(124,156,255,.16)}
+.set-group h2{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);display:flex;gap:8px;align-items:center}
+.set-group .count{padding:0 7px;border-radius:999px;background:rgba(94,225,240,.2);color:#fff;font-size:11px;letter-spacing:0}
+.set-group .count:empty{display:none}
+.switches{display:grid;gap:6px}
+.switch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(124,156,255,.25);background:rgba(8,12,28,.35);color:#fff;text-align:left;cursor:pointer}
+.sw-text{display:grid;gap:1px}.sw-text b{font-size:13.5px}.sw-text small{font-size:11.5px;color:var(--muted)}
+.switch i{flex:none;position:relative;width:42px;height:24px;border-radius:999px;background:#39415c;transition:background .2s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch[aria-pressed="true"] i{background:linear-gradient(180deg,#2fd6a0,#14a37a)}
+.switch[aria-pressed="true"] i::after{transform:translateX(18px)}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px}
+select,.own-new input,.own-answer input,.own-answer textarea{min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.7);color:#fff;font-size:16px}
+.own-answer textarea{resize:vertical}
+.needs-rotor.off{opacity:.45;pointer-events:none}
+.hint{margin:0;font-size:12px;color:var(--muted)}
+.hint:empty{display:none}
+.own-new{display:flex;gap:6px}.own-new input{flex:1}
+.own-answer{display:grid;gap:6px}
+.own-new button,.own-answer button,.small-btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(94,225,240,.45);background:rgba(94,225,240,.12);color:#fff;font-size:13px;cursor:pointer;text-align:center}
+.own-list{display:grid;gap:5px;max-height:220px;overflow-y:auto}
+.own-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(8,12,28,.4);font-size:13px;overflow-wrap:anywhere}
+.own-row .del{flex:none;border:0;border-radius:7px;padding:2px 8px;background:rgba(255,84,112,.2);color:#fff;cursor:pointer}
+.data-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.small-btn.danger{border-color:rgba(255,84,112,.6);background:rgba(255,84,112,.14)}
+.set-foot{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+
+/* Textseiten (Datenschutz, Impressum) */
+.doc{max-width:760px}
+.doc h1{font-size:clamp(24px,5vw,34px);margin:0 0 12px}
+.doc h2{font-size:17px;margin:22px 0 6px;color:var(--cyan)}
+.doc p,.doc li{color:#d4dbec}
+.doc .todo{padding:2px 6px;border-radius:6px;background:rgba(255,209,102,.18);color:#ffd166}
+.back{display:inline-block;margin-bottom:16px}
