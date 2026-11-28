@@ -27,6 +27,14 @@ jobs:
         run: npm run dist
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: ZIP packen (wird von Edge seltener blockiert als eine exe)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem dist -Filter '*-portable.exe' | Select-Object -First 1
+          New-Item -ItemType Directory -Force zip/G04-Rotor | Out-Null
+          Copy-Item $exe.FullName 'zip/G04-Rotor/G04 Rotor.exe'
+          Set-Content -Encoding utf8 'zip/G04-Rotor/LIES-MICH.txt' "G04 Rotor fuer Windows`r`n`r`nOrdner irgendwo hin entpacken (z. B. Dokumente) und 'G04 Rotor.exe' starten.`r`nWarnt Windows ('Der Computer wurde durch Windows geschuetzt'): 'Weitere Informationen' und dann 'Trotzdem ausfuehren'.`r`nEinstellungen: Symbol im Infobereich der Taskleiste (unten rechts).`r`nAutostart kann in den Einstellungen eingeschaltet werden."
+          Compress-Archive -Path zip/G04-Rotor -DestinationPath dist/G04-Rotor-Windows.zip -Force
       - name: Unter Releases bereitstellen
         shell: bash
         env:
@@ -34,10 +42,13 @@ jobs:
         run: |
           ls -la dist
           gh release delete desktop-latest -y --cleanup-tag || true
-          gh release create desktop-latest dist/*.exe --target "${{ github.sha }}" --title "G04 Rotor für Windows" --latest --notes "Rotor frei auf dem Windows-Desktop.
+          gh release create desktop-latest dist/*.exe dist/G04-Rotor-Windows.zip --target "${{ github.sha }}" --title "G04 Rotor für Windows" --latest --notes "Rotor frei auf dem Windows-Desktop.
 
-          - **G04-Rotor-Setup-….exe**: Installer (empfohlen)
+          - **G04-Rotor-Windows.zip**: empfohlen. Entpacken und „G04 Rotor.exe“ starten. Eine ZIP wird vom Browser seltener blockiert.
+          - **G04-Rotor-Setup-….exe**: Installer
           - **G04-Rotor-…-portable.exe**: ohne Installation, einfach starten
+
+          Blockiert Edge den Download („wird nicht häufig heruntergeladen“): beim Download auf „…“, dann „Beibehalten“, dann „Mehr anzeigen“ und „Trotzdem beibehalten“.
 
           Windows kann beim ersten Start warnen („Der Computer wurde durch Windows geschützt“), weil die App nicht signiert ist. Dann auf „Weitere Informationen“ und „Trotzdem ausführen“ tippen.
 
