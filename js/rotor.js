@@ -14,6 +14,8 @@ const RB_DEFAULTS = {
   music: true,       // Musik beim Tanzen, Sport und Schlafen
   voice: true,       // Stimme: liest vor, was er sagt
   voiceName: '',     // gewählte Stimme, leer = automatisch
+  facts: true,       // ab und zu eine Info aus der Wikipedia
+  wiki: true,        // im Chat bei Wikipedia nachschlagen
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
@@ -118,7 +120,10 @@ function pickOwn(list) {
 setInterval(() => {
   const s = rotorSettings();
   if (!s.active || !s.bubbles || !s.auto || robotSleeping() || document.hidden || rbChatting() || !$('settingsWin').hidden) return;
-  if ($('robotSay').hidden && !rbTalking() && !rbParty && rbQuietFor(sayGap)) sayNext();
+  if (typeof prepareFact === 'function') prepareFact();
+  if (!$('robotSay').hidden || rbTalking() || rbParty || !rbQuietFor(sayGap)) return;
+  // eine Wikipedia-Info, wenn sie dran und schon geholt ist, sonst ein Spruch
+  if (typeof factReady !== 'undefined' && factReady && Date.now() >= factAt) sayFact(); else sayNext();
 }, 2000);
 
 /* ---------- Antippen ----------

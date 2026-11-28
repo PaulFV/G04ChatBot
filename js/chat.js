@@ -140,6 +140,8 @@ function chatAnswer(question) {
   const words = core.split(' ');
   const own = ownAnswerFor(words);
   if (own) return own;
+  // „Erzähl was Interessantes“, „Was ist …?“: das beantwortet Wikipedia (wenn eingeschaltet)
+  if (typeof rotorWikiOn === 'function' && rotorWikiOn() && (CHAT_FACT.test(core) || wikiQuery(question) && !CHAT_SMALLTALK.some(([p]) => p.test(core)))) return null;
   for (const [pattern, answers] of CHAT_SMALLTALK) if (pattern.test(core)) return pick(answers)();
   let best = null, score = 0;
   for (const [patterns, answer] of CHAT_TOPICS) {
@@ -153,7 +155,7 @@ function chatAnswer(question) {
 }
 
 /* ---------- Chatfenster ---------- */
-const CHAT_CHIPS = ['Erzähl einen Witz', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Wer bist du?', 'Hilfe'];
+const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Wer bist du?', 'Hilfe'];
 const CHAT_GREETING = 'Hallo! Ich bin Rotor. Frag mich etwas, oder tipp unten auf eine Idee.';
 const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten
@@ -176,11 +178,14 @@ async function chatAsk(question) {
   if (!text) return;
   chatAdd('me', text);
   let answer = null;
+  let wait = null;
   try {
     answer = chatAnswer(text);
+    if (!answer && chatExtraSources.length) { wait = document.createElement('div'); wait.className = 'chat-msg bot wait'; wait.textContent = 'Ich schaue nach …'; $('chatLog').appendChild(wait); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
     // später: KI, Wikipedia, Kino, News … (der Reihe nach, bis eine Quelle antwortet)
     for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); }
-  } catch (err) { console.error(err); }
+  } catch (err) { console.error(err); answer = 'Ich komme gerade nicht an Wikipedia heran. Bist du online?'; }
+  wait?.remove();
   answer ||= CHAT_UNKNOWN + CHAT_TEACH;
   chatAdd('bot', answer);
   if (!$('chatWin').hidden && !rbChatMove) rbSpeak(chatSpeech(answer));

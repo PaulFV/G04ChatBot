@@ -14,6 +14,10 @@ const SOUND_SWITCHES = [
   ['music', '🎵 Musik', 'Musik beim Tanzen, beim Sport und zum Einschlafen.'],
   ['voice', '🗣️ Stimme', 'Er liest vor, was er sagt. Nur mit Stimmen auf deinem Gerät.'],
 ];
+const WIKI_SWITCHES = [
+  ['facts', '📚 Wissen von selbst', 'Ab und zu eine Info aus der Wikipedia: „Schon gewusst?“, Artikel des Tages, was heute geschah.'],
+  ['wiki', '🔎 Im Chat nachschlagen', '„Was ist …?“, „Wer war …?“ und „Erzähl was Interessantes“ beantwortet er mit Wikipedia.'],
+];
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
 const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
@@ -27,6 +31,7 @@ function drawSettings() {
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
+  $('setWiki').innerHTML = WIKI_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   $('setKinds').innerHTML = Object.entries(RB_SAYINGS).map(([kind, {label, list}]) =>
     switchBtn('kind:' + kind, sayingOn(kind), label, `${list.length} Sprüche`)).join('');
   drawPhrases();
