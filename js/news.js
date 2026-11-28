@@ -138,13 +138,15 @@ chatExtraSources.unshift(async question => {
    Hier wird sie nur vorbereitet; sagen tut sie Rotor in seiner Runde in rotor.js, wenn er gerade still ist. */
 let newsPending = null;
 setInterval(async () => {
-  if (newsPending || Date.now() < newsAt || !rotorNewsAuto() || !rotorInfosOn() || !rotorSettings().auto || document.hidden) return;
+  const away = document.hidden;   // im Hintergrund: nur mit eingeschalteter Glocke, dann als Benachrichtigung
+  if (newsPending || Date.now() < newsAt || !rotorNewsAuto() || (away ? !notifyOn() : !rotorInfosOn() || !rotorSettings().auto)) return;
   newsAt = Date.now() + NEWS_SAY_EVERY_MS;
   const pool = ['top', ...NEWS_FEEDS.map(([k]) => k).filter(newsFeedOn)];
   const said = store.get('newsSaid', []) || [];
   for (const tab of pool.sort(() => Math.random() - .5)) {
     try {
       const fresh = (await newsGet(tab)).find(n => !said.includes(n.url) && Date.now() - new Date(n.date) < 6 * 3600000);
+      if (fresh && away) { store.set('newsSaid', [...said, fresh.url].slice(-80)); rbNotify('📰 ' + (fresh.top ? fresh.top.replace('🎮 ', '') : 'Nachrichten'), fresh.title, fresh.url); return; }
       if (fresh) { newsPending = fresh; return; }
     } catch { /* diese Quelle gerade nicht, die nächste */ }
   }

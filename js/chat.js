@@ -110,7 +110,7 @@ const CHAT_TOPICS = [
   [['motivier', 'motivation', 'mut', 'aufbauen'], () => chatSaying('motivation')],
   [['trocken', 'schlagfertig'], () => chatSaying('dry')],
   [['hilfe', 'help', 'anleitung', 'bedienung', 'was kann'], () => CHAT_HELP],
-  [['einstellung', 'option', 'abschalt', 'ausschalt', 'ausmachen', 'leiser', '=ton', 'stimme', 'lautstaerke'], () => 'In den ⚙️ Einstellungen (oben rechts) kannst du alles ein- und ausschalten: mich selbst, Töne, Musik, meine Stimme, die Sprechblasen, wie oft ich rede, Bewegung, jede Sorte Sprüche, eigene Sätze und eigene Antworten.'],
+  [['einstellung', 'option', 'abschalt', 'ausschalt', 'ausmachen', 'leiser', '=ton', 'stimme', 'lautstaerke'], () => 'In den ⚙️ Einstellungen (Menü ☰ oben links, oder Rechtsklick auf mich) kannst du alles ein- und ausschalten: mich selbst, Töne, Musik, meine Stimme, die Sprechblasen, wie oft ich rede, Bewegung, jede Sorte Sprüche, eigene Sätze und eigene Antworten.'],
   [['eigene saetze', 'eigenen satz', 'satz hinzu', 'beibringen', 'lernen', 'eigene antwort'], () => 'Eigene Sätze und Antworten legst du in den ⚙️ Einstellungen an. Sie bleiben nur in diesem Browser gespeichert.'],
   [['datenschutz', 'daten', 'speicher', 'privat', 'cookie'], () => 'Alles, was du hier eingibst, bleibt in deinem Browser. Es gibt kein Konto, keine Cookies und kein Tracking. Mehr steht in der Datenschutzerklärung unten auf der Seite.'],
   [['installier', 'app', 'startbildschirm', 'homescreen'], () => 'Du kannst mich als App installieren: am Handy im Browsermenü „Zum Startbildschirm hinzufügen“, am PC über das Installieren-Symbol in der Adresszeile.'],

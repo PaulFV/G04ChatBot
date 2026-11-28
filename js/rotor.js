@@ -64,6 +64,7 @@ function applyRotorSettings() {
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
   if (typeof drawLook === 'function') drawLook();
+  if (typeof drawBell === 'function') { drawBell(); drawSpeaker(); }
   if (typeof applyKino === 'function') applyKino();
   if (typeof applyNews === 'function') applyNews();
   if (typeof applyMaps === 'function') applyMaps();

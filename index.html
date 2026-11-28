@@ -17,13 +17,35 @@
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
+  <button type="button" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+  <div class="brand" id="homeBrand" role="button" tabindex="0" title="Zur Startseite"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
   <div class="bar-btns">
-    <button type="button" id="helpBtn" class="icon-btn" aria-label="Hilfe" aria-expanded="false" aria-controls="helpWin" title="Hilfe"><span aria-hidden="true">❓</span></button>
-    <button type="button" id="chatBtn" class="icon-btn" aria-label="Chat öffnen" title="Chat"><span aria-hidden="true">💬</span></button>
-    <button type="button" id="settingsBtn" class="icon-btn" aria-label="Einstellungen" aria-expanded="false" aria-controls="settingsWin" title="Einstellungen"><span aria-hidden="true">⚙️</span></button>
+    <button type="button" id="soundBtn" class="bar-ico" aria-pressed="true" title="Rotor hat Ton: tippen für lautlos" aria-label="Ton an">🔊</button>
+    <button type="button" id="notifyBtn" class="bar-ico" aria-pressed="true" title="Rotors Meldungen an: tippen zum Stummschalten" aria-label="Meldungen an">🔔</button>
   </div>
 </header>
+<!-- Seitenmenü wie im G04TradingBot: alles, was früher oben rechts stand, und mehr -->
+<div id="scrim" hidden></div>
+<aside id="drawer" aria-label="Hauptmenü">
+  <div class="drawer-brand"><span>G04<b>ChatBot</b></span><button type="button" id="drawerClose" aria-label="Menü schließen">✕</button></div>
+  <nav class="drawer-nav">
+    <button type="button" class="drawer-item" data-go="home"><i aria-hidden="true">🏠</i>Startseite</button>
+    <button type="button" class="drawer-item" data-go="chatTile"><i aria-hidden="true">💬</i>Chat mit Rotor</button>
+    <button type="button" class="drawer-item" data-go="newsBtn"><i aria-hidden="true">📰</i>Nachrichten</button>
+    <button type="button" class="drawer-item" data-go="kinoBtn"><i aria-hidden="true">🎬</i>Kino</button>
+    <button type="button" class="drawer-item" data-go="mapBtn"><i aria-hidden="true">🗺️</i>Karte</button>
+    <button type="button" class="drawer-item" data-go="wikiTile"><i aria-hidden="true">📚</i>Wissen</button>
+    <button type="button" class="drawer-item" data-go="partyTile"><i aria-hidden="true">🎵</i>Party</button>
+  </nav>
+  <div class="drawer-actions">
+    <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settingsWin">⚙️ Einstellungen</button>
+    <button type="button" id="chatBtn">🤖 Rotor fragen</button>
+    <button type="button" id="helpBtn" aria-expanded="false" aria-controls="helpWin">❓ Hilfe</button>
+    <button type="button" id="drawerNotify">📣 Benachrichtigungen aus</button>
+    <a class="drawer-link" href="https://github.com/PaulFV/G04ChatBot/releases/download/desktop-latest/G04-Rotor-Windows.zip" target="_blank" rel="noopener noreferrer">🖥️ Rotor für den Windows-Desktop</a>
+  </div>
+  <div class="drawer-foot">© 2026 Paul FV · G04ChatBot · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></div>
+</aside>
 
 <main class="app">
   <section class="hero">
@@ -408,6 +430,7 @@
 <script src="js/maps.js"></script>
 <script src="js/ki.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/menu.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -40,6 +40,16 @@ function stayForChat(now) {
   rbMotion.napAt = Math.max(rbMotion.napAt || 0, now + 180000);   // auch nach dem Chat nicht gleich ins Bett
 }
 
+// Glocke: Benachrichtigungen des Browsers (Schalter in menu.js)
+const notifyOn = () => store.get('notify', false) === true && 'Notification' in window && Notification.permission === 'granted';
+function rbNotify(title, body, url) {
+  if (!notifyOn()) return;
+  try {
+    const n = new Notification(title, {body, icon: 'icons/icon-192.png', tag: 'g04chatbot-' + (url || body)});
+    n.onclick = () => { window.focus(); if (url) window.open(url, '_blank', 'noopener'); n.close(); };
+  } catch { /* manche Handys erlauben das nur über den Service Worker: dann eben nicht */ }
+}
+
 // Weitere Antwortquellen für den Chat (später: KI, Wikipedia, Kino, News …).
 // Jede ist eine async-Funktion (frage) => Antworttext oder null. Sie werden der Reihe nach gefragt.
 const chatExtraSources = [];
