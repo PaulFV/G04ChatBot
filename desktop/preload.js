@@ -1,6 +1,6 @@
 // Sichere Brücke zwischen Seite und App: nur diese Funktionen sind für die Seite sichtbar
 const {contextBridge, ipcRenderer} = require('electron');
-const CHANNELS = ['appear', 'leave', 'remind', 'move', 'party', 'settings', 'corner', 'morph', 'shown'];
+const CHANNELS = ['appear', 'leave', 'remind', 'move', 'party', 'settings', 'corner', 'morph', 'shown', 'app'];
 contextBridge.exposeInMainWorld('desk', {
   settings: () => ipcRenderer.sendSync('settings:get'),
   save: data => ipcRenderer.invoke('settings:save', data),

@@ -73,6 +73,18 @@ $('soundBtn').onclick = () => {
 };
 drawSpeaker();
 
+/* ---------- Kachel geöffnet: Rotor sagt etwas dazu (abschaltbar: „Sagt was zu den Kacheln“) ---------- */
+const TILE_LINES = {
+  newsBtn: ['Mal sehen, was in der Welt los ist!', 'Nachrichten! Ich bin gespannt.', 'Frische Schlagzeilen, ganz heiß!'],
+  kinoBtn: ['Kino! Popcorn hab ich schon.', 'Welchen Film schauen wir?', 'Ab ins Kino! Ich will in die erste Reihe.'],
+  mapBtn: ['Wohin geht die Reise?', 'Karte auf! Ich komme mit.', 'Auf Entdeckungstour!'],
+};
+document.querySelectorAll('.tile').forEach(tile => tile.addEventListener('click', () => {
+  const lines = TILE_LINES[tile.id];
+  if (!lines || rotorSettings().tileTalk === false || !rotorInfosOn()) return;
+  setTimeout(() => say(lines[Math.floor(Math.random() * lines.length)]), 700);
+}));
+
 /* ---------- Benachrichtigungen des Browsers (im Menü) ----------
    An: Ist die Seite im Hintergrund, meldet Rotor neue Schlagzeilen als Benachrichtigung. */
 const drawNotify = () => { $('drawerNotify').textContent = $('setNotify').textContent = notifyOn() ? '📣 Mitteilungen an' : '📣 Mitteilungen aus'; };

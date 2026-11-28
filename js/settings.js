@@ -6,6 +6,7 @@ const SWITCHES = [   // [Schlüssel, Name, Erklärung]
   ['bubbles', '💬 Sprechblasen', 'Aus: Rotor sagt nichts mehr in Blasen. Der Chat geht trotzdem.'],
   ['auto', '⏱️ Von selbst reden', 'Aus: Rotor redet nur, wenn du ihn antippst.'],
   ['still', '🧘 Weniger Bewegung', 'An: Rotor bleibt ruhig an seinem Platz stehen.'],
+  ['tileTalk', '🗨️ Sagt was zu den Kacheln', 'Öffnest du Chat, Nachrichten, Kino, Karte, Wissen oder Party, sagt Rotor etwas dazu.'],
   ['own', '✍️ Eigene Sätze mitsagen', 'Deine Sätze von unten mischt er unter seine Sprüche.'],
   ['keepChat', '💾 Chatverlauf speichern', 'An: Der Chat ist beim nächsten Öffnen noch da.'],
 ];

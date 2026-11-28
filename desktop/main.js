@@ -4,6 +4,7 @@
 const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const {watchApps} = require('./apps.js');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
@@ -24,6 +25,7 @@ const DEFAULTS = {
   move: 0,               // Bewegungs-Erinnerung alle so viele Minuten, 0 = aus
   look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
   mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
+  apps: true,            // sagt etwas, wenn man ein Programm öffnet
 };
 const WIN_W = 560, WIN_H = 580;   // hoch genug für Mega-Rotor mit Sprechblase und das Schnellmenü
 
@@ -272,6 +274,14 @@ else {
     nextVisit = Date.now() + (settings.every + settings.stay) * 60000;
     if (process.argv.includes('--settings') || !fs.existsSync(file())) { saveSettings(); openSettings(); }
     setInterval(tick, 15000);
+    // Programm geöffnet: Rotor sagt etwas dazu (nur wenn er gerade zu sehen ist, höchstens alle 2 Minuten)
+    let appSaidAt = 0;
+    const stopApps = watchApps(text => {
+      if (!settings.apps || !visible || !rotorWin || Date.now() - appSaidAt < 120000) return;
+      appSaidAt = Date.now();
+      send('app', text);
+    });
+    app.on('will-quit', stopApps);
     screen.on('display-metrics-changed', () => { if (rotorWin) rotorWin.setBounds(cornerBounds()); });
   });
   app.on('window-all-closed', () => { /* läuft im Infobereich weiter */ });

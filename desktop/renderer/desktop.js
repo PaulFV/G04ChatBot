@@ -55,6 +55,7 @@ const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusi
 window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) deskHush(); });
 window.desk.on('morph', kind => { deskShown = true; document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
+window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen()) say(text); });   // Programm geöffnet
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)
 // Töne dürfen in der Desktop-App gleich spielen
 rbAudioReady();
