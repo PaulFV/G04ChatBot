@@ -168,3 +168,7 @@ select,.own-new input,.own-answer input,.own-answer textarea{min-width:0;padding
 .chat-msg.wait{opacity:.7;font-style:italic}
 .set-row[hidden]{display:none}
 a.small-btn{display:inline-block;text-decoration:none}
+/* Handy und Tablet: nichts ragt aus den Einstellungen heraus */
+.set-group>*{min-width:0}
+.set-row select,.set-row input{min-width:0;max-width:62%;text-overflow:ellipsis}
+@media(max-width:600px){.set-row{font-size:14px}.set-row select{max-width:58%}}

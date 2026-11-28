@@ -243,3 +243,16 @@
 .quick-inline.quick-super{border-color:rgba(90,150,255,.8);background:linear-gradient(160deg,#17306b,#2a1020 130%)}
 .quick-open #robotSay{display:none!important}   /* solange das Menü offen ist, keine Sprechblase */
 #rotorMenu .quick-pause select{min-width:0;flex:0 1 135px}
+/* Schnellmenü am Handy und Tablet: größer, gut mit dem Finger zu treffen, Auswahllisten ohne Zoom (iPhone) */
+@media(pointer:coarse){
+  #rotorMenu{width:min(340px,calc(100vw - 16px));padding:10px;gap:5px}
+  .quick-grid{grid-template-columns:repeat(5,1fr);gap:5px}
+  #rotorMenu .quick-tile{padding:9px 1px;font-size:11px}
+  #rotorMenu .quick-tile i{font-size:19px}
+  #rotorMenu .quick-row,#rotorMenu .quick-link{padding:10px 8px;font-size:14px}
+  #rotorMenu .quick-more{padding:11px 10px;font-size:14px}
+  .quick-head{font-size:15px}.quick-head button{padding:6px 12px}
+  .quick-pause select,#rotorMenu .quick-pause select{font-size:16px;flex-basis:170px;padding:6px}
+  .quick-inline .quick-chips button{padding:10px 3px;font-size:13px}
+  .quick-inline .quick-go{padding:11px;font-size:14px}
+}

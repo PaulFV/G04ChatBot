@@ -6,8 +6,8 @@ const RB_IMG = window.RB_IMG_BASE || '';
 
 /* ---------- Aussehen und Laune ---------- */
 const RB_LOOKS = {blue: 'Weiß mit blauen Augen', red: 'Rot mit Glasvisier', black: 'Schwarz mit roten Augen', green: 'Neon-Cyber Grün', purple: 'Neon-Cyber Lila', old: 'Der alte mit grünen Augen'};
-const RB_STYLES = {auto: 'Automatisch (wechselt mit der Uhrzeit)', ...RB_LOOKS, mega: '💪 Mega-Rotor (bleibt)', super: '🦸 Super-Rotor (bleibt)'};
-const RB_MOODS = {normal: 'Normal', auto: 'Automatisch (wechselt mit der Uhrzeit)', aggro: 'Aggressiv', cool: 'Cool', bored: 'Gelangweilt', chill: 'Chillig'};
+const RB_STYLES = {auto: 'Automatisch (Uhrzeit)', ...RB_LOOKS, mega: '💪 Mega-Rotor (bleibt)', super: '🦸 Super-Rotor (bleibt)'};
+const RB_MOODS = {normal: 'Normal', auto: 'Automatisch (Uhrzeit)', aggro: 'Aggressiv', cool: 'Cool', bored: 'Gelangweilt', chill: 'Chillig'};
 // ab dieser Uhrzeit: [Aussehen, Laune]. Die späteste gilt über Mitternacht bis zur frühesten
 const RB_TIMES = [['06:00', 'blue', 'normal'], ['09:00', 'green', 'cool'], ['13:00', 'purple', 'normal'], ['18:00', 'old', 'chill'], ['22:00', 'black', 'bored']];
 const rbStyle = () => Object.hasOwn(RB_STYLES, rotorSettings().look) ? rotorSettings().look : 'auto';
