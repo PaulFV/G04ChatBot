@@ -38,7 +38,9 @@ async function readFeed(url) {
   if (!items.length) throw new Error('keine Meldungen');
   // ohne Bild im Feed: das Vorschaubild der Seite (og:image), immer 6 auf einmal
   const missing = items.filter(x => !x.img);
+  if (missing.length) console.log(`  ohne Bild im Feed: ${missing.length}, Tags: ${[...new Set([...(xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/i) || [''])[0].matchAll(/<([a-z:]+)[\s>]/gi)].map(m => m[1]))].join(' ')}`);
   for (let i = 0; i < missing.length; i += 6) await Promise.all(missing.slice(i, i + 6).map(async x => { x.img = await pageImage(x.url); }));
+  if (missing.length) console.log(`  danach mit Bild: ${items.filter(x => x.img).length} von ${items.length}`);
   return items;
 }
 // Bild aus dem Feed: enclosure, media:content, media:thumbnail oder das erste <img> im Text
@@ -48,6 +50,7 @@ function feedImage(item) {
     /<enclosure[^>]*\burl="([^"]+)"[^>]*type="image/i, /<enclosure[^>]*type="image[^"]*"[^>]*\burl="([^"]+)"/i,
     /<media:content[^>]*\burl="([^"]+)"[^>]*(?:medium="image"|type="image)/i, /<media:content[^>]*\burl="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/i,
     /<media:thumbnail[^>]*\burl="([^"]+)"/i, /<enclosure[^>]*\burl="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/i,
+    /<image>\s*(?:<!\[CDATA\[)?\s*(https:[^<\]\s]+)/i, /<image>[\s\S]*?<url>\s*(https:[^<\s]+)/i, /<(?:media:content|enclosure)[^>]*\burl="([^"]+)"/i,
   ];
   for (const re of tries) { const u = httpsUrl((item.match(re) || [])[1]); if (u) return u; }
   const html = decode(tag(item, 'content:encoded') || tag(item, 'description') || tag(item, 'content'));
@@ -56,7 +59,7 @@ function feedImage(item) {
 async function pageImage(url) {
   try {
     const r = await fetch(url, {headers: {'user-agent': 'Mozilla/5.0 (G04ChatBot GitHub Action)', accept: 'text/html'}, signal: AbortSignal.timeout(8000)});
-    if (!r.ok) return '';
+    if (!r.ok) { if (!pageImage.told) { pageImage.told = 1; console.log(`  Seite ${url}: ${r.status}`); } return ''; }
     const html = (await r.text()).slice(0, 300000);
     const m = html.match(/<meta[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
     return httpsUrl(m?.[1]);
@@ -113,7 +116,7 @@ try {   // Bitvavo: nur öffentliche Kurse (Ersatz, falls der Browser Bitvavo ni
 // ---------- Fußball: ganze Tabellen und letzte Ergebnisse (ESPN, ohne Schlüssel) ----------
 const LEAGUES = ['ger.1', 'ger.2', 'eng.1', 'esp.1', 'ita.1', 'fra.1', 'uefa.champions'];
 const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-const espn = async url => { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(15000)}); if (!r.ok) throw new Error(r.status); return r.json(); };
+const espn = async url => { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(15000)}); if (!r.ok) throw new Error(`${r.status} bei ${url.split('/soccer/')[1]}: ${(await r.text()).slice(0, 150)}`); return r.json(); };
 out.football = {};
 for (const lg of LEAGUES) {
   try {
@@ -124,7 +127,7 @@ for (const lg of LEAGUES) {
     const table = entries.map(e => ({rank: stat(e, 'rank'), team: e.team?.shortDisplayName || e.team?.displayName, logo: e.team?.logos?.[0]?.href || '', played: stat(e, 'gamesPlayed'), diff: stat(e, 'pointDifferential'), points: stat(e, 'points')}))
       .filter(r => r.team).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
     const now = new Date(), from = new Date(now - 14 * 864e5);
-    const sb = await espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${ymd(from)}-${ymd(now)}&limit=200`);
+    const sb = await espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${ymd(from)}-${ymd(now)}`).catch(err => { console.log(`Fußball ${lg} Ergebnisse: ${err.message}`); return {}; });
     const games = (sb.events || []).filter(e => e.status?.type?.completed).map(e => {
       const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
       return {home: h?.team?.shortDisplayName || h?.team?.displayName, away: a?.team?.shortDisplayName || a?.team?.displayName, hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
