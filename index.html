@@ -31,12 +31,12 @@
     <p class="sub">Was möchtest du machen?</p>
   </section>
   <nav class="tiles" aria-label="Bereiche">
-    <button type="button" class="tile t-chat" id="chatTile"><span class="t-ico" aria-hidden="true">💬</span><b>Chat mit Rotor</b><small>Frag mich etwas, lass dir einen Witz erzählen</small></button>
-    <button type="button" class="tile t-news" id="newsBtn" aria-expanded="false" aria-controls="newsWin"><span class="t-ico" aria-hidden="true">📰</span><b>Nachrichten</b><small id="newsTileLine">tagesschau, n-tv, WELT, FOCUS, BILD, PS5, Nintendo</small></button>
-    <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-ico" aria-hidden="true">🎬</span><b>Kino</b><small>Filme jetzt im Kino und Kinoprogramm</small></button>
-    <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-ico" aria-hidden="true">🗺️</span><b>Karte</b><small>Orte suchen und Routen mit Google Maps</small></button>
-    <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-ico" aria-hidden="true">📚</span><b>Wissen</b><small>Schon gewusst? Eine Info aus der Wikipedia</small></button>
-    <button type="button" class="tile t-party" id="partyTile"><span class="t-ico" aria-hidden="true">🎵</span><b>Party</b><small>Rotor tanzt 30 Sekunden mit Musik</small></button>
+    <button type="button" class="tile t-chat" id="chatTile"><span class="t-img"><img src="icons/tiles/chat.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Chat mit Rotor</b><small>Frag mich etwas, lass dir einen Witz erzählen</small></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-news" id="newsBtn" aria-expanded="false" aria-controls="newsWin"><span class="t-img"><img src="icons/tiles/news.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Nachrichten</b><small id="newsTileLine">tagesschau, n-tv, WELT, FOCUS, BILD, PS5, Nintendo</small></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-img"><img src="icons/tiles/kino.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Kino</b><small>Filme jetzt im Kino und Kinoprogramm</small></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-img"><img src="icons/tiles/karte.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Karte</b><small>Orte suchen und Routen mit Google Maps</small></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-img"><img src="icons/tiles/wissen.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Wissen</b><small>Schon gewusst? Eine Info aus der Wikipedia</small></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-party" id="partyTile"><span class="t-img"><img src="icons/tiles/party.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Party</b><small>Rotor tanzt 30 Sekunden mit Musik</small></span><span class="t-shine" aria-hidden="true"></span></button>
   </nav>
   <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
 </main>
@@ -125,6 +125,7 @@
   <div class="set-scroll">
     <section class="set-group"><h2>Rotor</h2>
       <div id="setSwitches" class="switches"></div>
+      <label class="set-row needs-rotor"><span>Wo läuft Rotor?</span><select id="setPlace"><option value="bar">Oben in der Kopfleiste</option><option value="free">Frei unten über allem</option></select></label>
       <label class="set-row needs-rotor"><span>Pause zwischen Sprüchen</span><select id="setPause"></select></label>
     </section>
     <section class="set-group needs-rotor"><h2>Ton</h2>

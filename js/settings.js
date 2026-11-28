@@ -31,6 +31,7 @@ const switchBtn = (id, on, label, hint) =>
 function drawSettings() {
   const s = rotorSettings();
   $('setSwitches').innerHTML = SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
+  $('setPlace').value = s.place === 'free' ? 'free' : 'bar';
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
@@ -111,6 +112,7 @@ $('settingsWin').addEventListener('click', e => {
 });
 $('setHome').onchange = e => rotorSet('home', e.target.value.trim().slice(0, 120));
 $('setNewsRegion').onchange = e => rotorSet('newsRegion', +e.target.value);
+$('setPlace').onchange = e => rotorSet('place', e.target.value);
 $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
@@ -171,3 +173,17 @@ $('dataReset').onclick = () => {
   location.reload();
 };
 $('chatClear').onclick = () => { chatClear(); $('dataHint').textContent = 'Chatverlauf gelöscht.'; };
+
+// 3D-Kacheln: kippen leicht zur Maus hin (nur mit Maus, nicht bei „Weniger Bewegung“ im System)
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('.tile').forEach(tile => {
+    tile.addEventListener('pointermove', e => {
+      const r = tile.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      tile.style.setProperty('--ry', ((x - .5) * 14).toFixed(2) + 'deg');
+      tile.style.setProperty('--rx', ((.5 - y) * 12).toFixed(2) + 'deg');
+      tile.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      tile.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    });
+    tile.addEventListener('pointerleave', () => { tile.style.setProperty('--rx', '0deg'); tile.style.setProperty('--ry', '0deg'); });
+  });
+}

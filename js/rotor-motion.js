@@ -364,6 +364,11 @@ function clearRobotPose(root) {
 // So weit darf er nach links laufen (Pixel ab seinem Stammplatz unten rechts): fast die ganze Fensterbreite
 function robotRoom() {
   const robot = $('robot'), dock = $('rotorDock');
+  // in der Kopfleiste (wie im G04TradingBot): Platz zwischen Logo und seinem Platz rechts
+  if (dock.classList.contains('in-bar')) {
+    const home = robot.getBoundingClientRect().left - rbMotion.x;
+    return Math.max(0, home - document.querySelector('.brand').getBoundingClientRect().right - 10);
+  }
   const width = robot.offsetWidth || 58, gap = parseFloat(getComputedStyle(dock).right) || 16;
   return Math.max(0, document.documentElement.clientWidth - width - 2 * gap);
 }

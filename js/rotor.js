@@ -22,6 +22,7 @@ const RB_DEFAULTS = {
   newsRegion: 1,     // Bundesland für „Region“, 1 = Baden-Württemberg
   newsSrc: {},       // weitere Quellen: {bild: false} schaltet BILD aus
   maps: true,        // Karte: Google Maps im Fenster
+  place: 'bar',      // wo Rotor läuft: 'bar' = Kopfleiste (wie im G04TradingBot), 'free' = frei unten über allem
   home: '',          // eigener Ort für Routen und „in der Nähe“ (nur in diesem Browser)
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
@@ -32,7 +33,19 @@ const rotorInfosOn = () => rotorOn() && rotorSettings().bubbles;
 const rotorStill = () => rotorSettings().still;
 const sayingOn = kind => rotorSettings().kinds[kind] !== false;
 
+// Rotor in die Kopfleiste oder frei nach unten setzen
+function placeRotor() {
+  const dock = $('rotorDock'), inBar = rotorSettings().place !== 'free';
+  if (dock.classList.contains('in-bar') === inBar && dock.parentNode) return;
+  if (inBar) document.querySelector('.bar').insertBefore(dock, document.querySelector('.bar-btns'));
+  else document.body.appendChild(dock);
+  dock.classList.toggle('in-bar', inBar);
+  document.documentElement.classList.toggle('rotor-bar', inBar);
+  rbMotion.x = 0; rbMotion.walk = null;
+  placeBubble();
+}
 function applyRotorSettings() {
+  placeRotor();
   document.documentElement.classList.toggle('rotor-off', !rotorOn());
   document.documentElement.classList.toggle('wiki-off', rotorSettings().wiki === false);
   if (!rotorInfosOn()) hideSay();
@@ -78,8 +91,10 @@ function placeBubble() {
   const r = $('robot').getBoundingClientRect(), width = box.offsetWidth, middle = r.left + r.width / 2;
   const left = Math.min(document.documentElement.clientWidth - width - 8, Math.max(8, middle - width / 2));
   box.style.left = left + 'px';
-  box.classList.add('above');
-  box.style.top = Math.max(8, r.top - box.offsetHeight - 10) + 'px';
+  // über ihm, wenn Platz ist; in der Kopfleiste darunter
+  const above = r.top - box.offsetHeight - 12 > 4;
+  box.classList.toggle('above', above);
+  box.style.top = (above ? r.top - box.offsetHeight - 10 : r.bottom + 10) + 'px';
   box.style.setProperty('--tail', Math.min(width - 18, Math.max(18, middle - left)) + 'px');
 }
 function say(text) {
