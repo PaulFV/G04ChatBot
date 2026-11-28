@@ -18,9 +18,11 @@ function showKino(open, page = null) {
   $('kinoBtn').setAttribute('aria-expanded', open);
   if (!open) { $('kinoFrame').replaceChildren(); return; }   // Seite schließen, damit dort nichts weiterläuft
   hideSay();
+  $('helpWin').hidden = true;
   if (!$('settingsWin').hidden) showSettings(false);
   if (!$('chatWin').hidden) showChat(false);
   if (typeof showNews === 'function' && !$('newsWin').hidden) showNews(false);
+  if (typeof showMap === 'function' && !$('mapWin').hidden) showMap(false);
   drawKino(page || kinoPageNow);
 }
 

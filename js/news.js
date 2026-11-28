@@ -81,9 +81,11 @@ function showNews(open, tab = null) {
   $('newsBtn').setAttribute('aria-expanded', open);
   if (!open) return;
   hideSay();
+  $('helpWin').hidden = true;
   if (!$('settingsWin').hidden) showSettings(false);
   if (!$('chatWin').hidden) showChat(false);
   if (!$('kinoWin').hidden) showKino(false);
+  if (typeof showMap === 'function' && !$('mapWin').hidden) showMap(false);
   if (isFeed(newsTab) && !newsFeedOn(newsTab)) newsTab = 'top';
   drawNewsTabs();
   drawNews(tab || newsTab);
@@ -154,6 +156,14 @@ function sayNews() {
   store.set('newsSaid', [...(store.get('newsSaid', []) || []), n.url].slice(-80));
   say(`📰 ${n.top ? n.top.replace('🎮 ', '') + ': ' : ''}${n.title}`);
 }
+
+// Kachel: die neueste Schlagzeile als Vorschau
+async function newsTilePreview() {
+  if (!rotorNewsOn()) return;
+  try { const top = (await newsGet('top'))[0]; if (top) $('newsTileLine').textContent = 'Neu: ' + top.title; } catch { /* dann bleibt der Text */ }
+}
+setTimeout(newsTilePreview, 2500);
+setInterval(() => { if (!document.hidden) newsTilePreview(); }, NEWS_KEEP_MS + 1000);
 
 function applyNews() {
   document.documentElement.classList.toggle('news-off', !rotorNewsOn());

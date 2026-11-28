@@ -19,8 +19,7 @@
 <header class="bar">
   <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
   <div class="bar-btns">
-    <button type="button" id="newsBtn" class="icon-btn" aria-label="Nachrichten öffnen" aria-expanded="false" aria-controls="newsWin" title="Nachrichten"><span aria-hidden="true">📰</span></button>
-    <button type="button" id="kinoBtn" class="icon-btn" aria-label="Kino öffnen" aria-expanded="false" aria-controls="kinoWin" title="Kino"><span aria-hidden="true">🎬</span></button>
+    <button type="button" id="helpBtn" class="icon-btn" aria-label="Hilfe" aria-expanded="false" aria-controls="helpWin" title="Hilfe"><span aria-hidden="true">❓</span></button>
     <button type="button" id="chatBtn" class="icon-btn" aria-label="Chat öffnen" title="Chat"><span aria-hidden="true">💬</span></button>
     <button type="button" id="settingsBtn" class="icon-btn" aria-label="Einstellungen" aria-expanded="false" aria-controls="settingsWin" title="Einstellungen"><span aria-hidden="true">⚙️</span></button>
   </div>
@@ -29,16 +28,17 @@
 <main class="app">
   <section class="hero">
     <h1>Hallo, ich bin Rotor.</h1>
-    <p class="sub">Ich laufe hier unten herum und erzähle Witze, coole Sprüche und Weisheiten.</p>
-    <ul class="how">
-      <li><b>Einmal antippen:</b> ich sage etwas</li>
-      <li><b>Zweimal antippen</b> oder 💬: Chat</li>
-      <li><b>📰 Nachrichten:</b> das Neueste von tagesschau.de, auch aus deiner Region</li>
-      <li><b>🎬 Kino:</b> was gerade läuft und das Kinoprogramm von kino.de</li>
-      <li><b>⚙️ Einstellungen:</b> alles ein- und ausschalten, eigene Sätze und eigene Antworten</li>
-    </ul>
-    <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
+    <p class="sub">Was möchtest du machen?</p>
   </section>
+  <nav class="tiles" aria-label="Bereiche">
+    <button type="button" class="tile t-chat" id="chatTile"><span class="t-ico" aria-hidden="true">💬</span><b>Chat mit Rotor</b><small>Frag mich etwas, lass dir einen Witz erzählen</small></button>
+    <button type="button" class="tile t-news" id="newsBtn" aria-expanded="false" aria-controls="newsWin"><span class="t-ico" aria-hidden="true">📰</span><b>Nachrichten</b><small id="newsTileLine">tagesschau, n-tv, WELT, FOCUS, BILD, PS5, Nintendo</small></button>
+    <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-ico" aria-hidden="true">🎬</span><b>Kino</b><small>Filme jetzt im Kino und Kinoprogramm</small></button>
+    <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-ico" aria-hidden="true">🗺️</span><b>Karte</b><small>Orte suchen und Routen mit Google Maps</small></button>
+    <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-ico" aria-hidden="true">📚</span><b>Wissen</b><small>Schon gewusst? Eine Info aus der Wikipedia</small></button>
+    <button type="button" class="tile t-party" id="partyTile"><span class="t-ico" aria-hidden="true">🎵</span><b>Party</b><small>Rotor tanzt 30 Sekunden mit Musik</small></button>
+  </nav>
+  <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
 </main>
 
 <footer class="foot">
@@ -55,6 +55,50 @@
     <button type="button" class="chip-arrow" id="chipsNext" aria-label="Weitere Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
+</div>
+
+<div id="helpWin" role="dialog" aria-label="Hilfe" hidden>
+  <div class="chat-head"><b>❓ Hilfe</b><button type="button" id="helpClose" aria-label="Hilfe schließen">✕</button></div>
+  <div class="set-scroll">
+    <section class="set-group"><h2>Rotor</h2>
+      <ul class="how">
+        <li><b>Einmal antippen:</b> er sagt etwas</li>
+        <li><b>Zweimal antippen</b> oder 💬: Chat</li>
+        <li><b>Sprechblase antippen:</b> sie geht weg</li>
+      </ul>
+    </section>
+    <section class="set-group"><h2>Im Chat fragen</h2>
+      <ul class="how">
+        <li>„Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Moonwalk“</li>
+        <li>„Was ist ein Quasar?“, „Wer war Albert Einstein?“ (Wikipedia)</li>
+        <li>„Was gibt es Neues?“, „Sportnachrichten“, „PS5 news“, „Was sagt die Bild?“</li>
+        <li>„Was läuft im Kino?“, „Kinoprogramm“</li>
+        <li>„Route nach München“, „Karte von Paris“, „Pizzeria in der Nähe“</li>
+      </ul>
+    </section>
+    <section class="set-group"><h2>Kacheln</h2>
+      <ul class="how">
+        <li><b>📰 Nachrichten, 🎬 Kino, 🗺️ Karte:</b> öffnen ein großes Fenster</li>
+        <li><b>📚 Wissen:</b> eine Info aus der Wikipedia im Chat</li>
+        <li><b>🎵 Party:</b> Rotor tanzt mit Musik</li>
+      </ul>
+    </section>
+    <section class="set-group"><h2>⚙️ Einstellungen</h2>
+      <p class="hint">Alles ein- und ausschalten, auch Rotor selbst. Eigene Sätze und eigene Antworten. Alles bleibt nur in diesem Browser.</p>
+    </section>
+  </div>
+</div>
+
+<div id="mapWin" role="dialog" aria-label="Karte" hidden>
+  <div class="chat-head"><b>🗺️ Karte</b><button type="button" id="mapClose" aria-label="Karte schließen">✕</button></div>
+  <form id="mapForm" class="map-form" autocomplete="off">
+    <input id="mapInput" type="search" maxlength="150" placeholder="Ort, Adresse oder z. B. Pizzeria Stuttgart" aria-label="Ort suchen" enterkeyhint="search">
+    <button type="submit" id="mapSearch">🔎 Suchen</button>
+    <button type="submit" id="mapRoute" title="Route von deinem Ort aus (Einstellungen)">🧭 Route</button>
+  </form>
+  <div class="kino-bar"><span id="mapInfo" class="map-info"></span><a id="mapTab" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">↗ Google Maps</a></div>
+  <div id="mapFrame"></div>
+  <p class="hint">Karte von Google Maps. Für Navigation mit deinem Standort tippe auf „↗ Google Maps“.</p>
 </div>
 
 <div id="newsWin" role="dialog" aria-label="Nachrichten" hidden>
@@ -93,6 +137,11 @@
       <div id="setNews" class="switches"></div>
       <label class="set-row"><span>Bundesland für „Region“</span><select id="setNewsRegion"></select></label>
       <p class="hint">Dafür ruft dein Browser die Schnittstelle von tagesschau.de auf.</p>
+    </section>
+    <section class="set-group"><h2>Karte (Google Maps)</h2>
+      <div id="setMaps" class="switches"></div>
+      <label class="set-row own-new"><span>Dein Ort</span><input id="setHome" type="text" maxlength="120" placeholder="z. B. Eberdingen" aria-label="Dein Ort für Routen"></label>
+      <p class="hint">Startpunkt für „Route nach …“ und „… in der Nähe“. Bleibt nur in diesem Browser. Google Maps wird erst geladen, wenn du die Karte öffnest.</p>
     </section>
     <section class="set-group"><h2>Kino (kino.de)</h2>
       <div id="setKino" class="switches"></div>
@@ -325,6 +374,7 @@
 <script src="js/wikipedia.js"></script>
 <script src="js/kino.js"></script>
 <script src="js/news.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/pwa.js"></script>
 </body>

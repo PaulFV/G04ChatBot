@@ -112,7 +112,7 @@ const CHAT_TOPICS = [
 // Antwort zum Vorlesen: Zeilen werden zu Sätzen, Zeichen zum Anschauen fallen weg
 const chatSpeech = text => text.split('\n').map(line => line.replace(/^\s*(•|\d+\.)\s*/, '').trim()).filter(Boolean)
   .map(line => /[.!?:]$/.test(line) ? line : line + '.').join(' ').replace(/\s*→\s*/g, ', dann ').replace(/[✕„“”"⚙️💬]/gu, '');
-const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: dieser Chat\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Was ist ein Quasar?“, „Was gibt es Neues?“, „Was läuft im Kino?“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
+const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: dieser Chat\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Was ist ein Quasar?“, „Was gibt es Neues?“, „Was läuft im Kino?“, „Route nach München“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
 
 function chatSaying(kind) {
   const text = kind && sayingOn(kind) ? nextSaying(kind) : nextSaying();
@@ -143,6 +143,8 @@ function chatAnswer(question) {
   if (own) return own;
   // Kino: antworten und danach das Kinofenster öffnen
   if (typeof kinoAnswer === 'function') { const kino = kinoAnswer(core); if (kino) return kino; }
+  // Karte: „Route nach …“, „Karte von …“; bei „Wo liegt …?“ erklärt Wikipedia und die Karte geht danach auf
+  if (typeof mapAnswer === 'function') { const map = mapAnswer(question); if (map) return map; const where = mapWhere(question); if (where) return where; }
   // Nachrichten holt news.js (braucht das Netz, deshalb erst bei den weiteren Quellen)
   if (typeof newsAsked === 'function' && newsAsked(core)) return null;
   // „Erzähl was Interessantes“, „Was ist …?“: das beantwortet Wikipedia (wenn eingeschaltet)
@@ -160,7 +162,7 @@ function chatAnswer(question) {
 }
 
 /* ---------- Chatfenster ---------- */
-const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Wer bist du?', 'Hilfe'];
+const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Karte von Stuttgart', 'Route nach München', 'Wer bist du?', 'Hilfe'];
 const CHAT_GREETING = 'Hallo! Ich bin Rotor. Frag mich etwas, oder tipp unten auf eine Idee.';
 const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten
@@ -207,9 +209,11 @@ function showChat(open) {
   }
   rbGreeted = true;
   hideSay();
+  $('helpWin').hidden = true;
   showSettings(false);
   if (typeof showKino === 'function') showKino(false);
   if (typeof showNews === 'function') showNews(false);
+  if (typeof showMap === 'function') showMap(false);
   if (!$('chatLog').childElementCount) chatAdd('bot', CHAT_GREETING, false);
   drawChipArrows();
   if (matchMedia('(pointer: fine)').matches) $('chatInput').focus();

@@ -34,6 +34,8 @@ function drawSettings() {
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
+  $('setMaps').innerHTML = switchBtn('maps', s.maps !== false, '🗺️ Karte', 'Google Maps über 🗺️ oben und im Chat („Route nach …“, „Karte von …“).');
+  $('setHome').value = s.home || '';
   $('setKino').innerHTML = switchBtn('kino', !!s.kino, '🎬 Kino', 'Kinoprogramm und aktuelle Filme von kino.de, im Chat und über 🎬 oben.');
   $('setNews').innerHTML = NEWS_SWITCHES.map(([key, label, hint]) => switchBtn(key, s[key] !== false, label, hint)).join('')
     + NEWS_FEEDS.map(([key, label]) => switchBtn('src:' + key, newsFeedOn(key), label, key === 'ps5' ? 'PlayStation-News (PS5)' : key === 'nintendo' ? 'Nintendo-News (Switch)' : `Schlagzeilen von ${label}`)).join('');
@@ -62,14 +64,29 @@ function drawAnswers() {
 
 function showSettings(open) {
   $('settingsWin').hidden = !open;
+  if (open) $('helpWin').hidden = true;
   $('settingsBtn').setAttribute('aria-expanded', open);
-  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); showKino(false); showNews(false); drawSettings(); }
+  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); showKino(false); showNews(false); showMap(false); drawSettings(); }
 }
 
 $('settingsBtn').onclick = () => showSettings($('settingsWin').hidden);
 $('settingsClose').onclick = () => showSettings(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settingsWin').hidden) showSettings(false); });
-$('chatBtn').onclick = () => { if (!rotorOn()) { showSettings(true); return; } showChat($('chatWin').hidden); };
+$('chatBtn').onclick = $('chatTile').onclick = () => { if (!rotorOn()) { showSettings(true); return; } showChat($('chatWin').hidden); };
+
+// Hilfe (❓ oben)
+function showHelp(open) {
+  $('helpWin').hidden = !open;
+  $('helpBtn').setAttribute('aria-expanded', open);
+  if (open) { hideSay(); showChat(false); showSettings(false); showKino(false); showNews(false); showMap(false); $('helpWin').hidden = false; }
+}
+$('helpBtn').onclick = () => showHelp($('helpWin').hidden);
+$('helpClose').onclick = () => showHelp(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpWin').hidden) showHelp(false); });
+
+// Kacheln: Wissen und Party (Nachrichten, Kino und Karte öffnen ihr Fenster selbst)
+$('wikiTile').onclick = () => { if (!rotorOn()) return showSettings(true); showChat(true); chatAsk('Wusstest du?'); };
+$('partyTile').onclick = () => { rbAudioReady(); rbTuneParty(); };
 
 // Schalter
 $('settingsWin').addEventListener('click', e => {
@@ -92,6 +109,7 @@ $('settingsWin').addEventListener('click', e => {
   const delA = e.target.closest('[data-del-answer]');
   if (delA) { store.set('ownAnswers', ownAnswers().filter((_, i) => i !== +delA.dataset.delAnswer)); return drawAnswers(); }
 });
+$('setHome').onchange = e => rotorSet('home', e.target.value.trim().slice(0, 120));
 $('setNewsRegion').onchange = e => rotorSet('newsRegion', +e.target.value);
 $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };

@@ -21,6 +21,8 @@ const RB_DEFAULTS = {
   newsAuto: true,    // ab und zu eine Schlagzeile in der Sprechblase
   newsRegion: 1,     // Bundesland für „Region“, 1 = Baden-Württemberg
   newsSrc: {},       // weitere Quellen: {bild: false} schaltet BILD aus
+  maps: true,        // Karte: Google Maps im Fenster
+  home: '',          // eigener Ort für Routen und „in der Nähe“ (nur in diesem Browser)
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
@@ -32,10 +34,12 @@ const sayingOn = kind => rotorSettings().kinds[kind] !== false;
 
 function applyRotorSettings() {
   document.documentElement.classList.toggle('rotor-off', !rotorOn());
+  document.documentElement.classList.toggle('wiki-off', rotorSettings().wiki === false);
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
   if (typeof applyKino === 'function') applyKino();
   if (typeof applyNews === 'function') applyNews();
+  if (typeof applyMaps === 'function') applyMaps();
   if (typeof rbMusicStop === 'function') { if (!rotorMusicOn() && !rbParty) rbMusicStop(); if (!rotorVoiceOn()) rbHush(); }
 }
 
@@ -130,7 +134,7 @@ setInterval(() => {
   if (typeof prepareFact === 'function') prepareFact();
   if (!$('robotSay').hidden || rbTalking() || rbParty || !rbQuietFor(sayGap)) return;
   // eine neue Schlagzeile oder eine Wikipedia-Info, wenn sie dran und schon geholt ist, sonst ein Spruch
-  if (typeof newsPending !== 'undefined' && newsPending && $('newsWin').hidden) sayNews();
+  if (typeof newsPending !== 'undefined' && newsPending && $('newsWin').hidden && $('mapWin').hidden && $('kinoWin').hidden) sayNews();
   else if (typeof factReady !== 'undefined' && factReady && Date.now() >= factAt) sayFact(); else sayNext();
 }, 2000);
 
