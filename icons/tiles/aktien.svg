@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1fc8d8"/><stop offset=".55" stop-color="#0d6f86"/><stop offset="1" stop-color="#062a3a"/></linearGradient>
+<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dffb0" stop-opacity=".55"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></linearGradient>
+<linearGradient id="arrow" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#36e07a"/><stop offset="1" stop-color="#b6ff5c"/></linearGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#000" flood-opacity=".45"/></filter></defs>
+<rect width="320" height="180" fill="url(#bg)"/>
+<g stroke="#fff" stroke-opacity=".12"><path d="M0 40h320M0 75h320M0 110h320M0 145h320"/><path d="M80 0v180M160 0v180M240 0v180"/></g>
+<g filter="url(#sh)">
+<g><rect x="70" y="104" width="16" height="34" rx="3" fill="#ff5470"/><path d="M78 94v54" stroke="#ff5470" stroke-width="3"/></g>
+<g><rect x="100" y="92" width="16" height="30" rx="3" fill="#2fe08a"/><path d="M108 82v50" stroke="#2fe08a" stroke-width="3"/></g>
+<g><rect x="130" y="98" width="16" height="22" rx="3" fill="#ff5470"/><path d="M138 90v38" stroke="#ff5470" stroke-width="3"/></g>
+<g><rect x="160" y="74" width="16" height="36" rx="3" fill="#2fe08a"/><path d="M168 62v58" stroke="#2fe08a" stroke-width="3"/></g>
+<g><rect x="190" y="60" width="16" height="30" rx="3" fill="#2fe08a"/><path d="M198 50v50" stroke="#2fe08a" stroke-width="3"/></g>
+<g><rect x="220" y="44" width="16" height="30" rx="3" fill="#2fe08a"/><path d="M228 34v48" stroke="#2fe08a" stroke-width="3"/></g></g>
+<path d="M50 150 L95 120 L130 128 L170 96 L205 82 L250 40 L250 180 L50 180z" fill="url(#area)"/>
+<g filter="url(#sh)"><path d="M50 150 L95 120 L130 128 L170 96 L205 82 L248 44" stroke="url(#arrow)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M234 34 L266 28 L258 60 z" fill="#b6ff5c"/></g>
+<g font-family="Arial,Helvetica,sans-serif" font-weight="900" fill="#fff"><text x="62" y="46" font-size="22" opacity=".9">DAX</text><text x="62" y="64" font-size="13" fill="#b6ff5c">▲ +1,2 %</text></g>
+</svg>

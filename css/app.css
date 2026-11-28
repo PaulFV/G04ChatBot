@@ -49,9 +49,9 @@ button,input,select,textarea{font:inherit}
   display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;color:#fff;
   background:linear-gradient(160deg,rgba(30,44,92,.985),rgba(14,18,40,.99));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(124,156,255,.45);box-shadow:0 20px 60px -10px rgba(0,0,0,.75),0 0 30px -8px rgba(94,225,240,.45)}
 #settingsWin{width:min(440px,calc(100vw - 20px));height:min(720px,calc(100vh - 90px));height:min(720px,calc(100dvh - 90px));z-index:166}
-#helpWin[hidden],#chatWin[hidden],#settingsWin[hidden],#kinoWin[hidden],#newsWin[hidden],#mapWin[hidden],#newsRegionRow[hidden]{display:none}
+#helpWin[hidden],#boardWin[hidden],#chatWin[hidden],#settingsWin[hidden],#kinoWin[hidden],#newsWin[hidden],#mapWin[hidden],#newsRegionRow[hidden]{display:none}
 /* Kino: großes Fenster mit kino.de */
-#kinoWin,#newsWin,#mapWin{position:fixed;z-index:167;right:14px;bottom:14px;width:min(980px,calc(100vw - 28px));height:calc(100vh - 90px);height:calc(100dvh - 90px);
+#kinoWin,#newsWin,#mapWin,#boardWin{position:fixed;z-index:167;right:14px;bottom:14px;width:min(980px,calc(100vw - 28px));height:calc(100vh - 90px);height:calc(100dvh - 90px);
   display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;color:#fff;
   background:linear-gradient(160deg,rgba(30,44,92,.985),rgba(14,18,40,.99));border:1px solid rgba(124,156,255,.45);box-shadow:0 20px 60px -10px rgba(0,0,0,.75),0 0 30px -8px rgba(94,225,240,.45)}
 .kino-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}
@@ -125,7 +125,7 @@ button,input,select,textarea{font:inherit}
 .news-item span span{font-size:12.5px;color:#c6cfe6;line-height:1.35}
 @media(max-width:600px){.news-item img{width:84px;height:48px}}
 @media(max-width:600px){#helpWin{right:10px;left:10px;width:auto;bottom:10px;height:calc(100dvh - 90px)}
-  #kinoWin,#newsWin,#mapWin{right:6px;left:6px;width:auto;bottom:6px;padding:8px;height:calc(100vh - 76px);height:calc(100dvh - 76px)}
+  #kinoWin,#newsWin,#mapWin,#boardWin{right:6px;left:6px;width:auto;bottom:6px;padding:8px;height:calc(100vh - 76px);height:calc(100dvh - 76px)}
   #chatWin,#settingsWin{right:10px;left:10px;width:auto;bottom:10px;height:calc(100vh - 90px);height:calc(100dvh - 90px)}}
 .chat-head{display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .chat-head button{padding:3px 9px;border:0;border-radius:8px;cursor:pointer;color:#fff;background:rgba(124,156,255,.2)}
@@ -244,3 +244,24 @@ a.small-btn{display:inline-block;text-decoration:none}
   #rotorDock.in-bar #robot{width:62px;height:74px}
 }
 @media(max-width:360px){.tile b{font-size:14px}.t-text{padding:22px 6px 9px}}
+/* Sport, Aktien, Krypto */
+.t-sport{--c1:#ff6a3d;--c2:#a51f30;--edge:#7a1424;--edge2:#470a14;--rim:#ffb39c;--glow:rgba(255,106,61,.65)}
+.t-stocks{--c1:#1fc8d8;--c2:#0d6f86;--edge:#0a4f62;--edge2:#052c38;--rim:#9cf3fb;--glow:rgba(31,200,216,.65)}
+.t-crypto{--c1:#4a37a0;--c2:#1a1440;--edge:#2a1d66;--edge2:#120c33;--rim:#ffcf73;--glow:rgba(247,147,26,.6)}
+#boardWin{width:min(620px,calc(100vw - 28px));z-index:168}
+#boardWin .kino-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#boardWin .kino-bar::-webkit-scrollbar{display:none}
+#boardWin .kino-bar button{flex:none}
+#boardList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:7px;align-content:start;padding-right:2px}
+.board-h{margin:8px 2px 0;font-size:13px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em}
+.quote{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(8,12,28,.45);border:1px solid rgba(124,156,255,.2)}
+.quote img{width:24px;height:24px;border-radius:50%;flex:none}
+.quote b{flex:1;min-width:0;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote b small{color:var(--muted);font-weight:600}
+.quote span{font-variant-numeric:tabular-nums;font-weight:700;font-size:14.5px}
+.quote em{flex:none;min-width:78px;text-align:right;font-style:normal;font-weight:800;font-size:13px;padding:3px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+.quote em.up{color:#3df08f;background:rgba(61,240,143,.12)}
+.quote em.down{color:#ff5f7a;background:rgba(255,95,122,.12)}
+@media(max-width:420px){.quote{gap:7px;padding:9px}.quote b,.quote span{font-size:13px}.quote em{min-width:66px;font-size:12px}}
+.tile[hidden],.drawer-item[hidden]{display:none!important}
+@media(max-width:600px){#boardWin{width:auto}}

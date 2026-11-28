@@ -19,7 +19,7 @@ const SOUND_SWITCHES = [
 ];
 const WIKI_SWITCHES = [
   ['facts', '📚 Wissen von selbst', 'Ab und zu eine Info aus der Wikipedia: „Schon gewusst?“, Artikel des Tages, was heute geschah.'],
-  ['wiki', '🔎 Im Chat nachschlagen', '„Was ist …?“, „Wer war …?“ und „Erzähl was Interessantes“ beantwortet er mit Wikipedia.'],
+  ['wiki', '🔎 Im Chat nachschlagen', '„Was ist …?“, „Wer war …?“ und „Erzähl was Interessantes“ beantwortet er mit Wikipedia. Weiß er sonst keine Antwort, schaut er auch dort nach.'],
 ];
 const NEWS_SWITCHES = [
   ['news', '📰 Nachrichten', 'Nachrichten von tagesschau.de: über die Kachel 📰 Nachrichten und im Chat („Was gibt es Neues?“).'],
@@ -28,6 +28,17 @@ const NEWS_SWITCHES = [
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
 const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
+// Kacheln auf der Startseite einzeln ein- und ausblenden (auch im Menü ☰)
+const TILE_SWITCHES = [['chatTile', '💬 Chat mit Rotor'], ['newsBtn', '📰 Nachrichten'], ['kinoBtn', '🎬 Kino'], ['mapBtn', '🗺️ Karte'], ['wikiTile', '📚 Wissen'],
+  ['partyTile', '🎵 Party'], ['sportTile', '⚽ Sport'], ['stocksTile', '📈 Aktien'], ['cryptoTile', '🪙 Krypto']];
+const tileShown = id => (rotorSettings().tiles || {})[id] !== false;
+function applyTiles() {
+  TILE_SWITCHES.forEach(([id]) => {
+    const on = tileShown(id);
+    if ($(id)) $(id).hidden = !on;
+    document.querySelectorAll(`[data-go="${id}"]`).forEach(b => { b.hidden = !on; });
+  });
+}
 const switchBtn = (id, on, label, hint) =>
   `<button type="button" class="switch" data-key="${id}" aria-pressed="${on}"><span class="sw-text"><b>${label}</b><small>${hint}</small></span><i aria-hidden="true"></i></button>`;
 
@@ -36,6 +47,7 @@ function drawSettings() {
   $('setSwitches').innerHTML = SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   $('setPlace').value = s.place === 'free' ? 'free' : 'bar';
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
+  $('setTiles').innerHTML = TILE_SWITCHES.map(([id, label]) => switchBtn('tile:' + id, tileShown(id), label, 'Kachel auf der Startseite zeigen.')).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawLookSettings();
   drawVoicePick();
@@ -116,6 +128,7 @@ $('settingsWin').addEventListener('click', e => {
   if (sw) {
     const key = sw.dataset.key, on = sw.getAttribute('aria-pressed') !== 'true';
     if (key.startsWith('kind:')) rotorSet('kinds', {...rotorSettings().kinds, [key.slice(5)]: on});
+    else if (key.startsWith('tile:')) { rotorSet('tiles', {...(rotorSettings().tiles || {}), [key.slice(5)]: on}); applyTiles(); }
     else if (key.startsWith('src:')) rotorSet('newsSrc', {...(rotorSettings().newsSrc || {}), [key.slice(4)]: on});
     else {
       rotorSet(key, on);
@@ -263,3 +276,4 @@ $('kiTest').onclick = async () => {
     $('kiHint').textContent = answer ? `✅ ${KI_PROVIDERS[k.provider].short} (${kiModelOf(k) || 'Standard'}): ${kiTidy(answer.text)}` + (rotorSettings().ki ? '' : ' Schalte oben „KI einschalten“ an, dann antwortet sie im Chat.') : 'Keine Antwort bekommen.';
   } catch (err) { $('kiHint').textContent = 'Das ging nicht: ' + err.message; }
 };
+applyTiles();

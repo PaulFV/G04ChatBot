@@ -122,3 +122,4 @@ const kiFirst = async question => kiSettings().mode === 'all' ? kiSource(questio
 const kiLast = async question => kiSettings().mode !== 'all' ? kiSource(question) : null;
 chatExtraSources.splice(chatExtraSources.length - 1, 0, kiFirst);   // vor Wikipedia (Wikipedia ist die letzte Quelle)
 chatExtraSources.push(kiLast);
+chatExtraSources.push(wikiFallback);   // ganz zum Schluss: weiß niemand etwas, schaut Rotor bei Wikipedia nach

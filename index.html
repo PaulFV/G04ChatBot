@@ -36,6 +36,9 @@
     <button type="button" class="drawer-item" data-go="mapBtn"><i aria-hidden="true">🗺️</i>Karte</button>
     <button type="button" class="drawer-item" data-go="wikiTile"><i aria-hidden="true">📚</i>Wissen</button>
     <button type="button" class="drawer-item" data-go="partyTile"><i aria-hidden="true">🎵</i>Party</button>
+    <button type="button" class="drawer-item" data-go="sportTile"><i aria-hidden="true">⚽</i>Sport</button>
+    <button type="button" class="drawer-item" data-go="stocksTile"><i aria-hidden="true">📈</i>Aktien</button>
+    <button type="button" class="drawer-item" data-go="cryptoTile"><i aria-hidden="true">🪙</i>Krypto</button>
   </nav>
   <div class="drawer-actions">
     <button type="button" id="settingsBtn" aria-expanded="false" aria-controls="settingsWin">⚙️ Einstellungen</button>
@@ -56,6 +59,9 @@
     <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-img"><img src="icons/tiles/karte.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Karte</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-img"><img src="icons/tiles/wissen.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Wissen</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-party" id="partyTile"><span class="t-img"><img src="icons/tiles/party.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Party</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-sport" id="sportTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/sport.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Sport</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-stocks" id="stocksTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/aktien.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Aktien</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-crypto" id="cryptoTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/krypto.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Krypto</b></span><span class="t-shine" aria-hidden="true"></span></button>
   </nav>
   <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
 </main>
@@ -132,6 +138,13 @@
   <p class="hint" id="newsSource">Quelle: tagesschau.de (ARD). Tippe auf eine Meldung, um sie dort zu lesen.</p>
 </div>
 
+<div id="boardWin" role="dialog" aria-label="Sport" hidden>
+  <div class="chat-head"><b id="boardTitle">⚽ Sport</b><button type="button" id="boardClose" aria-label="Fenster schließen">✕</button></div>
+  <div class="kino-bar" id="boardTabs"></div>
+  <div id="boardList"></div>
+  <p class="hint" id="boardSource"></p>
+</div>
+
 <div id="kinoWin" role="dialog" aria-label="Kino" hidden>
   <div class="chat-head"><b>🎬 Kino</b><button type="button" id="kinoClose" aria-label="Kino schließen">✕</button></div>
   <div class="kino-bar">
@@ -162,6 +175,10 @@
       <label class="set-row"><span>Super-Rotor bleibt</span><select id="setSuperMin"></select></label>
       <p class="hint" id="superHint"></p>
       <div class="data-btns"><button type="button" id="megaTry" class="small-btn">💪 Mega-Rotor jetzt</button><button type="button" id="superTry" class="small-btn">🦸 Super-Rotor jetzt</button><button type="button" id="smallTry" class="small-btn">🤖 Wieder klein</button></div>
+    </section>
+    <section class="set-group"><h2>Kacheln auf der Startseite</h2>
+      <div id="setTiles" class="switches"></div>
+      <p class="hint">Ausgeblendete Kacheln fehlen auch im Menü ☰.</p>
     </section>
     <section class="set-group needs-rotor"><h2>Ton</h2>
       <div id="setSound" class="switches"></div>
@@ -433,6 +450,7 @@
 <script src="js/settings.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/listen.js"></script>
+<script src="js/money.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

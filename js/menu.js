@@ -78,6 +78,9 @@ const TILE_LINES = {
   newsBtn: ['Mal sehen, was in der Welt los ist!', 'Nachrichten! Ich bin gespannt.', 'Frische Schlagzeilen, ganz heiß!'],
   kinoBtn: ['Kino! Popcorn hab ich schon.', 'Welchen Film schauen wir?', 'Ab ins Kino! Ich will in die erste Reihe.'],
   mapBtn: ['Wohin geht die Reise?', 'Karte auf! Ich komme mit.', 'Auf Entdeckungstour!'],
+  sportTile: ['Sport! Wer hat gewonnen?', 'Tor! Mal sehen, was los war.', 'Anpfiff! Ich bin dabei.'],
+  stocksTile: ['Börse! Grün ist gut, rot ist doof.', 'Mal sehen, was der DAX macht.', 'Aktien! Ich drück die Daumen.'],
+  cryptoTile: ['Krypto! To the moon? 🚀', 'Bitcoin, wo bist du heute?', 'Mal sehen, ob die Münzen glänzen.'],
 };
 document.querySelectorAll('.tile').forEach(tile => tile.addEventListener('click', () => {
   const lines = TILE_LINES[tile.id];

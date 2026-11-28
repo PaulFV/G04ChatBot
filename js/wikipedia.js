@@ -174,3 +174,26 @@ chatExtraSources.push(async question => {
   const topic = wikiQuery(question);
   return topic ? wikiLookup(topic) : null;
 });
+
+/* Weiß Rotor (und die KI) keine Antwort, schaut er bei Wikipedia nach – auch ohne „Was ist …?“.
+   Nur wenn ein Suchwort der Frage im gefundenen Artikel-Titel vorkommt, sonst bleibt es bei „weiß ich nicht“. */
+const WIKI_STOP = new Set(('ich du er sie es wir ihr mir mich dir dich uns euch was wer wie wo wann warum wieso weshalb welche welcher welches ' +
+  'ist sind war waren wird werden wurde hat haben hatte kann kannst koennen konnte soll sollte muss gibt gib geben sagen sag erzaehl erzaehle ' +
+  'der die das den dem des ein eine einen einem einer und oder aber auch noch schon mal bitte denn doch eigentlich genau so sehr viel ' +
+  'weisst weiss kennst kenne ueber von zu zum zur mit fuer bei im in an auf aus nach vor seit bis nicht kein keine heute morgen gestern ' +
+  'rotor hallo hey hi frage antwort erklaer erklaere erklaeren erklaert meinst glaubst findest magst wissen weisst').split(' '));
+async function wikiFallback(question) {
+  if (!rotorWikiOn()) return null;
+  const words = chatNorm(question).split(' ').filter(w => w.length >= 3 && !WIKI_STOP.has(w));
+  if (!words.length || words.length > 8) return null;
+  const raw = question.replace(/[?!.,;:„“"]/g, ' ').split(/\s+/).filter(w => words.includes(chatNorm(w))).join(' ');
+  try {
+    const found = await wikiGet('https://de.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&srprop=&format=json&origin=*&srsearch=' + encodeURIComponent(raw || words.join(' ')));
+    const title = found?.query?.search?.[0]?.title;
+    if (!title) return null;
+    const titleWords = chatNorm(title).split(' ');
+    if (!words.some(w => titleWords.some(t => t.length >= 3 && (t.startsWith(w.slice(0, 5)) || w.startsWith(t.slice(0, 5)))))) return null;
+    const answer = await wikiLookup(title);
+    return answer ? 'Das weiß ich selbst nicht genau, aber bei Wikipedia steht:\n\n' + answer : null;
+  } catch { return null; }
+}

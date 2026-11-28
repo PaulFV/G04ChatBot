@@ -12,7 +12,7 @@ const FEEDS = {
   ps5: {name: 'PlayStation', urls: ['https://blog.de.playstation.com/feed/', 'https://www.play3.de/feed/']},
   kicker: {name: 'kicker', urls: ['https://newsfeed.kicker.de/news/aktuell', 'https://rss.kicker.de/news/aktuell']},
   sportschau: {name: 'Sportschau', urls: ['https://www.sportschau.de/index~rss2.xml', 'https://www.sportschau.de/fussball/index~rss2.xml']},
-  sport1: {name: 'SPORT1', urls: ['https://www.sport1.de/news.rss', 'https://www.sport1.de/rss/news']},
+  sport1: {name: 'Mehr Sport', urls: ['https://www.spox.com/pub/rss/sport-media.xml', 'https://www.transfermarkt.de/rss/news', 'https://11freunde.de/feed', 'https://www.sport1.de/news.rss']},
   boerse: {name: 'Börse', urls: ['https://www.finanzen.net/rss/news', 'https://www.boerse.de/rss/', 'https://www.n-tv.de/wirtschaft/rss']},
   krypto: {name: 'Krypto', urls: ['https://www.btc-echo.de/feed/', 'https://de.cointelegraph.com/rss', 'https://www.coincierge.de/feed/']},
   nintendo: {name: 'Nintendo', urls: ['https://www.ntower.de/rss.xml', 'https://www.ntower.de/feed/', 'https://www.nintendo-online.de/rss.xml', 'https://www.nintendolife.com/feeds/latest']},
