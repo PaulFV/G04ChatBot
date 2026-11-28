@@ -5,6 +5,8 @@
 const $ = id => document.getElementById(id);
 
 // Speicher nur in diesem Browser. Fehlt er (privates Fenster), läuft alles mit den Voreinstellungen weiter
+// Text sicher in HTML einsetzen (auch für die Stimmenliste, die früh gezeichnet wird)
+const esc = text => String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const store = {
   get(key, fallback) { try { const v = localStorage.getItem('g04chatbot.' + key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem('g04chatbot.' + key, JSON.stringify(value)); } catch { /* egal */ } },

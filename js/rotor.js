@@ -16,6 +16,7 @@ const RB_DEFAULTS = {
   voiceName: '',     // gewählte Stimme, leer = automatisch
   facts: true,       // ab und zu eine Info aus der Wikipedia
   wiki: true,        // im Chat bei Wikipedia nachschlagen
+  kino: true,        // Kino: kino.de im Fenster
   kinds: {},         // Sprüche-Sorten: {jokes: false} schaltet Witze aus
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});
@@ -29,6 +30,7 @@ function applyRotorSettings() {
   document.documentElement.classList.toggle('rotor-off', !rotorOn());
   if (!rotorInfosOn()) hideSay();
   if (!rotorOn() && typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
+  if (typeof applyKino === 'function') applyKino();
   if (typeof rbMusicStop === 'function') { if (!rotorMusicOn() && !rbParty) rbMusicStop(); if (!rotorVoiceOn()) rbHush(); }
 }
 

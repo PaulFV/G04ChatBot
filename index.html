@@ -19,6 +19,7 @@
 <header class="bar">
   <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><div><div class="eyebrow">Rotor</div><div class="title">G04ChatBot</div></div></div>
   <div class="bar-btns">
+    <button type="button" id="kinoBtn" class="icon-btn" aria-label="Kino öffnen" aria-expanded="false" aria-controls="kinoWin" title="Kino"><span aria-hidden="true">🎬</span></button>
     <button type="button" id="chatBtn" class="icon-btn" aria-label="Chat öffnen" title="Chat"><span aria-hidden="true">💬</span></button>
     <button type="button" id="settingsBtn" class="icon-btn" aria-label="Einstellungen" aria-expanded="false" aria-controls="settingsWin" title="Einstellungen"><span aria-hidden="true">⚙️</span></button>
   </div>
@@ -31,6 +32,7 @@
     <ul class="how">
       <li><b>Einmal antippen:</b> ich sage etwas</li>
       <li><b>Zweimal antippen</b> oder 💬: Chat</li>
+      <li><b>🎬 Kino:</b> was gerade läuft und das Kinoprogramm von kino.de</li>
       <li><b>⚙️ Einstellungen:</b> alles ein- und ausschalten, eigene Sätze und eigene Antworten</li>
     </ul>
     <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
@@ -53,6 +55,17 @@
   <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="300" placeholder="Frag Rotor etwas …" aria-label="Deine Frage" enterkeyhint="send"><button type="submit" aria-label="Senden"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 20.500L21.500 12 3 3.500l.01 6.600L15 12 3.01 13.900z"/></svg></button></form>
 </div>
 
+<div id="kinoWin" role="dialog" aria-label="Kino" hidden>
+  <div class="chat-head"><b>🎬 Kino</b><button type="button" id="kinoClose" aria-label="Kino schließen">✕</button></div>
+  <div class="kino-bar">
+    <button type="button" data-kino="films" aria-pressed="true">🍿 Filme jetzt im Kino</button>
+    <button type="button" data-kino="times" aria-pressed="false">🕒 Kinoprogramm</button>
+    <a id="kinoTab" href="https://www.kino.de/filme/aktuell/" target="_blank" rel="noopener noreferrer">↗ Neuer Tab</a>
+  </div>
+  <div id="kinoFrame"></div>
+  <p class="hint">Das ist die Webseite kino.de, kostenlos mit Werbung. Bleibt es leer, tippe auf „↗ Neuer Tab“.</p>
+</div>
+
 <div id="settingsWin" role="dialog" aria-label="Einstellungen" hidden>
   <div class="chat-head"><b>⚙️ Einstellungen</b><button type="button" id="settingsClose" aria-label="Einstellungen schließen">✕</button></div>
   <div class="set-scroll">
@@ -65,6 +78,10 @@
       <label class="set-row"><span>Stimme</span><select id="rotorVoicePick" aria-label="Stimme wählen"></select></label>
       <p class="hint" id="rotorVoiceHint"></p>
       <div class="data-btns"><button type="button" id="soundTry" class="small-btn">🔔 Ton testen</button><button type="button" id="voiceTry" class="small-btn">🗣️ Stimme testen</button><button type="button" id="musicTry" class="small-btn">🎵 30 s Party</button></div>
+    </section>
+    <section class="set-group"><h2>Kino (kino.de)</h2>
+      <div id="setKino" class="switches"></div>
+      <p class="hint">kino.de wird erst geladen, wenn du das Kino öffnest. Dabei gelten die Regeln von kino.de (Werbung, Cookies).</p>
     </section>
     <section class="set-group"><h2>Wissen (Wikipedia)</h2>
       <div id="setWiki" class="switches"></div>
@@ -291,6 +308,7 @@
 <script src="js/rotor.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/wikipedia.js"></script>
+<script src="js/kino.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/pwa.js"></script>
 </body>

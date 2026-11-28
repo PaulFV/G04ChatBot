@@ -21,7 +21,6 @@ const WIKI_SWITCHES = [
 const PAUSES = [[0, 'Automatisch (25–80 s)'], [15, '15 Sekunden'], [30, '30 Sekunden'], [60, '1 Minute'], [180, '3 Minuten'], [600, '10 Minuten']];
 const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
-const esc = text => String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const switchBtn = (id, on, label, hint) =>
   `<button type="button" class="switch" data-key="${id}" aria-pressed="${on}"><span class="sw-text"><b>${label}</b><small>${hint}</small></span><i aria-hidden="true"></i></button>`;
 
@@ -31,6 +30,7 @@ function drawSettings() {
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setSound').innerHTML = SOUND_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   drawVoicePick();
+  $('setKino').innerHTML = switchBtn('kino', !!s.kino, '🎬 Kino', 'Kinoprogramm und aktuelle Filme von kino.de, im Chat und über 🎬 oben.');
   $('setWiki').innerHTML = WIKI_SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
   $('setKinds').innerHTML = Object.entries(RB_SAYINGS).map(([kind, {label, list}]) =>
     switchBtn('kind:' + kind, sayingOn(kind), label, `${list.length} Sprüche`)).join('');
@@ -56,7 +56,7 @@ function drawAnswers() {
 function showSettings(open) {
   $('settingsWin').hidden = !open;
   $('settingsBtn').setAttribute('aria-expanded', open);
-  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); drawSettings(); }
+  if (open) { hideSay(); if (!$('chatWin').hidden) showChat(false); showKino(false); drawSettings(); }
 }
 
 $('settingsBtn').onclick = () => showSettings($('settingsWin').hidden);
