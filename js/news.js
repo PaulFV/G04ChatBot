@@ -33,7 +33,7 @@ async function newsFeed(key) {
   }
   const src = data.sources?.[key];
   if (!src) throw new Error((NEWS_FEEDS.find(f => f[0] === key) || [, key])[1] + ' hat beim letzten Abruf nicht geantwortet');
-  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: '', breaking: false}));
+  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || '', breaking: false}));
 }
 async function newsGet(tab) {
   if (isFeed(tab)) return newsFeed(tab);

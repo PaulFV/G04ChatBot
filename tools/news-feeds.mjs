@@ -33,10 +33,34 @@ async function readFeed(url) {
   const items = [...xml.matchAll(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi)].map(m => m[0]).map(item => {
     const link = plain(tag(item, 'link')) || (item.match(/<link[^>]*href="([^"]+)"/i) || [])[1] || '';
     const date = new Date(plain(tag(item, 'pubDate') || tag(item, 'dc:date') || tag(item, 'updated') || tag(item, 'published')));
-    return {title: cut(plain(tag(item, 'title')), 200), text: cut(plain(tag(item, 'description') || tag(item, 'summary')), TEXT_LEN), date: isNaN(date) ? '' : date.toISOString(), url: link};
-  }).filter(x => x.title && /^https:\/\//.test(x.url));
+    return {title: cut(plain(tag(item, 'title')), 200), text: cut(plain(tag(item, 'description') || tag(item, 'summary')), TEXT_LEN), date: isNaN(date) ? '' : date.toISOString(), url: link, img: feedImage(item)};
+  }).filter(x => x.title && /^https:\/\//.test(x.url)).slice(0, PER_FEED);
   if (!items.length) throw new Error('keine Meldungen');
-  return items.slice(0, PER_FEED);
+  // ohne Bild im Feed: das Vorschaubild der Seite (og:image), immer 6 auf einmal
+  const missing = items.filter(x => !x.img);
+  for (let i = 0; i < missing.length; i += 6) await Promise.all(missing.slice(i, i + 6).map(async x => { x.img = await pageImage(x.url); }));
+  return items;
+}
+// Bild aus dem Feed: enclosure, media:content, media:thumbnail oder das erste <img> im Text
+const httpsUrl = u => { u = decode(u || '').trim(); return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; };
+function feedImage(item) {
+  const tries = [
+    /<enclosure[^>]*\burl="([^"]+)"[^>]*type="image/i, /<enclosure[^>]*type="image[^"]*"[^>]*\burl="([^"]+)"/i,
+    /<media:content[^>]*\burl="([^"]+)"[^>]*(?:medium="image"|type="image)/i, /<media:content[^>]*\burl="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/i,
+    /<media:thumbnail[^>]*\burl="([^"]+)"/i, /<enclosure[^>]*\burl="([^"]+\.(?:jpe?g|png|webp)[^"]*)"/i,
+  ];
+  for (const re of tries) { const u = httpsUrl((item.match(re) || [])[1]); if (u) return u; }
+  const html = decode(tag(item, 'content:encoded') || tag(item, 'description') || tag(item, 'content'));
+  return httpsUrl((html.match(/<img[^>]*\bsrc=["']([^"']+)["']/i) || [])[1]);
+}
+async function pageImage(url) {
+  try {
+    const r = await fetch(url, {headers: {'user-agent': 'Mozilla/5.0 (G04ChatBot GitHub Action)', accept: 'text/html'}, signal: AbortSignal.timeout(8000)});
+    if (!r.ok) return '';
+    const html = (await r.text()).slice(0, 300000);
+    const m = html.match(/<meta[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*content=["']([^"']+)["']/i) || html.match(/<meta[^>]*content=["']([^"']+)["'][^>]*(?:property|name)=["'](?:og:image|twitter:image)["']/i);
+    return httpsUrl(m?.[1]);
+  } catch { return ''; }
 }
 
 const out = {saved: new Date().toISOString(), sources: {}};
@@ -85,6 +109,30 @@ try {   // Bitvavo: nur öffentliche Kurse (Ersatz, falls der Browser Bitvavo ni
   }).sort((a, b) => b.vol - a.vol);
   console.log(`Bitvavo: ${out.bitvavo.length}`);
 } catch (err) { console.log(`Bitvavo: geht nicht (${err.message})`); }
+
+// ---------- Fußball: ganze Tabellen und letzte Ergebnisse (ESPN, ohne Schlüssel) ----------
+const LEAGUES = ['ger.1', 'ger.2', 'eng.1', 'esp.1', 'ita.1', 'fra.1', 'uefa.champions'];
+const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+const espn = async url => { const r = await fetch(url, {headers: UA, signal: AbortSignal.timeout(15000)}); if (!r.ok) throw new Error(r.status); return r.json(); };
+out.football = {};
+for (const lg of LEAGUES) {
+  try {
+    const st = await espn(`https://site.api.espn.com/apis/v2/sports/soccer/${lg}/standings`);
+    const groups = st.children?.length ? st.children : [st];
+    const entries = groups.flatMap(g => g.standings?.entries || []);
+    const stat = (e, n) => e.stats?.find(x => x.name === n || x.type === n.toLowerCase())?.value;
+    const table = entries.map(e => ({rank: stat(e, 'rank'), team: e.team?.shortDisplayName || e.team?.displayName, logo: e.team?.logos?.[0]?.href || '', played: stat(e, 'gamesPlayed'), diff: stat(e, 'pointDifferential'), points: stat(e, 'points')}))
+      .filter(r => r.team).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
+    const now = new Date(), from = new Date(now - 14 * 864e5);
+    const sb = await espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${ymd(from)}-${ymd(now)}&limit=200`);
+    const games = (sb.events || []).filter(e => e.status?.type?.completed).map(e => {
+      const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
+      return {home: h?.team?.shortDisplayName || h?.team?.displayName, away: a?.team?.shortDisplayName || a?.team?.displayName, hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
+    }).filter(g => g.home && g.away).sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 20);
+    out.football[lg] = {table, games};
+    console.log(`Fußball ${lg}: Tabelle ${table.length}, Ergebnisse ${games.length}`);
+  } catch (err) { console.log(`Fußball ${lg}: geht nicht (${err.message})`); }
+}
 
 writeFileSync(process.argv[2] || 'news.json', JSON.stringify(out));
 // Kurse mit Verlauf in eine eigene Datei (größer, nur für Aktien-Fenster und Chat)

@@ -29,7 +29,7 @@ async function boardNews(key) {
   const src = (await moneyData()).sources?.[key];
   if (!src) throw new Error((BOARD_NAMES[key] || key) + ' hat beim letzten Abruf nicht geantwortet');
   boardFrom = src.from ? new URL(src.from).hostname.replace(/^(www|rss|newsfeed)\./, '') : '';
-  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: '', breaking: false}));
+  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || '', breaking: false}));
 }
 let coinsCache = null;
 async function moneyCoins() {
@@ -280,7 +280,7 @@ async function drawSport(tab) {
       : '<p class="hint">Für diese Liga gibt es gerade keine Tabelle.</p>';
   }
   box.innerHTML = leagues + (d.warn ? `<p class="hint">⚠️ ${esc(d.warn)}.</p>` : '') + html;
-  $('boardSource').textContent = `Quelle: ${d.src}${apiSport() ? '' : ' (ohne Schlüssel, eigenen Schlüssel in den Einstellungen unter 🔑 eintragen)'}`;
+  $('boardSource').textContent = `Quelle: ${d.src}`;
 }
 $('boardWin').addEventListener('click', e => { const b = e.target.closest('[data-league]'); if (b) { store.set('sportLeague', +b.dataset.league); drawBoard(boardTab); } });
 const moneyStand = iso => iso ? `Stand: ${newsTime(iso)}` : '';

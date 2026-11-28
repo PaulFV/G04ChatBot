@@ -111,10 +111,19 @@ async function apiStockSeries(w, range) {
 
 /* ---------- Sport: Ergebnisse und Tabellen ----------
    Ohne Schlüssel: TheSportsDB (frei). Mit Schlüssel: API-Football oder football-data.org. */
-const LEAGUES = [   // [Name, TheSportsDB, API-Football, football-data.org]
-  ['Bundesliga', 4331, 78, 'BL1'], ['2. Bundesliga', 4399, 79, 'BL2'], ['Premier League', 4328, 39, 'PL'], ['LaLiga', 4335, 140, 'PD'],
-  ['Serie A', 4332, 135, 'SA'], ['Ligue 1', 4334, 61, 'FL1'], ['Champions League', 4480, 2, 'CL'],
+const LEAGUES = [   // [Name, TheSportsDB, API-Football, football-data.org, ESPN (über die GitHub Action)]
+  ['Bundesliga', 4331, 78, 'BL1', 'ger.1'], ['2. Bundesliga', 4399, 79, 'BL2', 'ger.2'], ['Premier League', 4328, 39, 'PL', 'eng.1'], ['LaLiga', 4335, 140, 'PD', 'esp.1'],
+  ['Serie A', 4332, 135, 'SA', 'ita.1'], ['Ligue 1', 4334, 61, 'FL1', 'fra.1'], ['Champions League', 4480, 2, 'CL', 'uefa.champions'],
 ];
+// ohne Schlüssel: zuerst die ganze Tabelle aus news.json (ESPN, alle 30 Minuten), sonst TheSportsDB (nur 5 Plätze)
+async function sportSaved(what) {
+  try {
+    const d = (await moneyData()).football?.[sportLeague()[4]];
+    const list = d?.[what];
+    if (list?.length) return list;
+  } catch { /* dann TheSportsDB */ }
+  return null;
+}
 const sportSeason = () => { const d = new Date(); return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1; };
 const sportLeague = () => LEAGUES[Math.min(LEAGUES.length - 1, Math.max(0, +(store.get('sportLeague', 0) || 0)))];
 // Ergebnis: {games: [{home, away, hs, as, date}], src}
@@ -129,6 +138,8 @@ async function sportResults(noKey) {
     const d = await apiGet(`https://api.football-data.org/v4/competitions/${fd}/matches?status=FINISHED`, {'X-Auth-Token': a.key});
     return {src: 'football-data.org', games: (d.matches || []).slice(-15).reverse().map(m => ({home: m.homeTeam.shortName || m.homeTeam.name, away: m.awayTeam.shortName || m.awayTeam.name, hs: m.score.fullTime.home, as: m.score.fullTime.away, date: m.utcDate, hl: m.homeTeam.crest, al: m.awayTeam.crest}))};
   }
+  const saved = await sportSaved('games');
+  if (saved) return {src: 'ESPN, etwa alle 30 Minuten neu', games: saved};
   const d = await apiGet(`https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=${tsdb}`);
   return {src: 'TheSportsDB', games: (d.events || []).map(e => ({home: e.strHomeTeam, away: e.strAwayTeam, hs: e.intHomeScore, as: e.intAwayScore, date: e.strTimestamp || e.dateEvent, hl: e.strHomeTeamBadge, al: e.strAwayTeamBadge}))};
 }
@@ -145,6 +156,8 @@ async function sportTable(noKey) {
     const t = (d.standings || []).find(s => s.type === 'TOTAL')?.table || [];
     return {src: 'football-data.org', rows: t.map(r => ({rank: r.position, team: r.team.shortName || r.team.name, logo: r.team.crest, played: r.playedGames, diff: r.goalDifference, points: r.points}))};
   }
+  const saved = await sportSaved('table');
+  if (saved) return {src: 'ESPN, etwa alle 30 Minuten neu', rows: saved};
   const d = await apiGet(`https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=${tsdb}&s=${y}-${y + 1}`);
   return {src: 'TheSportsDB', rows: (d.table || []).map(r => ({rank: +r.intRank, team: r.strTeam, logo: r.strBadge, played: +r.intPlayed, diff: +r.intGoalDifference, points: +r.intPoints}))};
 }
