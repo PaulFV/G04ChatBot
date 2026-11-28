@@ -9,8 +9,12 @@
     localStorage.setItem(prefix + 'settings', JSON.stringify(web));
     localStorage.setItem(prefix + 'ownPhrases', JSON.stringify(d.ownPhrases || []));
   } catch { /* egal */ }
-  document.documentElement.classList.toggle('left', d.corner === 'bl' || d.corner === 'tl');
-  document.documentElement.classList.toggle('top', d.corner === 'tl' || d.corner === 'tr');
+  deskCorner(d.here || d.corner);
 })();
+// Rotor schaut zur Bildschirmmitte: links gespiegelt, oben die Blase unten
+function deskCorner(c) {
+  document.documentElement.classList.toggle('left', c === 'bl' || c === 'tl');
+  document.documentElement.classList.toggle('top', c === 'tl' || c === 'tr');
+}
 // Doppelt antippen öffnet hier keinen Chat: Rotor tanzt mit Musik
 function showChat(open) { if (open) rbTuneParty(); }

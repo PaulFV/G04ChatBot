@@ -7,7 +7,7 @@ const fs = require('node:fs');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
-  corner: 'br',          // br, bl, tr, tl
+  corner: 'auto',        // br, bl, tr, tl oder 'auto' = Rotor sucht sich die Ecke selbst aus
   when: 'interval',      // 'always' = immer da, 'interval' = ab und zu
   every: 30,             // alle so viele Minuten kommt er …
   stay: 5,               // … und bleibt so viele Minuten
@@ -30,13 +30,21 @@ function loadSettings() { try { settings = {...DEFAULTS, ...JSON.parse(fs.readFi
 function saveSettings() { try { fs.mkdirSync(path.dirname(file()), {recursive: true}); fs.writeFileSync(file(), JSON.stringify(settings, null, 2)); } catch (err) { console.error(err); } }
 
 let rotorWin = null, setWin = null, tray = null;
+const CORNERS = ['br', 'bl', 'tr', 'tl'];
+let here = 'br', movedAt = 0;   // Ecke, in der Rotor gerade ist (bei „automatisch“ wechselt sie)
 let visible = false, visibleUntil = 0, nextVisit = 0, lastDrink = Date.now(), lastMove = Date.now(), lastReminder = '';
 
 /* ---------- Fenster mit Rotor ---------- */
+function pickCorner(change) {
+  if (settings.corner !== 'auto') here = CORNERS.includes(settings.corner) ? settings.corner : 'br';
+  else if (change) { const other = CORNERS.filter(c => c !== here); here = other[Math.floor(Math.random() * other.length)]; }
+  movedAt = Date.now();
+  send('corner', here);
+}
 function cornerBounds() {
   const area = screen.getPrimaryDisplay().workArea;
-  const x = settings.corner.endsWith('l') ? area.x : area.x + area.width - WIN_W;
-  const y = settings.corner.startsWith('t') ? area.y : area.y + area.height - WIN_H;
+  const x = here.endsWith('l') ? area.x : area.x + area.width - WIN_W;
+  const y = here.startsWith('t') ? area.y : area.y + area.height - WIN_H;
   return {x, y, width: WIN_W, height: WIN_H};
 }
 function createRotor() {
@@ -56,6 +64,7 @@ function showRotor(minutes, why = 'appear') {
   visibleUntil = minutes === Infinity ? Infinity : Math.max(visibleUntil, Date.now() + minutes * 60000);
   if (!visible) {
     visible = true;
+    pickCorner(true);
     rotorWin.setBounds(cornerBounds());
     rotorWin.showInactive();
     if (why === 'appear') setTimeout(() => send('appear'), 300);
@@ -95,15 +104,27 @@ function tick() {
     }
   }
   if (!settings.active) return hideRotor(false);
+  if (visible && settings.corner === 'auto' && ms - movedAt >= 10 * 60000) wander();
   if (settings.when === 'always') { if (inTime(now)) showRotor(Infinity); else if (visibleUntil === Infinity) hideRotor(); return; }
   if (visible && ms >= visibleUntil) { hideRotor(); nextVisit = ms + settings.every * 60000; }
   if (!visible && inTime(now) && ms >= nextVisit) { showRotor(settings.stay); nextVisit = ms + (settings.every + settings.stay) * 60000; }
 }
 
+// Bei „automatisch“: alle 10 Minuten verabschiedet sich Rotor und taucht in einer anderen Ecke wieder auf
+function wander() {
+  movedAt = Date.now();
+  send('leave');
+  setTimeout(() => {
+    if (!visible || !rotorWin) return;
+    rotorWin.hide(); pickCorner(true); rotorWin.setBounds(cornerBounds());
+    setTimeout(() => { if (visible && rotorWin) { rotorWin.showInactive(); send('appear'); } }, 1500);
+  }, 4500);
+}
+
 /* ---------- Symbol im Infobereich ---------- */
 function drawTray() {
   if (!tray) return;
-  const corners = [['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
+  const corners = [['auto', 'Automatisch (wandert)'], ['br', 'Unten rechts'], ['bl', 'Unten links'], ['tr', 'Oben rechts'], ['tl', 'Oben links']];
   tray.setToolTip(visible ? 'G04 Rotor: ist da' : settings.active ? 'G04 Rotor: macht Pause' : 'G04 Rotor: ausgeschaltet');
   tray.setContextMenu(Menu.buildFromTemplate([
     {label: visible ? 'Rotor wegschicken' : 'Rotor jetzt holen', click: () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5))},
@@ -131,13 +152,13 @@ function applySettings(next) {
   settings = {...DEFAULTS, ...next};
   saveSettings();
   app.setLoginItemSettings({openAtLogin: !!settings.autostart});
-  if (rotorWin) { if (cornerChanged) rotorWin.setBounds(cornerBounds()); send('settings'); }
+  if (rotorWin) { if (cornerChanged) { pickCorner(true); rotorWin.setBounds(cornerBounds()); } send('settings'); }
   if (settings.when === 'interval' && visibleUntil === Infinity) visibleUntil = Date.now() + settings.stay * 60000;
   drawTray(); tick();
 }
 
 /* ---------- Verbindungen zur Seite ---------- */
-ipcMain.on('settings:get', e => { e.returnValue = settings; });
+ipcMain.on('settings:get', e => { e.returnValue = {...settings, here}; });
 ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
 ipcMain.on('settings:open', () => openSettings());
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });

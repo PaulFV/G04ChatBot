@@ -33,6 +33,7 @@ window.desk.on('move', () => {   // Bewegungs-Erinnerung: Rotor macht Sport vor
   say('Zeit für Bewegung! Mach mit: ein bisschen Gymnastik.');
   rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500;
 });
+window.desk.on('corner', c => deskCorner(c));
 window.desk.on('party', () => rbTuneParty());
 window.desk.on('settings', () => location.reload());   // neue Einstellungen: einfach neu laden
 // Töne dürfen in der Desktop-App gleich spielen
