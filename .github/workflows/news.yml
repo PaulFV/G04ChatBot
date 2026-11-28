@@ -1,4 +1,4 @@
-# G04ChatBot – holt alle 30 Minuten die Schlagzeilen von n-tv, WELT, FOCUS, BILD, PlayStation und Nintendo
+# G04ChatBot – holt alle 30 Minuten Schlagzeilen (n-tv, WELT, FOCUS, BILD, PlayStation, Nintendo, Sport, Börse, Krypto) und Kurse
 # und legt sie als news.json in den Zweig "news-daten" (main bleibt unberührt).
 name: Nachrichten holen
 on:
@@ -13,7 +13,7 @@ concurrency:
 jobs:
   news:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
