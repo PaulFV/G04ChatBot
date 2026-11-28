@@ -22,8 +22,14 @@ const QUICK_SWITCHES = [   // [Kennung, Zeichen, Kurzname, Name, ist an?, umscha
 ];
 const quickOpen = () => $('rotorMenu')?.hidden === false;
 let quickSub = '';   // welches Untermenü offen ist: '', 'mega' oder 'super'
-const quickOptions = (list, current) => list.map(([v, label]) => `<option value="${v}"${String(v) === String(current) ? ' selected' : ''}>${label}</option>`).join('');
-const quickPick = (id, label, list, current) => `<label class="quick-row quick-pause"><span>${label}</span><select id="${id}">${quickOptions(list, current)}</select></label>`;
+let quickPickOpen = '';   // welche Auswahl gerade aufgeklappt ist
+// eigene Auswahlliste aus Knöpfen (Windows-Auswahllisten gingen im durchsichtigen Desktop-Fenster nicht)
+const quickShort = text => String(text).replace(/ \(.*\)$/, '');   // „Automatisch (Uhrzeit)“ → „Automatisch“, passt in die Zeile
+const quickPick = (id, label, list, current) => {
+  const now = list.find(([v]) => String(v) === String(current)), open = quickPickOpen === id;
+  return `<button type="button" class="quick-row quick-pick" data-quick="pick:${id}" aria-expanded="${open}"><span>${label}</span><em title="${now ? now[1] : current}">${quickShort(now ? now[1] : current)}</em></button>`
+    + (open ? `<div class="quick-options" role="group" aria-label="${label}">${list.map(([v, text]) => `<button type="button" role="menuitemradio" aria-checked="${String(v) === String(current)}" data-quick="opt:${id}:${v}" title="${text}">${quickShort(text)}</button>`).join('')}</div>` : '');
+};
 const quickToggle = (key, label, on) => `<button type="button" class="quick-row" role="menuitemcheckbox" aria-checked="${on}" data-quick="${key}"><span>${label}</span><em>${on ? 'an' : 'aus'}</em></button>`;
 const quickMins = QUICK_MINUTES.map(n => [n, `${n} Min.`]);
 function quickSubHtml() {
@@ -44,7 +50,7 @@ function drawQuickMenu() {
   const tiles = QUICK_SWITCHES.filter(x => !(host && x[6] === 'web'));
   const pause = s.pause || 0, pauses = QUICK_PAUSES.some(x => x[0] === pause) ? QUICK_PAUSES : [...QUICK_PAUSES, [pause, `${pause} Sekunden`]];
   $('rotorMenu').innerHTML = `<div class="quick-head"><b>🤖 Rotor</b><button type="button" data-quick="close" aria-label="Menü schließen">✕</button></div>`
-    + `<div class="quick-grid">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
+    + `<div class="quick-grid${tiles.length % 4 === 1 ? ' five' : ''}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
     + quickPick('quickStyle', '🎨 Aussehen', Object.entries(RB_STYLES), rbStyle())
     + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
     + quickPick('quickPause', '⏱️ Pause', pauses, pause)
@@ -71,7 +77,7 @@ function showQuickMenu(open) {
   if (!menu) return;
   menu.hidden = !open;
   document.documentElement.classList.toggle('quick-open', open);
-  quickSub = '';
+  quickSub = ''; quickPickOpen = '';
   quickHost()?.opened?.(open);
   if (!open) return;
   clearTimeout(tapTimer); tapTimer = 0;
@@ -84,6 +90,12 @@ function quickClick(e) {
   const button = e.target.closest('[data-quick]');
   if (!button) return;
   const key = button.dataset.quick;
+  if (key.startsWith('pick:')) { quickPickOpen = quickPickOpen === key.slice(5) ? '' : key.slice(5); drawQuickMenu(); placeQuickMenu(); return; }
+  if (key.startsWith('opt:')) {
+    const rest = key.slice(4), cut = rest.indexOf(':');
+    quickPickOpen = '';
+    return quickChange({target: {id: rest.slice(0, cut), value: rest.slice(cut + 1)}});
+  }
   if (key.startsWith('sub:')) { quickSub = quickSub === key.slice(4) ? '' : key.slice(4); drawQuickMenu(); placeQuickMenu(); return; }
   if (key.startsWith('megapose:') || key.startsWith('supermove:')) {
     const [kind, name] = key.split(':');
@@ -126,10 +138,9 @@ function quickChange(e) {
   if (id === 'quickMegaMinutes') { rbMegaSetMinutes(Number(value)); quickHost()?.save({megaMin: Number(value)}); }
   if (id === 'quickSuperMinutes') { rbSuperSetMinutes(Number(value)); quickHost()?.save({superMin: Number(value)}); }
   quickHost()?.change?.(id, value);
-  drawQuickMenu();
+  if (quickOpen()) { drawQuickMenu(); placeQuickMenu(); }
 }
 $('rotorMenu').addEventListener('click', e => { e.stopPropagation(); quickClick(e); });
-$('rotorMenu').addEventListener('change', quickChange);
 $('robot').addEventListener('contextmenu', e => { e.preventDefault(); showQuickMenu(!quickOpen()); });
 $('robotSay').addEventListener('contextmenu', e => { e.preventDefault(); showQuickMenu(!quickOpen()); });
 // am Handy: Finger auf ihm halten (das iPhone meldet dafür keinen Rechtsklick)

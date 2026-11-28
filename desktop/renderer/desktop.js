@@ -7,9 +7,12 @@ const deskPick = list => list[Math.floor(Math.random() * list.length)];
 
 // Klicks gehen durch das Fenster hindurch, außer auf Rotor und seine Blase
 let deskOver = false;
+// Solange das Schnellmenü offen ist, nimmt das ganze Fenster Klicks an (unter Windows kam sonst nach dem Wechsel
+// über durchsichtige Stellen kein Klick mehr an). Ein Klick neben das Menü schließt es.
 document.addEventListener('mousemove', e => {
+  if (quickOpen()) { if (!deskOver) { deskOver = true; window.desk.setIgnore(false); } return; }
   const el = document.elementFromPoint(e.clientX, e.clientY);
-  const over = !!el && !!el.closest('#robot, #robotSay, #rotorMenu');
+  const over = !!el && !!el.closest('#robot, #robotSay');
   if (over !== deskOver) { deskOver = over; window.desk.setIgnore(!over); }
 });
 document.addEventListener('mouseleave', () => { if (quickOpen()) return; if (deskOver) { deskOver = false; window.desk.setIgnore(true); } });
@@ -24,7 +27,7 @@ window.rbQuickHost = {
   away: () => window.desk.test('away'),
   rows: () => quickPick('quickCorner', '📍 Ecke', DESK_CORNERS, window.desk.settings().corner),
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
-  opened: open => { if (open) { deskOver = true; window.desk.setIgnore(false); } },
+  opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };
 
 // Nachrichten aus der App (Hauptprozess)

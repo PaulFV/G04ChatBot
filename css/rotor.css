@@ -204,55 +204,86 @@
 #rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:150px;height:178px}
 @media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:120px;height:143px}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:78px;height:93px}}
 
-/* ---------- Schnellmenü (Rechtsklick auf Rotor), wie im G04TradingBot ---------- */
-#rotorMenu{box-sizing:border-box;overflow-x:hidden;position:fixed;z-index:200;width:min(250px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:8px;border-radius:14px;color:#fff;
-  background:linear-gradient(160deg,rgba(30,44,92,.98),rgba(14,18,40,.99));border:1px solid rgba(124,156,255,.5);box-shadow:0 18px 50px -10px rgba(0,0,0,.8),0 0 28px -8px rgba(94,225,240,.5)}
+/* ---------- Schnellmenü (Rechtsklick auf Rotor), wie im G04TradingBot, mit 3D-Knöpfen ---------- */
+#rotorMenu{box-sizing:border-box;overflow-x:hidden;position:fixed;z-index:200;width:min(264px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;color:#fff;
+  background:radial-gradient(120% 60% at 30% 0%,rgba(94,140,255,.35),transparent 60%),linear-gradient(170deg,#1f2d63 0%,#121a3d 55%,#0a0f24 100%);
+  border:1px solid rgba(150,180,255,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.35),0 22px 44px -12px rgba(0,0,0,.85),0 0 30px -8px rgba(94,225,240,.55);
+  scrollbar-width:thin;scrollbar-color:rgba(124,156,255,.5) transparent}
+#rotorMenu *{box-sizing:border-box}
 #rotorMenu[hidden]{display:none}
-.quick-head{display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px;font-size:13px}
-.quick-head button{padding:2px 8px;border:0;border-radius:7px;cursor:pointer;color:#fff;font:inherit;background:rgba(124,156,255,.2)}
-#rotorMenu .quick-row,#rotorMenu .quick-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:9px;background:none;box-shadow:none;color:#fff;font:inherit;font-size:12.5px;font-weight:600;text-align:left;cursor:pointer}
-#rotorMenu .quick-row:hover,#rotorMenu .quick-link:hover{background:rgba(124,156,255,.18)}
-.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-#rotorMenu .quick-tile{display:grid;justify-items:center;gap:1px;padding:6px 1px;min-width:0;border:1px solid rgba(124,156,255,.22);border-radius:10px;background:rgba(124,156,255,.07);box-shadow:none;color:#8f9bc4;font:inherit;font-size:10px;font-weight:700;cursor:pointer}
-#rotorMenu .quick-tile i{font-style:normal;font-size:15px;filter:grayscale(1) opacity(.6)}
-#rotorMenu .quick-tile[aria-checked="true"]{color:#fff;border-color:rgba(94,225,240,.75);background:rgba(94,225,240,.2);box-shadow:0 0 8px -2px rgba(94,225,240,.7)}
-#rotorMenu .quick-tile[aria-checked="true"] i{filter:none}
-#rotorMenu .quick-more{display:flex;align-items:center;gap:6px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid;box-shadow:none;color:#fff;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-align:left}
+#rotorMenu button{-webkit-tap-highlight-color:transparent;font:inherit;color:#fff;cursor:pointer}
+.quick-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px 2px;font-size:14px;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#rotorMenu .quick-head button{width:28px;height:28px;padding:0;border:1px solid rgba(150,180,255,.4);border-radius:9px;
+  background:linear-gradient(180deg,#34467f,#1c2650);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 0 #0a1026,0 4px 8px rgba(0,0,0,.4)}
+#rotorMenu .quick-head button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #0a1026}
+/* Kacheln: erhabene Knöpfe; an = leuchtend eingedrückt */
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:3px}
+.quick-grid.five{grid-template-columns:repeat(5,1fr);gap:5px}
+.quick-grid.five .quick-tile{font-size:9.5px!important}
+#rotorMenu .quick-tile{display:grid;justify-items:center;gap:2px;padding:7px 1px 6px;min-width:0;border:1px solid rgba(150,170,230,.25);border-radius:12px;
+  background:linear-gradient(180deg,#2b3560 0%,#1a2144 100%);color:#8f9bc4;font-size:10.5px;font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 0 #0a0f24,0 6px 10px rgba(0,0,0,.45);transition:transform .08s,box-shadow .08s,background .15s}
+#rotorMenu .quick-tile i{font-style:normal;font-size:18px;line-height:1.1;filter:grayscale(1) opacity(.55)}
+#rotorMenu .quick-tile:hover{background:linear-gradient(180deg,#34406f,#1f2850)}
+#rotorMenu .quick-tile[aria-checked="true"]{color:#fff;border-color:rgba(110,235,250,.85);
+  background:linear-gradient(180deg,#1fa6c4 0%,#0f5f8a 100%);text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 0 #063349,0 6px 14px rgba(40,200,240,.45)}
+#rotorMenu .quick-tile[aria-checked="true"] i{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#rotorMenu .quick-tile:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #0a0f24,0 2px 4px rgba(0,0,0,.4)}
+/* Zeilen und eigene Auswahllisten (keine Windows-Listen: die gingen im Desktop-Rotor nicht) */
+#rotorMenu .quick-row,#rotorMenu .quick-link{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-width:0;padding:7px 8px 7px 10px;border:1px solid rgba(150,170,230,.2);border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.35);font-size:12.5px;font-weight:600;text-align:left}
+#rotorMenu .quick-row:hover,#rotorMenu .quick-link:hover{background:linear-gradient(180deg,rgba(124,156,255,.24),rgba(124,156,255,.1))}
+#rotorMenu .quick-row>span{flex:none;white-space:nowrap}
+#rotorMenu .quick-pick em{flex:0 1 auto;text-transform:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 9px;border-radius:8px;font-style:normal;font-size:12px;font-weight:700;color:#e6ecff;
+  background:linear-gradient(180deg,#0c1230,#18204a);border:1px solid rgba(124,156,255,.45);box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+#rotorMenu .quick-pick em::after{content:' ▾';color:#5ee1f0}
+#rotorMenu .quick-pick[aria-expanded="true"]{border-color:rgba(110,235,250,.7)}
+#rotorMenu .quick-pick[aria-expanded="true"] em::after{content:' ▴'}
+.quick-options{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px;border-radius:12px;background:rgba(0,0,0,.32);box-shadow:inset 0 2px 6px rgba(0,0,0,.55)}
+#rotorMenu .quick-options button{min-width:0;padding:7px 4px;border:1px solid rgba(150,170,230,.25);border-radius:9px;font-size:11.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:linear-gradient(180deg,#2b3560,#1a2144);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 3px 0 #0a0f24}
+#rotorMenu .quick-options button[aria-checked="true"]{border-color:rgba(110,235,250,.85);background:linear-gradient(180deg,#1fa6c4,#0f5f8a);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 #063349}
+#rotorMenu .quick-options button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a0f24}
+/* Mega und Super */
+#rotorMenu .quick-more{display:flex;align-items:center;gap:6px;width:100%;padding:9px 11px;border-radius:12px;border:1px solid;font-size:13px;font-weight:800;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.6);transition:transform .08s}
 #rotorMenu .quick-more span{flex:1}
-.quick-more em{font-style:normal;font-size:10px;text-transform:uppercase;opacity:.9}
-#rotorMenu .quick-more.quick-mega{background:linear-gradient(90deg,rgba(80,170,20,.38),rgba(80,170,20,.12));border-color:rgba(140,230,60,.55)}
-#rotorMenu .quick-more.quick-super{background:linear-gradient(90deg,rgba(35,100,235,.42),rgba(230,40,60,.2));border-color:rgba(90,150,255,.65)}
-#rotorMenu .quick-more[aria-expanded="true"]{box-shadow:0 0 10px -1px rgba(190,210,255,.65)}
-.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-#rotorMenu .quick-links .quick-link{justify-content:center;font-size:11.5px}
-.quick-inline{display:flex;flex-direction:column;gap:5px;flex:none;padding:7px;border-radius:11px;background:rgba(0,0,0,.28);border:1px solid rgba(124,156,255,.35)}
+.quick-more em{font-style:normal;font-size:10px;text-transform:uppercase;padding:2px 7px;border-radius:99px}
+.quick-more em:not(:empty){background:rgba(255,255,255,.22)}
+#rotorMenu .quick-more.quick-mega{background:linear-gradient(180deg,#5aa52a,#2c6410);border-color:rgba(170,240,100,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #173a06,0 6px 12px rgba(80,170,20,.35)}
+#rotorMenu .quick-more.quick-super{background:linear-gradient(100deg,#2f6cf0,#7a2a8f 70%,#c8283f);border-color:rgba(140,180,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 0 #241040,0 6px 12px rgba(60,110,240,.35)}
+#rotorMenu .quick-more:active{transform:translateY(3px)}
+.quick-inline{display:flex;flex-direction:column;gap:6px;flex:none;padding:8px;border-radius:13px;border:1px solid rgba(124,156,255,.35);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
 .quick-sub-title{font-size:12.5px;font-weight:800;padding:0 2px}
-.quick-inline .quick-row{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:5px 6px;border:0;border-radius:8px;background:rgba(255,255,255,.07);box-shadow:none;color:#fff;font:inherit;font-size:12px;cursor:pointer;text-align:left}
-.quick-inline .quick-go{padding:7px;border:0;border-radius:9px;background:linear-gradient(180deg,#4f7dff,#2f55c8);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:none}
-.quick-mega .quick-go{background:linear-gradient(180deg,#63b82a,#3c7d14)!important}
-.quick-chips{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.quick-inline .quick-chips button{padding:6px 3px;border:1px solid rgba(190,210,255,.28);border-radius:8px;background:rgba(255,255,255,.08);box-shadow:none;color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
-.quick-inline .quick-chips button:hover{background:rgba(255,255,255,.2)}
-.quick-row em{min-width:34px;padding:2px 7px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;text-transform:uppercase;background:rgba(124,156,255,.16);color:#9aa6c8}
-.quick-row[aria-checked="true"] em{background:rgba(94,225,240,.28);color:#fff;box-shadow:0 0 8px rgba(94,225,240,.55)}
-.quick-row[data-quick="sound"][aria-checked="false"] em{background:#ff2d55;color:#fff;box-shadow:0 0 8px #ff2d55}
-.quick-pause select{max-width:135px;padding:4px 6px;border-radius:8px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.85);color:#fff;font:inherit;font-size:12px}
-#rotorMenu .quick-link{border-top:1px solid rgba(124,156,255,.2);border-radius:0}
-.rotor-off #rotorMenu{display:none!important}
+#rotorMenu .quick-inline .quick-row{padding:6px 7px;font-size:12px}
+#rotorMenu .quick-inline .quick-go{padding:8px;border:0;border-radius:10px;background:linear-gradient(180deg,#5b86ff,#2f55c8);font-size:12.5px;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #18307a}
+#rotorMenu .quick-mega .quick-go{background:linear-gradient(180deg,#6cc632,#3c7d14);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 #1f4a08}
+#rotorMenu .quick-inline .quick-go:active{transform:translateY(2px)}
+.quick-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#rotorMenu .quick-inline .quick-chips button{padding:6px 3px;border:1px solid rgba(190,210,255,.28);border-radius:9px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));font-size:11px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+#rotorMenu .quick-inline .quick-chips button:hover{background:rgba(255,255,255,.22)}
+#rotorMenu .quick-inline .quick-chips button:active{transform:translateY(2px)}
+.quick-row em{flex:none;min-width:36px;padding:2px 7px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:800;text-align:center;text-transform:uppercase;background:rgba(124,156,255,.16);color:#9aa6c8}
+.quick-row[aria-checked="true"] em{background:linear-gradient(180deg,#26c0dc,#0f7aa0);color:#fff;box-shadow:0 0 8px rgba(94,225,240,.55)}
 .quick-inline.quick-mega{border-color:rgba(140,230,60,.7);background:linear-gradient(160deg,#1c3a1c,#0d1522)}
 .quick-inline.quick-super{border-color:rgba(90,150,255,.8);background:linear-gradient(160deg,#17306b,#2a1020 130%)}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+#rotorMenu .quick-links .quick-link{justify-content:center;padding:8px 4px;font-size:12px;font-weight:700;background:linear-gradient(180deg,#34467f,#1c2650);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 3px 0 #0a1026,0 5px 8px rgba(0,0,0,.35)}
+#rotorMenu .quick-links .quick-link:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 0 #0a1026}
+.rotor-off #rotorMenu{display:none!important}
 .quick-open #robotSay{display:none!important}   /* solange das Menü offen ist, keine Sprechblase */
-#rotorMenu .quick-pause select{min-width:0;flex:0 1 135px}
-/* Schnellmenü am Handy und Tablet: größer, gut mit dem Finger zu treffen, Auswahllisten ohne Zoom (iPhone) */
+/* Schnellmenü am Handy und Tablet: größer, gut mit dem Finger zu treffen */
 @media(pointer:coarse){
-  #rotorMenu{width:min(340px,calc(100vw - 16px));padding:10px;gap:5px}
-  .quick-grid{grid-template-columns:repeat(5,1fr);gap:5px}
-  #rotorMenu .quick-tile{padding:9px 1px;font-size:11px}
-  #rotorMenu .quick-tile i{font-size:19px}
-  #rotorMenu .quick-row,#rotorMenu .quick-link{padding:10px 8px;font-size:14px}
-  #rotorMenu .quick-more{padding:11px 10px;font-size:14px}
-  .quick-head{font-size:15px}.quick-head button{padding:6px 12px}
-  .quick-pause select,#rotorMenu .quick-pause select{font-size:16px;flex-basis:170px;padding:6px}
-  .quick-inline .quick-chips button{padding:10px 3px;font-size:13px}
-  .quick-inline .quick-go{padding:11px;font-size:14px}
+  #rotorMenu{width:min(340px,calc(100vw - 16px));padding:12px;gap:7px}
+  .quick-grid{grid-template-columns:repeat(5,1fr);gap:7px}
+  #rotorMenu .quick-tile{padding:10px 1px 8px;font-size:11px}
+  #rotorMenu .quick-tile i{font-size:21px}
+  #rotorMenu .quick-row,#rotorMenu .quick-link{padding:10px 9px 10px 11px;font-size:14px}
+  #rotorMenu .quick-pick em{font-size:14px;padding:5px 10px}
+  #rotorMenu .quick-options button{padding:11px 4px;font-size:13px}
+  #rotorMenu .quick-more{padding:12px 11px;font-size:14px}
+  .quick-head{font-size:15px}#rotorMenu .quick-head button{width:36px;height:36px}
+  #rotorMenu .quick-inline .quick-chips button{padding:10px 3px;font-size:13px}
+  #rotorMenu .quick-inline .quick-go{padding:11px;font-size:14px}
 }
