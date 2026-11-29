@@ -38,11 +38,14 @@ function applyTiles() {
   TILE_SWITCHES.forEach(([id]) => {
     const on = tileShown(id);
     if ($(id)) $(id).hidden = !on;
-    document.querySelectorAll(`[data-go="${id}"]`).forEach(b => { b.hidden = !on; });
+    document.querySelectorAll(`[data-go="${id}"], [data-open-tile="${id}"]`).forEach(b => { b.hidden = !on; });
   });
 }
-const switchBtn = (id, on, label, hint) =>
-  `<button type="button" class="switch" data-key="${id}" aria-pressed="${on}"><span class="sw-text"><b>${label}</b><small>${hint}</small></span><i aria-hidden="true"></i></button>`;
+const switchBtn = (id, on, label, hint) => {
+  const parts = label.match(/^(\p{Extended_Pictographic}\S*)\s+(.+)$/u);
+  const icon = parts ? `<span class="set-symbol" aria-hidden="true">${esc(parts[1])}</span>` : '';
+  return `<button type="button" class="switch" data-key="${esc(id)}" aria-pressed="${on}">${icon}<span class="sw-text"><b>${esc(parts ? parts[2] : label)}</b><small>${esc(hint)}</small></span><i aria-hidden="true"></i></button>`;
+};
 
 function drawSettings() {
   const s = rotorSettings();

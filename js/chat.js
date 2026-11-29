@@ -260,3 +260,9 @@ $('chatForm').addEventListener('submit', e => { e.preventDefault(); const q = $(
 $('chatClose').onclick = () => showChat(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chatWin').hidden) showChat(false); });
 chatRestore();
+
+document.querySelector('.chat-cards').addEventListener('click', event => {
+  const choice = event.target.closest('[data-open-tile]');
+  if (!choice) return;
+  $(choice.dataset.openTile).click();
+});

@@ -6,6 +6,7 @@ let kinoPageNow = 'films';
 
 function drawKino(page) {
   kinoPageNow = page;
+  $('cinemaPosters').hidden = page !== 'films';
   document.querySelectorAll('[data-kino]').forEach(b => b.setAttribute('aria-pressed', b.dataset.kino === page));
   $('kinoTab').href = KINO_PAGES[page];
   const frame = Object.assign(document.createElement('iframe'), {title: 'kino.de', src: KINO_PAGES[page], referrerPolicy: 'no-referrer', loading: 'eager'});

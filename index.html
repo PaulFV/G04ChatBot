@@ -53,16 +53,20 @@
 </aside>
 
 <main class="app">
-  <nav class="tiles" aria-label="Bereiche">
-    <button type="button" class="tile t-chat" id="chatTile"><span class="t-img"><img src="icons/tiles/chat.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Chat mit Rotor</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-news" id="newsBtn" aria-expanded="false" aria-controls="newsWin"><span class="t-img"><img src="icons/tiles/news.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Nachrichten</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-img"><img src="icons/tiles/kino.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Kino</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-img"><img src="icons/tiles/karte.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Karte</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-img"><img src="icons/tiles/wissen.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Wissen</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-events" id="eventsTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/events.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Events</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-sport" id="sportTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/sport.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Sport</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-stocks" id="stocksTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/aktien.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Aktien</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-crypto" id="cryptoTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/krypto.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Krypto</b></span><span class="t-shine" aria-hidden="true"></span></button>
+  <div class="tiles studio-hero">
+    <button type="button" class="tile" id="chatTile"><b>Chat mit Rotor</b><span>Chat öffnen <i aria-hidden="true">→</i></span></button>
+  </div>
+  <div class="discover-title"><h1>Entdecken</h1><button id="orderTiles" type="button" aria-pressed="false">Anordnen</button></div>
+  <p id="orderHint" hidden>Ziehe eine Kachel auf eine andere. Du kannst auch zwei Kacheln nacheinander antippen oder die Pfeiltasten nutzen.</p>
+  <nav class="tiles studio-grid" aria-label="Bereiche">
+    <button type="button" class="tile t-news" id="newsBtn" aria-expanded="false" aria-controls="newsWin"><span class="t-img"><img src="icons/studio/news.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Nachrichten</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-img"><img src="icons/studio/kino.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Kino</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-img"><img src="icons/studio/karte.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Karte</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-img"><img src="icons/studio/wissen.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Wissen</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-events" id="eventsTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/studio/events.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Events</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-sport" id="sportTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/studio/sport.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Sport</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-stocks" id="stocksTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/studio/aktien.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Aktien</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-crypto" id="cryptoTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/studio/krypto.webp" draggable="false" alt="" width="346" height="175"></span><span class="t-text"><b>Krypto</b></span><span class="t-shine" aria-hidden="true"></span></button>
   </nav>
   <p class="rotor-gone">Rotor ist ausgeschaltet. In den ⚙️ Einstellungen kannst du ihn wieder einschalten.</p>
 </main>
@@ -73,8 +77,9 @@
 </footer>
 
 <div id="chatWin" role="dialog" aria-label="Rotor fragen" hidden>
-  <div class="chat-head"><b>💬 Rotor fragen</b><button type="button" id="chatClose" aria-label="Chat schließen">✕</button></div>
+  <div class="chat-head"><b>Rotor fragen</b><button type="button" id="chatClose" aria-label="Chat schließen">✕</button></div>
   <div id="chatLog" aria-live="polite"></div>
+  <div class="chat-cards"><button type="button" data-open-tile="wikiTile"><img alt="" src="icons/studio/wissen.webp"><b>Wissen</b></button><button type="button" data-open-tile="kinoBtn"><img alt="" src="icons/studio/kino.webp"><b>Kino</b></button><button type="button" data-open-tile="mapBtn"><img alt="" src="icons/studio/karte.webp"><b>Karte</b></button></div>
   <div class="chip-row">
     <button type="button" class="chip-arrow" id="chipsPrev" aria-label="Vorherige Ideen"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div id="chatChips"></div>
@@ -153,19 +158,20 @@
 </div>
 
 <div id="kinoWin" role="dialog" aria-label="Kino" hidden>
-  <div class="chat-head"><b>🎬 Kino</b><button type="button" id="kinoClose" aria-label="Kino schließen">✕</button></div>
+  <div class="chat-head"><b>Kino</b><button type="button" id="kinoClose" aria-label="Kino schließen">✕</button></div>
   <div class="kino-bar">
     <button type="button" data-kino="films" aria-pressed="true">🍿 Filme jetzt im Kino</button>
     <button type="button" data-kino="times" aria-pressed="false">🕒 Kinoprogramm</button>
     <button type="button" data-kino="soon" aria-pressed="false">🎟️ Demnächst im Kino</button>
     <a id="kinoTab" href="https://www.kino.de/filme/aktuell/" target="_blank" rel="noopener noreferrer">↗ Neuer Tab</a>
   </div>
+  <div id="cinemaPosters"><a href="https://www.kino.de/filme/aktuell/" target="_blank" rel="noopener noreferrer"><img src="icons/studio/cinema-now.webp" alt=""><b>Aktuelle Filme</b></a><a href="https://www.kino.de/kinostarts/" target="_blank" rel="noopener noreferrer"><img src="icons/studio/cinema-soon.webp" alt=""><b>Kinostarts</b></a></div>
   <div id="kinoFrame"></div>
   <p class="hint">Das ist die Webseite kino.de, kostenlos mit Werbung. Bleibt es leer, tippe auf „↗ Neuer Tab“.</p>
 </div>
 
 <div id="settingsWin" role="dialog" aria-label="Einstellungen" hidden>
-  <div class="chat-head"><b>⚙️ Einstellungen</b><button type="button" id="settingsClose" aria-label="Einstellungen schließen">✕</button></div>
+  <div class="chat-head"><b>Einstellungen</b><button type="button" id="settingsClose" aria-label="Einstellungen schließen">✕</button></div>
   <div class="set-scroll">
     <section class="set-group"><h2>Rotor</h2>
       <div id="setSwitches" class="switches"></div>
