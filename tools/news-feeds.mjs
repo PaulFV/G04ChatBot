@@ -16,6 +16,7 @@ const FEEDS = {
   boerse: {name: 'Börse', urls: ['https://www.finanzen.net/rss/news', 'https://www.boerse.de/rss/', 'https://www.n-tv.de/wirtschaft/rss']},
   krypto: {name: 'Krypto', urls: ['https://www.btc-echo.de/feed/', 'https://de.cointelegraph.com/rss', 'https://www.coincierge.de/feed/']},
   f1: {name: 'Formel 1', urls: ['https://de.motorsport.com/rss/f1/news/', 'https://www.sportschau.de/motorsport/formel-eins/index~rss2.xml', 'https://www.formel1.de/rss/news/feed.xml', 'https://www.motorsport-total.com/rss/formel1.xml', 'https://www.motorsport.com/rss/f1/news/']},
+  boxen: {name: 'Boxen', urls: ['https://www.boxen.de/feed/', 'https://www.boxen.com/feed/', 'https://www.boxen1.com/feed/', 'https://www.boxingnews24.com/feed/', 'https://www.boxingscene.com/rss/news.xml', 'https://www.badlefthook.com/rss/current.xml']},
   nintendo: {name: 'Nintendo', urls: ['https://www.ntower.de/rss.xml', 'https://www.ntower.de/feed/', 'https://www.nintendo-online.de/rss.xml', 'https://www.nintendolife.com/feeds/latest']},
 };
 const PER_FEED = 20, TEXT_LEN = 200;
