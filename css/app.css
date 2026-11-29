@@ -365,3 +365,4 @@ a.small-btn{display:inline-block;text-decoration:none}
   #chatChips button{font-size:15px}
 }
 .match.next .score{color:#ffd35a;background:rgba(255,211,90,.12)}
+@media(min-width:900px){#boardWin .hint,#newsWin .hint,#boardSource,#newsWin .board-src,#chatWin .hint{font-size:15px}}
