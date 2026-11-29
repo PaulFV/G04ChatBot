@@ -24,7 +24,7 @@ set = must(set, '<small>ROTOR AUF DEM DESKTOP</small>', '<small>ROTOR AUF DEM HA
 set = set.replace(/\s*<label class="row"><span>Platz<\/span><select data-k="corner">[\s\S]*?<\/select><\/label>/, '');
 set = set.replace(/\s*<label class="row sw"><span><b>💻 Sagt was zu Programmen[\s\S]*?<\/label>/, '');
 set = must(set, '🚀 Mit Windows starten</b><small>Rotor ist nach dem Einschalten des PCs gleich bereit.', '🚀 Mit dem Handy starten</b><small>Rotor ist nach dem Einschalten des Handys gleich bereit.');
-set = must(set, 'Rotor bleibt ruhig in seiner Ecke stehen.', 'Rotor bleibt ruhig an seinem Platz stehen.');
+set = must(set, 'er bleibt ruhig in seiner Ecke stehen.', 'er bleibt ruhig an seinem Platz stehen.');
 set = must(set, '(Windows-Stimmen)', '(Stimme vom Handy)');
 set = must(set, 'Alles bleibt nur auf diesem PC. Die Desktop-App sendet nichts ins Internet.', 'Alles bleibt nur auf diesem Handy. Die App sendet nichts ins Internet.');
 set = must(set, '<main>', `<main>
