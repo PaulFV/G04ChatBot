@@ -296,7 +296,8 @@ async function drawBoard(tab = boardTab) {
   box.innerHTML = '<p class="hint">Ich hole die Daten …</p>';
   try {
     $('boardSearchRow').hidden = !(tab === 'quotes' || tab === 'coins' || tab.startsWith('ev:'));
-    if (tab.startsWith('ev:')) {
+    if (tab === 'dash') await drawDash(boardKind);
+    else if (tab.startsWith('ev:')) {
       $('boardSearch').value = marketQuery.ev || '';
       $('boardSearch').placeholder = 'Stadt oder Event suchen (z. B. München, Konzert, Weihnachtsmarkt)';
       await drawEvents(tab);
@@ -312,7 +313,7 @@ async function drawBoard(tab = boardTab) {
       const list = await boardNews(tab);
       if (tab !== boardTab) return;
       box.innerHTML = list.length ? list.slice(0, 30).map(n => `<a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">
-        ${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+        <img src="${esc(n.img || feedPic(tab.replace(/^ts:/, '')))}" alt="" loading="lazy" referrerpolicy="no-referrer">
         <span><small>${esc(n.top)}${n.top ? ' · ' : ''}${newsTime(n.date)}</small><b>${esc(n.title)}</b>${n.text ? `<span>${esc(n.text)}</span>` : ''}</span></a>`).join('')
         : '<p class="hint">Hier gibt es gerade keine Meldungen.</p>';
       note.textContent = `Quelle: ${tab.startsWith('ts:') ? 'tagesschau.de (ARD)' : boardFrom || BOARD_NAMES[tab]}. Tippe auf eine Meldung, um sie dort zu lesen.`;

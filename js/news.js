@@ -23,7 +23,7 @@ const newsCache = {};
 const newsUrl = tab => tab === 'top' ? NEWS_API + 'homepage/'
   : tab === 'region' ? `${NEWS_API}news/?regions=${newsRegion()}` : `${NEWS_API}news/?ressort=${tab}`;
 // Quellen ohne Bilder im Feed (kicker, transfermarkt): ein passendes Bild aus der App
-const feedPic = key => 'icons/tiles/' + ({kicker: 'sport', sportschau: 'sport', sport1: 'sport', boerse: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
+const feedPic = key => 'icons/tiles/' + ({kicker: 'sport', sportschau: 'sport', sport1: 'sport', sport: 'sport', boerse: 'aktien', wirtschaft: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
 async function newsFeed(key) {
   const hit = newsCache.feeds;
   let data = hit && Date.now() - hit.at < NEWS_KEEP_MS ? hit.data : null;
@@ -71,7 +71,7 @@ async function drawNews(tab = newsTab) {
     const list = await newsGet(tab);
     if (tab !== newsTab) return;   // inzwischen eine andere Rubrik gewählt
     box.innerHTML = list.length ? list.slice(0, 30).map(n => `<a class="news-item${n.breaking ? ' breaking' : ''}" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">
-      ${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
+      <img src="${esc(n.img || feedPic(tab))}" alt="" loading="lazy" referrerpolicy="no-referrer">
       <span><small>${esc(n.top)}${n.top ? ' · ' : ''}${newsTime(n.date)}</small><b>${esc(n.title)}</b>${n.text ? `<span>${esc(n.text)}</span>` : ''}</span></a>`).join('')
       : '<p class="hint">Hier gibt es gerade keine Meldungen.</p>';
     box.scrollTop = 0;

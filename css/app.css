@@ -388,3 +388,76 @@ a.event:hover{border-color:var(--cyan)}
   .ev-main small{font-size:13.5px}.ev-main b{font-size:19px}.ev-main span{font-size:15px}.ev-main p{font-size:15px}
   .event.tm img{width:170px}
 }
+/* Großer Kartenstil: Nachrichten-Raster und Übersicht (Sport, Aktien, Krypto, Events) */
+.dash{display:grid;grid-template-columns:1fr;gap:12px}
+.dcard{position:relative;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:rgba(8,12,28,.6);border:1px solid rgba(124,156,255,.22);color:#fff;text-decoration:none;text-align:left;padding:0;font:inherit;cursor:pointer;box-shadow:0 8px 22px -12px rgba(0,0,0,.7);transition:transform .15s,border-color .15s}
+.dcard:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.dcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1b2340}
+.dcard>span:last-child{display:grid;gap:4px;padding:10px 14px 14px;align-content:start}
+.dcard small{font-size:12px;color:var(--cyan)}
+.dcard b{font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dcard em{font-style:normal;font-size:13px;color:#c6cfe6;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dcard.ev em:first-of-type{color:#ffd35a}
+.ev-badge{position:absolute;top:10px;left:10px;z-index:1;display:grid;justify-items:center;padding:5px 10px;border-radius:10px;font-size:11px;text-transform:uppercase;background:linear-gradient(180deg,#ff6fd8,#9b228f);box-shadow:0 3px 0 #430c3d}
+.ev-badge b{font-size:20px;line-height:1.05;-webkit-line-clamp:unset;display:block}
+.dbox{display:flex;flex-direction:column;min-height:0;border-radius:16px;padding:12px 14px;background:linear-gradient(180deg,rgba(40,60,140,.35),rgba(8,12,28,.6));border:1px solid rgba(124,156,255,.25);box-shadow:0 8px 22px -12px rgba(0,0,0,.7)}
+.dbox h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:14.5px}
+.dbox h3 button{border:0;background:none;color:var(--cyan);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.dbox-body{min-height:0;overflow:hidden}
+.drow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid rgba(124,156,255,.12)}
+.drow:last-child{border-bottom:0}
+.drow img{flex:none;width:24px;height:24px;border-radius:50%}
+.dn{flex:1;min-width:0;display:grid}
+.dn b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn small{font-size:11px;color:var(--muted)}
+.spark{flex:none;width:60px;height:24px}
+.dv{flex:none;display:grid;justify-items:end;gap:2px;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.dv em{font-style:normal;font-size:11.5px}.dv em.up{color:#3df08f}.dv em.down{color:#ff5f7a}
+.dtable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.dtable td{padding:5px 4px;border-bottom:1px solid rgba(124,156,255,.12)}
+.dtable td:first-child{color:var(--muted);width:1.8em}.dtable td:nth-child(3){color:var(--muted);text-align:right}.dtable td:last-child{text-align:right}
+.dgame{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:6px 0;border-bottom:1px solid rgba(124,156,255,.12);font-size:13.5px}
+.dgame:last-child{border-bottom:0}
+.dgame small{width:100%;font-size:11.5px;color:var(--cyan)}
+.dgame b{color:var(--cyan);font-variant-numeric:tabular-nums}
+@media(min-width:900px){
+  .dash{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:170px;grid-auto-flow:dense;gap:16px}
+  .dcard{grid-row:span 2}
+  .dcard img{flex:1 1 auto;min-height:0;aspect-ratio:auto}
+  .dcard>span:last-child{flex:none}
+  .dcard b{font-size:18px}
+  .dcard.big{grid-column:span 2;grid-row:span 3}
+  .dcard.big img{position:absolute;inset:0;width:100%;height:100%}
+  .dcard.big>span:last-child{position:absolute;left:0;right:0;bottom:0;padding:90px 24px 22px;background:linear-gradient(transparent,rgba(4,7,20,.94) 50%)}
+  .dcard.big small{font-size:14px}.dcard.big b{font-size:30px;-webkit-line-clamp:3}.dcard.big em{font-size:16px;-webkit-line-clamp:2}
+  .dbox.rows2{grid-row:span 2}.dbox.rows3{grid-row:span 3}
+  .dbox{padding:14px 18px}.dbox h3{font-size:17px}.dbox h3 button{font-size:14px}
+  .dn b,.dtable,.dgame{font-size:15px}.dv{font-size:15px}.dv em{font-size:13px}
+  /* Nachrichten-Listen im selben Stil: erste Meldung groß */
+  #newsList,#boardList:has(.news-item){grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:170px;grid-auto-flow:dense}
+  .news-item{grid-row:span 2;position:relative}
+  .news-item img{flex:1 1 auto;min-height:0;height:auto;aspect-ratio:auto}
+  .news-item b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .news-item span span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .news-item:first-child{grid-column:span 2;grid-row:span 3}
+  .news-item:first-child img{position:absolute;inset:0;width:100%;height:100%}
+  .news-item:first-child>span{position:absolute;left:0;right:0;bottom:0;padding:90px 24px 22px;background:linear-gradient(transparent,rgba(4,7,20,.94) 50%)}
+  .news-item:first-child b{font-size:30px}.news-item:first-child small{font-size:14px}.news-item:first-child span span{font-size:16px}
+}
+/* Startseite als Bento-Raster: Kacheln unterschiedlich groß */
+#chatTile{--w:2;--h:2}#newsBtn{--w:2;--h:1}#eventsTile{--w:1;--h:2}#sportTile{--w:2;--h:1}#wikiTile{--w:2;--h:1}
+@media(max-width:899px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  #chatTile,#eventsTile,#sportTile{grid-column:span 2}
+  #chatTile .t-img,#eventsTile .t-img,#sportTile .t-img{aspect-ratio:16/8}
+}
+@media(min-width:600px) and (max-width:899px){.tiles{grid-template-columns:repeat(3,1fr);grid-auto-flow:dense}#chatTile{grid-column:span 2;grid-row:span 2}#chatTile .t-img{aspect-ratio:auto;height:100%}#sportTile{grid-column:span 1}#sportTile .t-img{aspect-ratio:4/3}#eventsTile .t-img{aspect-ratio:8/3}#cryptoTile{grid-column:span 3}#cryptoTile .t-img{aspect-ratio:4/1}}
+@media(min-width:900px){
+  .app{max-width:1500px;padding:22px 28px 16px}
+  .foot{max-width:1500px;padding:0 28px 16px}
+  .tiles{grid-template-columns:repeat(4,1fr);grid-auto-rows:max(160px,calc((100vh - var(--bar-h,110px) - 150px) / 4));grid-auto-flow:dense;gap:18px;margin-top:0}
+  .tile{grid-column:span var(--w,1);grid-row:span var(--h,1)}
+  .t-img{aspect-ratio:auto;height:100%}
+  #chatTile b{font-size:34px}#newsBtn b,#sportTile b,#wikiTile b,#eventsTile b{font-size:27px}
+}
+@media(min-width:1700px){.tiles{grid-template-columns:repeat(5,1fr)}#stocksTile{--w:1;--h:2}}
