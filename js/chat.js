@@ -169,7 +169,7 @@ function chatAnswer(question) {
 }
 
 /* ---------- Chatfenster ---------- */
-const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Werde Mega-Rotor', 'Super-Rotor', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Karte von Stuttgart', 'Route nach München', 'Wer bist du?', 'Hilfe'];
+const CHAT_CHIPS = ['Erzähl einen Witz', 'Wusstest du?', 'Was ist ein Quasar?', 'Eine Weisheit bitte', 'Cooler Spruch', 'Motivier mich', 'Spiel Musik', 'Tanz mal', 'Moonwalk', 'Werde Mega-Rotor', 'Super-Rotor', 'Wie spät ist es?', 'Was gibt es Neues?', 'Sportnachrichten', 'Was läuft im Kino?', 'Kinoprogramm', 'Karte von Stuttgart', 'Route nach München', 'Übersetze ins Englische: Guten Morgen', 'Korrigiere: Ich hab heute keine zeit', 'Wer bist du?', 'Hilfe'];
 const CHAT_GREETING = 'Hallo! Ich bin Rotor. Frag mich etwas, oder tipp unten auf eine Idee.';
 const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten
