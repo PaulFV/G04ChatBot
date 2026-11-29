@@ -12,7 +12,7 @@ async function save(patch) {
   draw();
 }
 function draw() {
-  document.querySelectorAll('[data-k]').forEach(el => { const v = s[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+  document.querySelectorAll('[data-k]').forEach(el => { const v = s[el.dataset.k]; if (el.type === 'checkbox') el.checked = el.hasAttribute('data-inv') ? !v : !!v; else el.value = v; });
   document.body.classList.toggle('is-always', s.when === 'always');
   document.getElementById('days').innerHTML = DAYS.map(([d, n]) => `<label><input type="checkbox" data-day="${d}"${s.days.includes(d) ? ' checked' : ''}>${n}</label>`).join('');
   document.getElementById('kinds').innerHTML = KINDS.map(([k, n]) => `<label><input type="checkbox" data-kind="${k}"${s.kinds[k] !== false ? ' checked' : ''}>${n}</label>`).join('');
@@ -22,7 +22,7 @@ function draw() {
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset.k) {
-    let v = el.type === 'checkbox' ? el.checked : el.value;
+    let v = el.type === 'checkbox' ? (el.hasAttribute('data-inv') ? !el.checked : el.checked) : el.value;
     if (el.hasAttribute('data-num')) v = Math.max(+el.min || 0, Math.min(+el.max || 9999, Math.round(+v) || 0));
     return save({[el.dataset.k]: v});
   }
