@@ -531,3 +531,4 @@ html.calling #robotSay{display:none!important}
 .sub-tabs{margin-bottom:2px}
 .sub-tabs button[aria-pressed=true],.f1-subs button[aria-pressed=true]{background:linear-gradient(180deg,#3d7bff,#2453c9);border-color:#7fb0ff;color:#fff}
 #boardSub{flex:none;margin-bottom:8px}#boardSub[hidden]{display:none}#boardSub .chart-tabs{margin:0}
+.league-table small.up{color:#3df08f}.league-table small.down{color:#ff5f7a}

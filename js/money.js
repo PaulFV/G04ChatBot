@@ -4,20 +4,22 @@
    Krypto: Kurse live von CoinGecko (sonst aus news.json), Krypto-Nachrichten.
    Keine Anlageberatung: Rotor zeigt nur Kurse und Nachrichten. */
 const BOARDS = {
-  sport: {title: '⚽ Sport', tabs: [['fussball', '⚽ Fußball'], ['formel1', '🏎️ Formel 1'], ['boxen', '🥊 Boxen'], ['sportnews', '📰 Mehr Sport']]},
+  sport: {title: '⚽ Sport', tabs: [['fussball', '⚽ Fußball'], ['formel1', '🏎️ Formel 1'], ['tennis', '🎾 Tennis'], ['athletik', '🏃 Leichtathletik'], ['boxen', '🥊 Boxen'], ['sportnews', '📰 Mehr Sport']]},
   stocks: {title: '📈 Aktien', tabs: [['quotes', '📈 Kurse'], ['boerse', '📰 Börse'], ['ts:wirtschaft', 'Wirtschaft']]},
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
 // Sport in Gruppen: jede Gruppe hat ihre Unter-Reiter (Formel 1 steht in f1.js)
 const SPORT_GROUPS = {
   fussball: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['kicker', '📰 kicker'], ['sportschau', '📰 Sportschau']],
+  tennis: [['t:atp', '👨 ATP'], ['t:wta', '👩 WTA'], ['news:tennis', '📰 Tennis-News']],
+  athletik: [['athletik', '📰 Leichtathletik-News']],
   boxen: [['boxen', '📰 Box-News']],
   sportnews: [['ts:sport', 'tagesschau'], ['sport1', 'Mehr Sport']],
 };
-const SPORT_OF = {results: 'fussball', next: 'fussball', table: 'fussball', kicker: 'fussball', sportschau: 'fussball', boxen: 'boxen', 'ts:sport': 'sportnews', sport1: 'sportnews', f1: 'formel1'};
+const SPORT_OF = {results: 'fussball', next: 'fussball', table: 'fussball', kicker: 'fussball', sportschau: 'fussball', boxen: 'boxen', 'news:tennis': 'tennis', 't:atp': 'tennis', 't:wta': 'tennis', athletik: 'athletik', 'ts:sport': 'sportnews', sport1: 'sportnews', f1: 'formel1'};
 const sportSub = group => { const subs = SPORT_GROUPS[group], k = store.get('sg:' + group, subs[0][0]); return subs.some(x => x[0] === k) ? k : subs[0][0]; };
 const sportSubBar = group => SPORT_GROUPS[group].length < 2 ? '' : `<div class="chart-tabs sub-tabs">${SPORT_GROUPS[group].map(([k, n]) => `<button type="button" data-sportsub="${group}|${k}" aria-pressed="${k === sportSub(group)}">${n}</button>`).join('')}</div>`;
-const BOARD_NAMES = {boxen: 'Boxen', f1: 'Formel-1-News', kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
+const BOARD_NAMES = {tennis: 'Tennis', athletik: 'Leichtathletik', boxen: 'Boxen', f1: 'Formel-1-News', kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
 let boardKind = 'sport', boardTab = 'ts:sport', boardFrom = '';
 const boardFor = {};   // zuletzt gewählte Rubrik je Kachel
 const moneyFmt = (n, cur = 'EUR', digits) => n == null ? '–' : n.toLocaleString('de-DE', {style: cur ? 'currency' : 'decimal', currency: cur || undefined, minimumFractionDigits: digits ?? (n < 1 ? 4 : 2), maximumFractionDigits: digits ?? (n < 1 ? 4 : 2)});
@@ -319,7 +321,7 @@ async function drawNewsList(key, pre = '', still = () => true) {
 }
 const moneyStand = iso => iso ? `Stand: ${newsTime(iso)}` : '';
 async function drawBoard(tab = boardTab) {
-  if (boardKind === 'sport' && SPORT_OF[tab]) {   // alte Reiter-Namen (Übersicht, Chat) in ihre Gruppe
+  if (boardKind === 'sport' && SPORT_OF[tab] && SPORT_OF[tab] !== tab) {   // alte Reiter-Namen (Übersicht, Chat) in ihre Gruppe
     if (tab === 'f1') store.set('f1Sub', 'news'); else store.set('sg:' + SPORT_OF[tab], tab);
     tab = SPORT_OF[tab];
   }
@@ -341,8 +343,9 @@ async function drawBoard(tab = boardTab) {
       $('boardSearchRow').hidden = true;
       const sub = sportSub(tab);
       if (sub === 'results' || sub === 'next' || sub === 'table') await drawSport(sub);
+      else if (sub.startsWith('t:')) await drawTennis(sub.slice(2));
       else {
-        try { await drawNewsList(sub, sportSubBar(tab), () => boardTab === tab && sportSub(tab) === sub); }
+        try { await drawNewsList(sub.replace(/^news:/, ''), sportSubBar(tab), () => boardTab === tab && sportSub(tab) === sub); }
         catch (err) { box.innerHTML = sportSubBar(tab) + `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; }
       }
     }

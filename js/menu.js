@@ -18,9 +18,13 @@ function goHome() {
   if (typeof showChat === 'function' && !$('chatWin').hidden) showChat(false);
   [['settingsWin', showSettings], ['helpWin', showHelp], ['newsWin', showNews], ['kinoWin', showKino], ['mapWin', showMap]]
     .forEach(([id, fn]) => { if ($(id) && !$(id).hidden && typeof fn === 'function') fn(false); });
+  if ($('boardWin') && !$('boardWin').hidden && typeof showBoard === 'function') showBoard(false);
+  if (drawerOpen()) setDrawer(false);
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 $('menuBtn').onclick = () => setDrawer(!drawerOpen());
+// Tippen auf die Kopfleiste (nicht auf Knöpfe oder Rotor): zur Startseite
+document.querySelector('.bar').addEventListener('click', e => { if (!e.target.closest('button, a, #robot, #robotSay, #rotorMenu')) goHome(); });
 $('scrim').onclick = () => setDrawer(false);
 $('drawerClose').onclick = () => setDrawer(false);
 $('drawer').addEventListener('click', e => {
@@ -34,7 +38,7 @@ $('drawer').addEventListener('click', e => {
 // Einstellungen, Rotor fragen und Hilfe stehen jetzt im Menü: beim Antippen geht das Menü zu
 ['settingsBtn', 'chatBtn', 'helpBtn'].forEach(id => $(id).addEventListener('click', () => setDrawer(false)));
 $('drawerNotify').onclick = () => { setDrawer(false); toggleNotify(); };
-$('homeBrand').onclick = goHome;
+// Titel: Klick geht über die Kopfleiste (oben) zur Startseite
 $('homeBrand').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawerOpen()) setDrawer(false); });
 
