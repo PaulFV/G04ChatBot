@@ -17,6 +17,8 @@ const FEEDS = {
   krypto: {name: 'Krypto', urls: ['https://www.btc-echo.de/feed/', 'https://de.cointelegraph.com/rss', 'https://www.coincierge.de/feed/']},
   f1: {name: 'Formel 1', urls: ['https://de.motorsport.com/rss/f1/news/', 'https://www.sportschau.de/motorsport/formel-eins/index~rss2.xml', 'https://www.formel1.de/rss/news/feed.xml', 'https://www.motorsport-total.com/rss/formel1.xml', 'https://www.motorsport.com/rss/f1/news/']},
   boxen: {name: 'Boxen', urls: ['https://www.boxen.de/feed/', 'https://www.boxen.com/feed/', 'https://www.boxen1.com/feed/', 'https://www.boxingnews24.com/feed/', 'https://www.boxingscene.com/rss/news.xml', 'https://www.badlefthook.com/rss/current.xml']},
+  tennis: {name: 'Tennis', urls: ['https://www.tennisnet.com/rss', 'https://www.tennismagazin.de/feed/', 'https://www.sportschau.de/tennis/index~rss2.xml', 'https://www.tennisnet.com/feed', 'https://www.tennisworldusa.org/rss/news.xml']},
+  athletik: {name: 'Leichtathletik', urls: ['https://www.leichtathletik.de/rss', 'https://www.sportschau.de/leichtathletik/index~rss2.xml', 'https://www.leichtathletik.de/news/rss.xml', 'https://www.laufen.de/feed', 'https://worldathletics.org/rss/news']},
   nintendo: {name: 'Nintendo', urls: ['https://www.ntower.de/rss.xml', 'https://www.ntower.de/feed/', 'https://www.nintendo-online.de/rss.xml', 'https://www.nintendolife.com/feeds/latest']},
 };
 const PER_FEED = 20, TEXT_LEN = 200;
@@ -190,6 +192,29 @@ try {
   out.f1 = {season: cal.RaceTable?.season || '', races, last: lr ? {round: +lr.round, name: lr.raceName.replace('Grand Prix', 'GP'), date: iso(lr.date, lr.time), results} : null, drivers, teams};
   console.log(`Formel 1 ${out.f1.season}: ${races.length} Rennen, letztes ${out.f1.last?.name || '-'} (${results.length}), Fahrer ${drivers.length}, Teams ${teams.length}`);
 } catch (err) { console.log(`Formel 1: geht nicht (${err.message})`); }
+
+// ---------- Tennis: Weltrangliste (ATP, WTA) und laufende Turniere (ESPN, ohne Schlüssel) ----------
+out.tennis = {};
+for (const tour of ['atp', 'wta']) {
+  const t = {};
+  try {
+    const rk = await espn(`https://site.api.espn.com/apis/site/v2/sports/tennis/${tour}/rankings`);
+    const list = rk.rankings?.[0]?.ranks || rk.ranks || [];
+    t.rank = list.slice(0, 50).map(x => ({pos: x.current ?? x.rank, name: x.athlete?.displayName || x.athlete?.name || '', land: x.athlete?.flag?.alt || x.athlete?.citizenship || '', flag: x.athlete?.flag?.href || '', points: x.points ?? null, move: x.previous && x.current ? x.previous - x.current : 0})).filter(x => x.name);
+    if (!t.rank.length) console.log(`Tennis ${tour} Rangliste leer, Schlüssel: ${Object.keys(rk).join(',')} ${JSON.stringify(rk).slice(0, 300)}`);
+  } catch (err) { console.log(`Tennis ${tour} Rangliste: ${err.message}`); }
+  try {
+    const sb = await espn(`https://site.api.espn.com/apis/site/v2/sports/tennis/${tour}/scoreboard`);
+    t.events = (sb.events || []).map(e => {
+      const games = (e.groupings || []).flatMap(g => (g.competitions || []).map(c => ({round: c.round?.displayName || g.grouping?.displayName || '', date: c.date, done: !!c.status?.type?.completed, state: c.status?.type?.state || '',
+        p: (c.competitors || []).map(x => ({name: x.athlete?.displayName || x.roster?.displayName || '', win: !!x.winner, sets: (x.linescores || []).map(l => l.value)}))}))).filter(g => g.p.length === 2 && g.p[0].name);
+      return {name: e.name || e.shortName || '', place: e.venue?.displayName || '', from: e.date, to: e.endDate, games: games.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 30)};
+    }).filter(e => e.name);
+    if (!t.events.length) console.log(`Tennis ${tour}: keine Turniere, Schlüssel ${Object.keys(sb).join(',')}`);
+  } catch (err) { console.log(`Tennis ${tour} Turniere: ${err.message}`); }
+  out.tennis[tour] = t;
+  console.log(`Tennis ${tour}: Rangliste ${t.rank?.length || 0}, Turniere ${t.events?.length || 0} (${(t.events || []).map(e => e.name + ' ' + e.games.length).join(', ')})`);
+}
 
 writeFileSync(process.argv[2] || 'news.json', JSON.stringify(out));
 // Kurse mit Verlauf in eine eigene Datei (größer, nur für Aktien-Fenster und Chat)
