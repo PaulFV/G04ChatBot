@@ -15,6 +15,7 @@ const FEEDS = {
   sport1: {name: 'Mehr Sport', urls: ['https://www.spox.com/pub/rss/sport-media.xml', 'https://www.transfermarkt.de/rss/news', 'https://11freunde.de/feed', 'https://www.sport1.de/news.rss']},
   boerse: {name: 'Börse', urls: ['https://www.finanzen.net/rss/news', 'https://www.boerse.de/rss/', 'https://www.n-tv.de/wirtschaft/rss']},
   krypto: {name: 'Krypto', urls: ['https://www.btc-echo.de/feed/', 'https://de.cointelegraph.com/rss', 'https://www.coincierge.de/feed/']},
+  f1: {name: 'Formel 1', urls: ['https://de.motorsport.com/rss/f1/news/', 'https://www.sportschau.de/motorsport/formel-eins/index~rss2.xml', 'https://www.formel1.de/rss/news/feed.xml', 'https://www.motorsport-total.com/rss/formel1.xml', 'https://www.motorsport.com/rss/f1/news/']},
   nintendo: {name: 'Nintendo', urls: ['https://www.ntower.de/rss.xml', 'https://www.ntower.de/feed/', 'https://www.nintendo-online.de/rss.xml', 'https://www.nintendolife.com/feeds/latest']},
 };
 const PER_FEED = 20, TEXT_LEN = 200;
@@ -170,6 +171,24 @@ for (const lg of LEAGUES) {
     console.log(`Fußball ${lg}: Tabelle ${table.length}, Ergebnisse ${games.length}, nächste Spiele ${next.length}`);
   } catch (err) { console.log(`Fußball ${lg}: geht nicht (${err.message})`); }
 }
+
+// ---------- Formel 1: Rennkalender, letztes Rennen, WM-Stand (Jolpica, Nachfolger von Ergast, ohne Schlüssel) ----------
+const F1_LAND = {Australia: 'Australien', China: 'China', Japan: 'Japan', Bahrain: 'Bahrain', 'Saudi Arabia': 'Saudi-Arabien', USA: 'USA', 'United States': 'USA', Italy: 'Italien', Monaco: 'Monaco', Spain: 'Spanien', Canada: 'Kanada', Austria: 'Österreich', UK: 'Großbritannien', 'United Kingdom': 'Großbritannien', Belgium: 'Belgien', Hungary: 'Ungarn', Netherlands: 'Niederlande', Azerbaijan: 'Aserbaidschan', Singapore: 'Singapur', Mexico: 'Mexiko', Brazil: 'Brasilien', Qatar: 'Katar', UAE: 'Abu Dhabi', 'United Arab Emirates': 'Abu Dhabi', Germany: 'Deutschland', France: 'Frankreich', Portugal: 'Portugal', Turkey: 'Türkei', Russia: 'Russland'};
+const F1_NAT = {German: '🇩🇪', British: '🇬🇧', Dutch: '🇳🇱', Spanish: '🇪🇸', French: '🇫🇷', Monegasque: '🇲🇨', Australian: '🇦🇺', Mexican: '🇲🇽', Canadian: '🇨🇦', Finnish: '🇫🇮', Japanese: '🇯🇵', Thai: '🇹🇭', Chinese: '🇨🇳', Danish: '🇩🇰', American: '🇺🇸', Italian: '🇮🇹', 'New Zealander': '🇳🇿', Argentine: '🇦🇷', Brazilian: '🇧🇷', Austrian: '🇦🇹', Swiss: '🇨🇭', Belgian: '🇧🇪'};
+const jol = async path => { const r = await fetch('https://api.jolpi.ca/ergast/f1/' + path, {headers: UA, signal: AbortSignal.timeout(15000)}); if (!r.ok) throw new Error(`${r.status} bei ${path}`); return (await r.json()).MRData; };
+const iso = (d, t) => d ? d + 'T' + (t || '12:00:00Z') : '';
+try {
+  const cal = await jol('current.json');
+  const races = (cal.RaceTable?.Races || []).map(r => ({round: +r.round, name: r.raceName.replace('Grand Prix', 'GP'), circuit: r.Circuit?.circuitName || '', place: r.Circuit?.Location?.locality || '', land: F1_LAND[r.Circuit?.Location?.country] || r.Circuit?.Location?.country || '',
+    date: iso(r.date, r.time), quali: iso(r.Qualifying?.date, r.Qualifying?.time), sprint: iso(r.Sprint?.date, r.Sprint?.time)}));
+  const [last, drv, con] = await Promise.all([jol('current/last/results.json').catch(() => null), jol('current/driverStandings.json').catch(() => null), jol('current/constructorStandings.json').catch(() => null)]);
+  const lr = last?.RaceTable?.Races?.[0];
+  const results = (lr?.Results || []).map(x => ({pos: +x.position, driver: `${x.Driver?.givenName || ''} ${x.Driver?.familyName || ''}`.trim(), code: x.Driver?.code || '', nat: F1_NAT[x.Driver?.nationality] || '', team: x.Constructor?.name || '', time: x.Time?.time || x.status || '', points: +x.points || 0}));
+  const drivers = (drv?.StandingsTable?.StandingsLists?.[0]?.DriverStandings || []).map(x => ({pos: +x.position, name: `${x.Driver?.givenName || ''} ${x.Driver?.familyName || ''}`.trim(), code: x.Driver?.code || '', nat: F1_NAT[x.Driver?.nationality] || '', team: x.Constructors?.[0]?.name || '', points: +x.points || 0, wins: +x.wins || 0}));
+  const teams = (con?.StandingsTable?.StandingsLists?.[0]?.ConstructorStandings || []).map(x => ({pos: +x.position, name: x.Constructor?.name || '', points: +x.points || 0, wins: +x.wins || 0}));
+  out.f1 = {season: cal.RaceTable?.season || '', races, last: lr ? {round: +lr.round, name: lr.raceName.replace('Grand Prix', 'GP'), date: iso(lr.date, lr.time), results} : null, drivers, teams};
+  console.log(`Formel 1 ${out.f1.season}: ${races.length} Rennen, letztes ${out.f1.last?.name || '-'} (${results.length}), Fahrer ${drivers.length}, Teams ${teams.length}`);
+} catch (err) { console.log(`Formel 1: geht nicht (${err.message})`); }
 
 writeFileSync(process.argv[2] || 'news.json', JSON.stringify(out));
 // Kurse mit Verlauf in eine eigene Datei (größer, nur für Aktien-Fenster und Chat)
