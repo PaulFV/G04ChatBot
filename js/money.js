@@ -4,11 +4,20 @@
    Krypto: Kurse live von CoinGecko (sonst aus news.json), Krypto-Nachrichten.
    Keine Anlageberatung: Rotor zeigt nur Kurse und Nachrichten. */
 const BOARDS = {
-  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['formel1', '🏎️ Formel 1'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['f1', '🏁 F1-News'], ['sport1', 'Mehr Sport']]},
+  sport: {title: '⚽ Sport', tabs: [['fussball', '⚽ Fußball'], ['formel1', '🏎️ Formel 1'], ['boxen', '🥊 Boxen'], ['sportnews', '📰 Mehr Sport']]},
   stocks: {title: '📈 Aktien', tabs: [['quotes', '📈 Kurse'], ['boerse', '📰 Börse'], ['ts:wirtschaft', 'Wirtschaft']]},
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
-const BOARD_NAMES = {f1: 'Formel-1-News', kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
+// Sport in Gruppen: jede Gruppe hat ihre Unter-Reiter (Formel 1 steht in f1.js)
+const SPORT_GROUPS = {
+  fussball: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['kicker', '📰 kicker'], ['sportschau', '📰 Sportschau']],
+  boxen: [['boxen', '📰 Box-News']],
+  sportnews: [['ts:sport', 'tagesschau'], ['sport1', 'Mehr Sport']],
+};
+const SPORT_OF = {results: 'fussball', next: 'fussball', table: 'fussball', kicker: 'fussball', sportschau: 'fussball', boxen: 'boxen', 'ts:sport': 'sportnews', sport1: 'sportnews', f1: 'formel1'};
+const sportSub = group => { const subs = SPORT_GROUPS[group], k = store.get('sg:' + group, subs[0][0]); return subs.some(x => x[0] === k) ? k : subs[0][0]; };
+const sportSubBar = group => SPORT_GROUPS[group].length < 2 ? '' : `<div class="chart-tabs sub-tabs">${SPORT_GROUPS[group].map(([k, n]) => `<button type="button" data-sportsub="${group}|${k}" aria-pressed="${k === sportSub(group)}">${n}</button>`).join('')}</div>`;
+const BOARD_NAMES = {boxen: 'Boxen', f1: 'Formel-1-News', kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
 let boardKind = 'sport', boardTab = 'ts:sport', boardFrom = '';
 const boardFor = {};   // zuletzt gewählte Rubrik je Kachel
 const moneyFmt = (n, cur = 'EUR', digits) => n == null ? '–' : n.toLocaleString('de-DE', {style: cur ? 'currency' : 'decimal', currency: cur || undefined, minimumFractionDigits: digits ?? (n < 1 ? 4 : 2), maximumFractionDigits: digits ?? (n < 1 ? 4 : 2)});
@@ -263,11 +272,12 @@ async function sportGet(tab) {
 async function drawSport(tab) {
   const box = $('boardList'), li = LEAGUES.indexOf(sportLeague());
   const leagues = `<div class="chart-tabs league-tabs">${LEAGUES.map((l, i) => `<button type="button" data-league="${i}" aria-pressed="${i === li}">${esc(l[0])}</button>`).join('')}</div>`;
-  box.innerHTML = leagues + '<p class="hint">Ich hole die Daten …</p>';
+  const bar = sportSubBar('fussball'), still = () => boardTab === 'fussball' && sportSub('fussball') === tab;
+  box.innerHTML = bar + leagues + '<p class="hint">Ich hole die Daten …</p>';
   let d;
   try { d = await sportGet(tab); }
-  catch (err) { if (tab === boardTab) { box.innerHTML = leagues + `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; $('boardSource').textContent = ''; } return; }
-  if (tab !== boardTab) return;
+  catch (err) { if (still()) { box.innerHTML = bar + leagues + `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; $('boardSource').textContent = ''; } return; }
+  if (!still()) return;
   const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '';
   let html;
   if (tab === 'next') {
@@ -284,13 +294,37 @@ async function drawSport(tab) {
     html = rows.length ? `<table class="league-table"><thead><tr><th>#</th><th>Mannschaft</th><th>Sp.</th><th>Diff.</th><th>Pkt.</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.rank}</td><td>${logo(r.logo)}${esc(r.team)}</td><td>${r.played}</td><td>${r.diff > 0 ? '+' : ''}${r.diff}</td><td><b>${r.points}</b></td></tr>`).join('')}</tbody></table>`
       : '<p class="hint">Für diese Liga gibt es gerade keine Tabelle.</p>';
   }
-  box.innerHTML = leagues + (d.warn ? `<p class="hint">⚠️ ${esc(d.warn)}.</p>` : '') + html;
+  box.innerHTML = bar + leagues + (d.warn ? `<p class="hint">⚠️ ${esc(d.warn)}.</p>` : '') + html;
   $('boardSource').textContent = `Quelle: ${d.src}`;
 }
 $('boardWin').addEventListener('click', e => { const b = e.target.closest('[data-league]'); if (b) { store.set('sportLeague', +b.dataset.league); drawBoard(boardTab); } });
+$('boardWin').addEventListener('click', e => { const b = e.target.closest('[data-sportsub]'); if (!b) return; const [g, k] = b.dataset.sportsub.split('|'); store.set('sg:' + g, k); drawBoard(g); });
+// Nachrichten-Liste (für Gruppen-Reiter mit Leiste darüber)
+// Leiste über einer Nachrichten-Liste steht außerhalb des Kartenrasters (sonst wird sie so hoch wie eine Karte)
+function boardSubBar(html) {
+  let el = $('boardSub');
+  if (!el) { el = Object.assign(document.createElement('div'), {id: 'boardSub'}); $('boardList').before(el); }
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+async function drawNewsList(key, pre = '', still = () => true) {
+  const list = await boardNews(key);
+  if (!still()) return;
+  boardSubBar(pre);
+  $('boardList').innerHTML = (list.length ? list.slice(0, 30).map(n => `<a class="news-item" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">
+    <img src="${esc(n.img || feedPic(key.replace(/^ts:/, '')))}" alt="" loading="lazy" referrerpolicy="no-referrer">
+    <span><small>${esc(n.top)}${n.top ? ' · ' : ''}${newsTime(n.date)}</small><b>${esc(n.title)}</b>${n.text ? `<span>${esc(n.text)}</span>` : ''}</span></a>`).join('')
+    : '<p class="hint">Hier gibt es gerade keine Meldungen.</p>');
+  $('boardSource').textContent = `Quelle: ${key.startsWith('ts:') ? 'tagesschau.de (ARD)' : boardFrom || BOARD_NAMES[key]}. Tippe auf eine Meldung, um sie dort zu lesen.`;
+}
 const moneyStand = iso => iso ? `Stand: ${newsTime(iso)}` : '';
 async function drawBoard(tab = boardTab) {
+  if (boardKind === 'sport' && SPORT_OF[tab]) {   // alte Reiter-Namen (Übersicht, Chat) in ihre Gruppe
+    if (tab === 'f1') store.set('f1Sub', 'news'); else store.set('sg:' + SPORT_OF[tab], tab);
+    tab = SPORT_OF[tab];
+  }
   boardTab = tab; boardFor[boardKind] = tab;
+  boardSubBar('');
   document.querySelectorAll('[data-board]').forEach(b => b.setAttribute('aria-pressed', b.dataset.board === tab));
   const box = $('boardList'), note = $('boardSource');
   box.innerHTML = '<p class="hint">Ich hole die Daten …</p>';
@@ -302,8 +336,16 @@ async function drawBoard(tab = boardTab) {
       $('boardSearch').placeholder = 'Stadt oder Event suchen (z. B. München, Konzert, Weihnachtsmarkt)';
       await drawEvents(tab);
       if (tab !== boardTab) return;
-    } else if (tab === 'results' || tab === 'next' || tab === 'table') await drawSport(tab);
-    else if (tab === 'formel1') await drawF1();
+    } else if (tab === 'formel1') await drawF1();
+    else if (SPORT_GROUPS[tab]) {
+      $('boardSearchRow').hidden = true;
+      const sub = sportSub(tab);
+      if (sub === 'results' || sub === 'next' || sub === 'table') await drawSport(sub);
+      else {
+        try { await drawNewsList(sub, sportSubBar(tab), () => boardTab === tab && sportSub(tab) === sub); }
+        catch (err) { box.innerHTML = sportSubBar(tab) + `<p class="hint">Das ging nicht: ${esc(err.message)}. Bist du online?</p>`; }
+      }
+    }
     else if (tab === 'quotes' || tab === 'coins') {
       $('boardSearch').value = marketQuery[tab] || '';
       $('boardSearch').placeholder = tab === 'quotes' ? 'Aktie, Index oder ETF suchen (z. B. Apple, BMW, MSCI World)' : 'Coin suchen (z. B. Solana, Dogecoin, Pepe)';

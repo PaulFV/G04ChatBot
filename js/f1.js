@@ -1,6 +1,6 @@
 /* G04ChatBot – Formel 1 im Sport-Fenster: nächstes Rennen, WM-Stand Fahrer und Teams, letztes Rennen, Rennkalender.
    Daten holt die GitHub Action alle 30 Minuten von Jolpica (Nachfolger von Ergast) in news.json (f1). */
-const F1_SUBS = [['next', '🏁 Nächstes Rennen'], ['drivers', '👤 Fahrer-WM'], ['teams', '🏎️ Team-WM'], ['last', '🏆 Letztes Rennen'], ['cal', '📅 Kalender']];
+const F1_SUBS = [['next', '🏁 Nächstes Rennen'], ['drivers', '👤 Fahrer-WM'], ['teams', '🏎️ Team-WM'], ['last', '🏆 Letztes Rennen'], ['cal', '📅 Kalender'], ['news', '📰 F1-News']];
 const f1Sub = () => store.get('f1Sub', 'next');
 async function f1Data() {
   const f1 = (await moneyData()).f1;
@@ -27,7 +27,8 @@ function f1Until(iso) {
 const f1Table = (head, rows) => `<table class="league-table f1-table"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 async function drawF1() {
   const box = $('boardList'), sub = f1Sub();
-  const tabs = `<div class="chart-tabs league-tabs">${F1_SUBS.map(([k, n]) => `<button type="button" data-f1sub="${k}" aria-pressed="${k === sub}">${n}</button>`).join('')}</div>`;
+  const tabs = `<div class="chart-tabs f1-subs">${F1_SUBS.map(([k, n]) => `<button type="button" data-f1sub="${k}" aria-pressed="${k === sub}">${n}</button>`).join('')}</div>`;
+  if (sub === 'news') return drawNewsList('f1', tabs, () => boardTab === 'formel1' && f1Sub() === 'news').catch(err => { box.innerHTML = tabs + `<p class="hint">Das ging nicht: ${esc(err.message)}.</p>`; });
   let f1;
   try { f1 = await f1Data(); } catch (err) { box.innerHTML = tabs + `<p class="hint">Das ging nicht: ${esc(err.message)}.</p>`; return; }
   if (boardTab !== 'formel1') return;
