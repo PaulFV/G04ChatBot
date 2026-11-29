@@ -33,6 +33,7 @@ async function drawDash(kind) {
     const boxes = [
       table?.rows?.length ? dashBox('📊', 'Tabelle ' + league, `<table class="dtable">${table.rows.slice(0, 10).map(r => `<tr><td>${r.rank}</td><td>${esc(r.team)}</td><td>${r.played}</td><td><b>${r.points}</b></td></tr>`).join('')}</table>`, 'table', 'Ganze Tabelle', 3) : '',
       next?.games?.length ? dashBox('📅', 'Nächste Spiele', next.games.slice(0, 6).map(g => `<div class="dgame"><small>${sportDay(g.date)}, ${new Date(g.date).toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})}</small><span>${esc(g.home)} – ${esc(g.away)}</span></div>`).join(''), 'next', 'Alle', 3) : '',
+      typeof f1DashBox === 'function' ? await f1DashBox() : '',
       res?.games?.length ? dashBox('🏆', 'Ergebnisse', res.games.filter(g => g.hs != null && g.hs !== '').slice(0, 6).map(g => `<div class="dgame"><span>${esc(g.home)}</span><b>${esc(g.hs)}:${esc(g.as)}</b><span>${esc(g.away)}</span></div>`).join(''), 'results', 'Alle', 2) : '',
     ].filter(Boolean);
     const cards = [...news1, ...news2].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 14).map((n, i) => dashCard(n, i === 0, 'sport'));

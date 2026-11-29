@@ -513,3 +513,16 @@ html.calling #robotSay{display:none!important}
   .dcard b{font-size:17px}.dcard em{font-size:14px}
   .event .ev-main b{font-size:16.5px}
 }
+/* Formel 1 */
+.f1-next{display:grid;gap:6px;padding:18px 20px;border-radius:18px;margin-bottom:6px;color:#fff;background:linear-gradient(135deg,rgba(225,6,0,.55),rgba(20,24,60,.85));border:1px solid rgba(255,120,120,.35)}
+.f1-next small{color:#ffd0d0;font-size:13px}.f1-next b{font-size:24px;line-height:1.2}.f1-next span{font-size:15px;color:#e6ebff}
+.f1-next .f1-go{font-size:17px;color:#fff}.f1-next em{font-style:normal;color:#ffd35a;font-weight:700}
+.f1-table td:nth-child(2){white-space:normal}
+.f1-cal{display:grid;gap:6px}
+.f1-race{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;background:rgba(8,12,28,.45);border:1px solid rgba(124,156,255,.2)}
+.f1-race em{font-style:normal;flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e10600;font-weight:800;font-size:13px}
+.f1-race>span{display:grid;flex:1;min-width:0}.f1-race b{font-size:15px}.f1-race small{font-size:12.5px;color:#c6cfe6}
+.f1-race>small{flex:none;text-align:right}
+.f1-race.done{opacity:.55}.f1-race.done em{background:#555}
+.f1-race.now{border-color:#ffd35a;box-shadow:0 0 0 1px #ffd35a inset}
+@media(min-width:600px){.f1-next b{font-size:32px}.f1-race b{font-size:17px}}

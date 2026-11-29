@@ -4,11 +4,11 @@
    Krypto: Kurse live von CoinGecko (sonst aus news.json), Krypto-Nachrichten.
    Keine Anlageberatung: Rotor zeigt nur Kurse und Nachrichten. */
 const BOARDS = {
-  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['sport1', 'Mehr Sport']]},
+  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['formel1', '🏎️ Formel 1'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['f1', '🏁 F1-News'], ['sport1', 'Mehr Sport']]},
   stocks: {title: '📈 Aktien', tabs: [['quotes', '📈 Kurse'], ['boerse', '📰 Börse'], ['ts:wirtschaft', 'Wirtschaft']]},
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
-const BOARD_NAMES = {kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
+const BOARD_NAMES = {f1: 'Formel-1-News', kicker: 'kicker', sportschau: 'Sportschau', sport1: 'Mehr Sport', boerse: 'Börse', krypto: 'Krypto'};
 let boardKind = 'sport', boardTab = 'ts:sport', boardFrom = '';
 const boardFor = {};   // zuletzt gewählte Rubrik je Kachel
 const moneyFmt = (n, cur = 'EUR', digits) => n == null ? '–' : n.toLocaleString('de-DE', {style: cur ? 'currency' : 'decimal', currency: cur || undefined, minimumFractionDigits: digits ?? (n < 1 ? 4 : 2), maximumFractionDigits: digits ?? (n < 1 ? 4 : 2)});
@@ -303,6 +303,7 @@ async function drawBoard(tab = boardTab) {
       await drawEvents(tab);
       if (tab !== boardTab) return;
     } else if (tab === 'results' || tab === 'next' || tab === 'table') await drawSport(tab);
+    else if (tab === 'formel1') await drawF1();
     else if (tab === 'quotes' || tab === 'coins') {
       $('boardSearch').value = marketQuery[tab] || '';
       $('boardSearch').placeholder = tab === 'quotes' ? 'Aktie, Index oder ETF suchen (z. B. Apple, BMW, MSCI World)' : 'Coin suchen (z. B. Solana, Dogecoin, Pepe)';

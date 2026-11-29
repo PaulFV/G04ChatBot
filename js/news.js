@@ -23,7 +23,7 @@ const newsCache = {};
 const newsUrl = tab => tab === 'top' ? NEWS_API + 'homepage/'
   : tab === 'region' ? `${NEWS_API}news/?regions=${newsRegion()}` : `${NEWS_API}news/?ressort=${tab}`;
 // Quellen ohne Bilder im Feed (kicker, transfermarkt): ein passendes Bild aus der App
-const feedPic = key => 'icons/tiles/' + ({kicker: 'sport', sportschau: 'sport', sport1: 'sport', sport: 'sport', boerse: 'aktien', wirtschaft: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
+const feedPic = key => 'icons/tiles/' + ({f1: 'sport', kicker: 'sport', sportschau: 'sport', sport1: 'sport', sport: 'sport', boerse: 'aktien', wirtschaft: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
 async function newsFeed(key) {
   const hit = newsCache.feeds;
   let data = hit && Date.now() - hit.at < NEWS_KEEP_MS ? hit.data : null;
