@@ -137,8 +137,15 @@ for (const lg of LEAGUES) {
       const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
       return {home: deName(h?.team?.shortDisplayName || h?.team?.displayName), away: deName(a?.team?.shortDisplayName || a?.team?.displayName), hs: h?.score, as: a?.score, date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
     }).filter(g => g.home && g.away).sort((x, y) => (y.date || '').localeCompare(x.date || '')).slice(0, 20);
-    out.football[lg] = {table, games};
-    console.log(`Fußball ${lg}: Tabelle ${table.length}, Ergebnisse ${games.length}`);
+    const ahead = Array.from({length: 14}, (_, i) => ymd(new Date(+now + i * 864e5)));
+    const nextEvs = (await Promise.all(ahead.map(d => espn(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard?dates=${d}`).catch(() => ({}))))).flatMap(sb => sb.events || []);
+    const seen = new Set();
+    const next = nextEvs.filter(e => e.status?.type?.state === 'pre' && !seen.has(e.id) && seen.add(e.id)).map(e => {
+      const c = e.competitions?.[0]?.competitors || [], h = c.find(x => x.homeAway === 'home') || c[0], a = c.find(x => x.homeAway === 'away') || c[1];
+      return {home: deName(h?.team?.shortDisplayName || h?.team?.displayName), away: deName(a?.team?.shortDisplayName || a?.team?.displayName), date: e.date, hl: h?.team?.logo || '', al: a?.team?.logo || ''};
+    }).filter(g => g.home && g.away).sort((x, y) => (x.date || '').localeCompare(y.date || '')).slice(0, 20);
+    out.football[lg] = {table, games, next};
+    console.log(`Fußball ${lg}: Tabelle ${table.length}, Ergebnisse ${games.length}, nächste Spiele ${next.length}`);
   } catch (err) { console.log(`Fußball ${lg}: geht nicht (${err.message})`); }
 }
 

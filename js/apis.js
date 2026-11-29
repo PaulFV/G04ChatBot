@@ -143,6 +143,23 @@ async function sportResults(noKey) {
   const d = await apiGet(`https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=${tsdb}`);
   return {src: 'TheSportsDB', games: (d.events || []).map(e => ({home: e.strHomeTeam, away: e.strAwayTeam, hs: e.intHomeScore, as: e.intAwayScore, date: e.strTimestamp || e.dateEvent, hl: e.strHomeTeamBadge, al: e.strAwayTeamBadge}))};
 }
+// nächste Spiele: {games: [{home, away, date, hl, al}], src}
+async function sportNext(noKey) {
+  const [, tsdb, af, fd] = sportLeague(), a = noKey ? null : apiSport(), y = sportSeason();
+  if (a?.prov === 'af') {
+    const d = await apiGet(`https://v3.football.api-sports.io/fixtures?league=${af}&season=${y}&next=15`, {'x-apisports-key': a.key});
+    if (d.errors && Object.keys(d.errors).length) throw new Error(Object.values(d.errors)[0]);
+    return {src: 'API-Football', games: (d.response || []).map(f => ({home: f.teams.home.name, away: f.teams.away.name, date: f.fixture.date, hl: f.teams.home.logo, al: f.teams.away.logo}))};
+  }
+  if (a?.prov === 'fd') {
+    const d = await apiGet(`https://api.football-data.org/v4/competitions/${fd}/matches?status=SCHEDULED,TIMED`, {'X-Auth-Token': a.key});
+    return {src: 'football-data.org', games: (d.matches || []).slice(0, 15).map(m => ({home: m.homeTeam.shortName || m.homeTeam.name, away: m.awayTeam.shortName || m.awayTeam.name, date: m.utcDate, hl: m.homeTeam.crest, al: m.awayTeam.crest}))};
+  }
+  const saved = await sportSaved('next');
+  if (saved) return {src: 'ESPN, etwa alle 30 Minuten neu', games: saved};
+  const d = await apiGet(`https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=${tsdb}`);
+  return {src: 'TheSportsDB', games: (d.events || []).map(e => ({home: e.strHomeTeam, away: e.strAwayTeam, date: e.strTimestamp || e.dateEvent, hl: e.strHomeTeamBadge, al: e.strAwayTeamBadge}))};
+}
 // Ergebnis: {rows: [{rank, team, logo, played, diff, points}], src}
 async function sportTable(noKey) {
   const [, tsdb, af, fd] = sportLeague(), a = noKey ? null : apiSport(), y = sportSeason();

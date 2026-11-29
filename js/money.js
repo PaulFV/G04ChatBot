@@ -4,7 +4,7 @@
    Krypto: Kurse live von CoinGecko (sonst aus news.json), Krypto-Nachrichten.
    Keine Anlageberatung: Rotor zeigt nur Kurse und Nachrichten. */
 const BOARDS = {
-  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['table', '📊 Tabelle'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['sport1', 'Mehr Sport']]},
+  sport: {title: '⚽ Sport', tabs: [['results', '🏆 Ergebnisse'], ['next', '📅 Nächste Spiele'], ['table', '📊 Tabelle'], ['ts:sport', 'tagesschau'], ['kicker', 'kicker'], ['sportschau', 'Sportschau'], ['sport1', 'Mehr Sport']]},
   stocks: {title: '📈 Aktien', tabs: [['quotes', '📈 Kurse'], ['boerse', '📰 Börse'], ['ts:wirtschaft', 'Wirtschaft']]},
   crypto: {title: '🪙 Krypto', tabs: [['coins', '🪙 Kurse'], ['krypto', '📰 Krypto-News']]},
 };
@@ -253,7 +253,7 @@ const sportDay = t => { const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(t || '') ? t
 async function sportGet(tab) {
   const a = apiSport(), id = [tab, sportLeague()[0], a?.prov || ''].join('|'), hit = sportCache[id];
   if (hit && Date.now() - hit.at < 300000) return hit.d;
-  const get = tab === 'results' ? sportResults : sportTable;
+  const get = {results: sportResults, next: sportNext}[tab] || sportTable;
   let d;
   try { d = await get(); }
   catch (err) { if (!a) throw err; d = await get(true); d.warn = `${API_SPORT[a.prov].name}: ${err.message}. Darum ohne Schlüssel`; }
@@ -270,7 +270,12 @@ async function drawSport(tab) {
   if (tab !== boardTab) return;
   const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">` : '';
   let html;
-  if (tab === 'results') {
+  if (tab === 'next') {
+    const kick = t => { const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(t || '') ? t : (t || '').replace(' ', 'T') + (t?.length > 10 ? 'Z' : '')); return isNaN(d) ? '–' : d.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'}); };
+    const games = d.games || [];
+    html = games.length ? games.map(g => `<div class="match next"><small>${sportDay(g.date)}</small><span class="team home">${esc(g.home)} ${logo(g.hl)}</span><b class="score">${kick(g.date)}</b><span class="team away">${logo(g.al)} ${esc(g.away)}</span></div>`).join('')
+      : '<p class="hint">Gerade sind keine Spiele angesetzt.</p>';
+  } else if (tab === 'results') {
     const games = (d.games || []).filter(g => g.hs != null && g.hs !== '');
     html = games.length ? games.map(g => `<div class="match"><small>${sportDay(g.date)}</small><span class="team home">${esc(g.home)} ${logo(g.hl)}</span><b class="score">${esc(g.hs)} : ${esc(g.as)}</b><span class="team away">${logo(g.al)} ${esc(g.away)}</span></div>`).join('')
       : '<p class="hint">Gerade gibt es hier keine Ergebnisse.</p>';
@@ -291,7 +296,7 @@ async function drawBoard(tab = boardTab) {
   box.innerHTML = '<p class="hint">Ich hole die Daten …</p>';
   try {
     $('boardSearchRow').hidden = !(tab === 'quotes' || tab === 'coins');
-    if (tab === 'results' || tab === 'table') await drawSport(tab);
+    if (tab === 'results' || tab === 'next' || tab === 'table') await drawSport(tab);
     else if (tab === 'quotes' || tab === 'coins') {
       $('boardSearch').value = marketQuery[tab] || '';
       $('boardSearch').placeholder = tab === 'quotes' ? 'Aktie, Index oder ETF suchen (z. B. Apple, BMW, MSCI World)' : 'Coin suchen (z. B. Solana, Dogecoin, Pepe)';

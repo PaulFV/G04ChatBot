@@ -322,3 +322,46 @@ a.small-btn{display:inline-block;text-decoration:none}
 .league-table td:nth-child(2){font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0;width:60%}
 .league-table td:nth-child(2) img{vertical-align:middle;margin-right:8px}
 @media(max-width:420px){.match .team{font-size:12.5px}.match{padding:8px;gap:2px 6px}.league-table{font-size:12.5px}.league-table td,.league-table th{padding:6px 5px}}
+/* PC: alle Bereiche groß und breit wie das Kino */
+@media(min-width:900px){
+  #chatWin,#settingsWin,#helpWin,#newsWin,#boardWin{padding-left:max(24px,calc((100vw - 1400px) / 2))!important;padding-right:max(24px,calc((100vw - 1400px) / 2))!important}
+  #chatWin .chat-head,#settingsWin .chat-head,#helpWin .chat-head,#kinoWin .chat-head,#newsWin .chat-head,#mapWin .chat-head,#boardWin .chat-head{font-size:24px}
+  .kino-bar button,.kino-bar a,#boardTabs button{font-size:15.5px;padding:9px 15px}
+  /* Nachrichten als große Karten mit Bild */
+  #newsList,#boardList:has(.news-item){grid-template-columns:repeat(auto-fill,minmax(320px,1fr));grid-auto-rows:max-content;gap:16px}
+  .news-item{flex-direction:column;gap:0;padding:0;overflow:hidden;border-radius:16px}
+  .news-item img{flex:none;width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+  .news-item>span{flex:none}
+  .news-item>span{padding:12px 14px 14px;gap:5px}
+  .news-item small{font-size:13.5px}
+  .news-item b{font-size:18.5px;line-height:1.3}
+  .news-item span span{font-size:15px;line-height:1.45}
+  /* Kurse, Krypto, Sport */
+  #boardList{gap:10px}
+  .board-h{font-size:16px;margin-top:14px}
+  .board-search input{font-size:18px;padding:14px 0}
+  .quote-main{padding:15px 18px 15px 0;gap:14px}
+  .quote b,.quote span{font-size:18.5px}
+  .quote em{font-size:16px;min-width:100px;padding:5px 10px}
+  .quote img{width:32px;height:32px}
+  .quote .star{width:56px;font-size:23px}
+  .chart svg{height:300px}
+  .chart-info{font-size:15px}
+  .chart-tabs button{font-size:15px;padding:7px 15px}
+  .match{padding:14px 20px;gap:4px 18px}
+  .match small{font-size:13.5px}
+  .match .team{font-size:18.5px}
+  .match .team img,.league-table img{width:30px;height:30px}
+  .match .score{font-size:22px;padding:5px 16px}
+  .league-table{font-size:18px;border-spacing:0 5px}
+  .league-table th{font-size:14.5px}
+  .league-table td{padding:11px 14px}
+  /* Chat: größere Schrift, Eingabe schmal in der Höhe, über die ganze Breite, nicht ganz unten */
+  .chat-msg{font-size:17.5px;line-height:1.5;padding:11px 15px;max-width:80%}
+  #chatWin{padding-bottom:max(36px,5vh)!important}
+  #chatForm{gap:10px;margin-top:4px}
+  #chatInput{padding:10px 16px;font-size:18px}
+  #chatForm button{width:50px}
+  #chatChips button{font-size:15px}
+}
+.match.next .score{color:#ffd35a;background:rgba(255,211,90,.12)}
