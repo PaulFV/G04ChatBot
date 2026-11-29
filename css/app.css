@@ -542,3 +542,68 @@ img[src*="/teamlogos/"]{object-fit:contain!important;padding:6% 10%;box-sizing:b
 .app-card span{font-size:.9em;opacity:.85;line-height:1.4}
 .app-card em{margin-top:auto;font-style:normal;font-weight:700;color:#7fd4ff}
 a.app-card:hover{background:rgba(124,156,255,.18)}
+
+/* Petrol und Messing für die Inhaltsflächen der Web-App. */
+:where(.app,.foot,[role="dialog"],#drawer,#callStage){
+  --petrol-base:#101e20;
+  --petrol-panel:#1b3436;
+  --petrol-border:#46615f;
+  --ivory:#f5f1e6;
+  --brass:#ead09b;
+  --cyan:var(--brass);
+  --muted:#b5c7c1;
+  color:var(--ivory);
+}
+
+/* Die transparente Kopfleiste behält ihren bisherigen Hintergrund. */
+body:has(> .bar){
+  background-attachment:fixed,fixed;
+  background-image:
+    linear-gradient(to bottom,transparent calc(var(--bar-h,84px) + 24px),#112527 calc(var(--bar-h,84px) + 68px),#0c1a1c),
+    radial-gradient(120% 80% at 20% 0%,#1d2a55 0%,var(--bg) 55%);
+}
+body:has(> .doc){background-color:#101e20;background-image:linear-gradient(145deg,#1a3435,#101e20 65%)}
+.doc p,.doc li,.foot{color:var(--muted)}
+
+.tiles .tile{
+  --c1:#315859;--c2:#193738;--edge:#294849;--edge2:#10292b;
+  --rim:#80958a;--glow:rgba(156,195,173,.40);color:var(--ivory);
+}
+.tiles .t-chat,.tiles .t-kino,.tiles .t-crypto{--rim:#baaa82}
+
+:is(#chatWin,#helpWin,#settingsWin,#newsWin,#kinoWin,#mapWin,#boardWin){
+  background:radial-gradient(120% 50% at 50% 0%,rgba(54,109,102,.32),transparent 60%),linear-gradient(180deg,#172d2f,#0e1b1d)!important;
+  color:var(--ivory);border-color:var(--petrol-border);
+}
+.chat-head{color:var(--ivory)}
+.chat-head button,#drawerClose{background-color:#284344;border-color:#526c65}
+.chat-msg.bot{background:#254344}
+.chat-msg.me,#chatForm button[type="submit"],.drawer-actions #settingsBtn{
+  background:linear-gradient(180deg,#edd7a9,#c8aa76);color:#182624;border-color:#ebd4a5;
+}
+#chatForm .mic:not(.on){background:linear-gradient(180deg,#345451,#203a3a)}
+#chatInput,.map-form input,.board-search,.set-row select,.own-new input,.own-answer input,.own-answer textarea{
+  background-color:var(--petrol-base);border-color:var(--petrol-border);color:var(--ivory);
+}
+#chatChips button,.chip-row .chip-arrow,.kino-bar button,.kino-bar a,.chart-tabs button,
+.map-form button,.small-btn:not(.danger),.own-new button,.own-answer button{
+  border-color:var(--petrol-border);color:var(--brass);background-color:#233d3e;
+}
+.kino-bar button[aria-pressed=true],.chart-tabs button[aria-pressed=true]{
+  color:#182624;border-color:#ddc491;background:linear-gradient(180deg,#eddbb3,#c8ac7b);
+}
+.set-group,.dbox{border-color:var(--petrol-border);background:linear-gradient(180deg,#213b3b,#192e30)}
+.switch,.news-item,.quote,.event,.match,.dcard,.app-card,.chart-box,.league-table,.f1-race,.how li{
+  background-color:var(--petrol-panel);border-color:var(--petrol-border);color:var(--ivory);
+}
+.app-card em,.app-card:hover em,.doc .back,.drawer-brand b{color:var(--brass)}
+a.app-card:hover,.drawer-item:hover,.drawer-item:focus-visible{background:#315350}
+.switch i{background-color:#495c5c}
+.switch[aria-pressed=true] i{background:linear-gradient(180deg,#7ba58a,#527c69)}
+.f1-next{background:linear-gradient(135deg,#315856,#173235);border-color:var(--petrol-border)}
+.f1-next small,.f1-next span,.f1-race small,.news-item span span,.dcard em{color:#cfdbd3}
+.ev-badge{background:linear-gradient(180deg,#366761,#264643)}
+#drawer{background:linear-gradient(180deg,#1e3738,#101d1f);border-color:#49625e}
+.drawer-item,.drawer-actions button,.drawer-link{color:var(--ivory)}
+.drawer-actions button,.drawer-link{background-color:#223b3b;border-color:#465f5e}
+#callStage,#callStage[data-state=talk]{background:radial-gradient(circle at 50% 42%,#376862,transparent 58%),linear-gradient(180deg,#132829,#0d1b1c)}

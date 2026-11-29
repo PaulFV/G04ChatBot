@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs>
-<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a3d"/><stop offset=".55" stop-color="#c8283a"/><stop offset="1" stop-color="#3b0a18"/></linearGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#799578"/><stop offset=".55" stop-color="#426853"/><stop offset="1" stop-color="#1d3630"/></linearGradient>
 <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36c46a"/><stop offset="1" stop-color="#11602f"/></linearGradient>
 <radialGradient id="ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e6e9f2"/><stop offset="1" stop-color="#9aa3b8"/></radialGradient>
 <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c98a12"/><stop offset=".45" stop-color="#ffe17a"/><stop offset="1" stop-color="#b87708"/></linearGradient>
