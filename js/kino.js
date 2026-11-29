@@ -1,6 +1,6 @@
 /* G04ChatBot – Kino: zeigt kino.de in einem eigenen Fenster (wie im G04TradingBot).
    kino.de wird erst geladen, wenn das Fenster aufgeht. Abschaltbar in den Einstellungen. */
-const KINO_PAGES = {films: 'https://www.kino.de/filme/aktuell/', times: 'https://www.kino.de/kinoprogramm/'};
+const KINO_PAGES = {films: 'https://www.kino.de/filme/aktuell/', times: 'https://www.kino.de/kinoprogramm/', soon: 'https://www.kino.de/kinostarts/'};
 const rotorKinoOn = () => rotorSettings().kino !== false;   // auch an, wenn eine ältere rotor.js noch im Zwischenspeicher liegt
 let kinoPageNow = 'films';
 
@@ -27,13 +27,15 @@ function showKino(open, page = null) {
 }
 
 // Chat: „Was läuft im Kino?“, „Kinoprogramm“, „Welche Filme laufen gerade?“
-const CHAT_KINO = /(^| )kino|kinofilm|kinoprogramm|kinostart|kinocharts|(welche|was fuer|neue) filme( (laufen|gibt es|kommen))?( gerade| jetzt| zurzeit| aktuell| neu)?$|was laeuft( gerade| jetzt| zurzeit| aktuell| heute)? (fuer filme|an filmen)|filme? laeuft( gerade| jetzt)?$/;
+const CHAT_KINO = /(^| )kino|kinofilm|kinoprogramm|kinostart|kinocharts|demnaechst im kino|bald im kino|neue kinofilme|(welche|was fuer|neue) filme( (laufen|gibt es|kommen))?( gerade| jetzt| zurzeit| aktuell| neu)?$|was laeuft( gerade| jetzt| zurzeit| aktuell| heute)? (fuer filme|an filmen)|filme? laeuft( gerade| jetzt)?$/;
 const KINO_TIMES = /programm|spielzeit|vorstellung|wann laeuft|uhrzeit|in meiner (stadt|naehe)/;
+const KINO_SOON = /demnaechst|bald|kinostart|neustart|kommende|kommen (bald|demnaechst)|naechste woche/;
 function kinoAnswer(core) {
   if (!CHAT_KINO.test(core) || /^(was|wer) (ist|sind|war|bedeutet) /.test(core)) return null;
   if (!rotorKinoOn()) return 'Das Kino ist gerade ausgeschaltet. In den ⚙️ Einstellungen unter „Kino“ kannst du es wieder anmachen.';
-  const page = KINO_TIMES.test(core) ? 'times' : 'films';
+  const page = KINO_SOON.test(core) ? 'soon' : KINO_TIMES.test(core) ? 'times' : 'films';
   chatThen = () => showKino(true, page);
+  if (page === 'soon') return 'Ich öffne dir „Demnächst im Kino“ von kino.de: die nächsten Kinostarts mit Bildern.';
   return page === 'times'
     ? 'Ich öffne dir das Kinoprogramm von kino.de. Dort suchst du deine Stadt und siehst die Spielzeiten.'
     : 'Ich öffne dir kino.de mit den Filmen, die gerade im Kino laufen, mit Bildern. Viel Spaß beim Aussuchen.';
