@@ -1,0 +1,6 @@
+/* Android: Fenster ist so groß wie Rotor (klein), mit Blase etwas größer, für Menü und Mega/Super der ganze Bildschirm */
+html,body{font-family:system-ui,"Roboto",sans-serif}
+#robotSay{max-width:300px}
+html[data-size=menu] body{background:rgba(5,8,20,.35)!important}
+html[data-size=menu] #rotorMenu{left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);max-height:86vh;width:min(92vw,380px)}
+html[data-size=big] #rotorDock{right:50%;bottom:30%;transform:translateX(50%)}

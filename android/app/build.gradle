@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'de.paulfv.g04rotor'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'de.paulfv.g04rotor'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    // Schlüssel zum Unterschreiben: im Bau aus einem GitHub-Geheimnis, sonst der Debug-Schlüssel
+    signingConfigs {
+        release {
+            def ks = System.getenv('ROTOR_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('ROTOR_KEY_PASS')
+                keyAlias 'rotor'
+                keyPassword System.getenv('ROTOR_KEY_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('ROTOR_KEYSTORE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
