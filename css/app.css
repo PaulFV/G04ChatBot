@@ -123,7 +123,7 @@ button,input,select,textarea{font:inherit}
 .news-item small{font-size:11.5px;color:var(--cyan)}
 .news-item b{font-size:14px;line-height:1.3}
 .news-item span span{font-size:12.5px;color:#c6cfe6;line-height:1.35}
-@media(max-width:600px){.news-item img{width:84px;height:48px}}
+
 @media(max-width:600px){#helpWin{right:10px;left:10px;width:auto;bottom:10px;height:calc(100dvh - 90px)}
   #kinoWin,#newsWin,#mapWin,#boardWin{right:6px;left:6px;width:auto;bottom:6px;padding:8px;height:calc(100vh - 76px);height:calc(100dvh - 76px)}
   #chatWin,#settingsWin{right:10px;left:10px;width:auto;bottom:10px;height:calc(100vh - 90px);height:calc(100dvh - 90px)}}
@@ -323,7 +323,7 @@ a.small-btn{display:inline-block;text-decoration:none}
 .league-table td:nth-child(2) img{vertical-align:middle;margin-right:8px}
 @media(max-width:420px){.match .team{font-size:12.5px}.match{padding:8px;gap:2px 6px}.league-table{font-size:12.5px}.league-table td,.league-table th{padding:6px 5px}}
 /* PC: alle Bereiche groß und breit wie das Kino */
-@media(min-width:900px){
+@media(min-width:600px){
   #chatWin,#settingsWin,#helpWin,#newsWin,#boardWin{padding-left:max(24px,calc((100vw - 1400px) / 2))!important;padding-right:max(24px,calc((100vw - 1400px) / 2))!important}
   #chatWin .chat-head,#settingsWin .chat-head,#helpWin .chat-head,#kinoWin .chat-head,#newsWin .chat-head,#mapWin .chat-head,#boardWin .chat-head{font-size:24px}
   .kino-bar button,.kino-bar a,#boardTabs button{font-size:15.5px;padding:9px 15px}
@@ -365,7 +365,7 @@ a.small-btn{display:inline-block;text-decoration:none}
   #chatChips button{font-size:15px}
 }
 .match.next .score{color:#ffd35a;background:rgba(255,211,90,.12)}
-@media(min-width:900px){#boardWin .hint,#newsWin .hint,#boardSource,#newsWin .board-src,#chatWin .hint{font-size:15px}}
+@media(min-width:600px){#boardWin .hint,#newsWin .hint,#boardSource,#newsWin .board-src,#chatWin .hint{font-size:15px}}
 /* Events */
 .event{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-radius:12px;background:rgba(8,12,28,.45);border:1px solid rgba(124,156,255,.2);color:#fff;text-decoration:none}
 a.event:hover{border-color:var(--cyan)}
@@ -380,7 +380,7 @@ a.event:hover{border-color:var(--cyan)}
 .ev-map{flex:none;border:0;background:rgba(94,225,240,.12);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
 .event.tm img{flex:none;width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
 @media(max-width:600px){.event.tm img{width:84px}}
-@media(min-width:900px){
+@media(min-width:600px){
   #boardList:has(.event){grid-template-columns:repeat(auto-fill,minmax(520px,1fr));grid-auto-rows:max-content;gap:12px}
   #boardList:has(.event)>.board-h,#boardList:has(.event)>.chart-tabs,#boardList:has(.event)>.hint{grid-column:1/-1}
   .event{padding:14px 16px;gap:16px}
@@ -420,7 +420,7 @@ a.event:hover{border-color:var(--cyan)}
 .dgame:last-child{border-bottom:0}
 .dgame small{width:100%;font-size:11.5px;color:var(--cyan)}
 .dgame b{color:var(--cyan);font-variant-numeric:tabular-nums}
-@media(min-width:900px){
+@media(min-width:600px){
   .dash{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));grid-auto-rows:170px;grid-auto-flow:dense;gap:16px}
   .dcard{grid-row:span 2}
   .dcard img{flex:1 1 auto;min-height:0;aspect-ratio:auto}
@@ -501,3 +501,15 @@ html.calling #robotSay{display:none!important}
 #callStage[data-state=talk]{background:radial-gradient(circle at 50% 42%,rgba(80,220,255,.42),transparent 58%),linear-gradient(180deg,rgba(6,10,28,.96),rgba(10,16,44,.97))}
 #callStage[data-state=hear]::after{content:'';position:absolute;left:50%;top:44%;width:min(70vw,330px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid rgba(120,200,255,.35);animation:callPulse 2s ease-out infinite;pointer-events:none}
 @keyframes callPulse{from{scale:.75;opacity:.9}to{scale:1.15;opacity:0}}
+/* Handy: Nachrichten als Karten mit großem Bild, größere Schrift */
+@media(max-width:599px){
+  #newsList,#boardList:has(.news-item){gap:12px;grid-auto-rows:max-content}
+  .news-item>span,.news-item img{flex:none}
+  .news-item{flex-direction:column;gap:0;padding:0;overflow:hidden;border-radius:16px}
+  .news-item img{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+  .news-item>span{padding:10px 13px 13px;gap:4px}
+  .news-item small{font-size:12.5px}.news-item b{font-size:17.5px;line-height:1.3}.news-item span span{font-size:14.5px;line-height:1.45}
+  .chat-msg{font-size:16px;line-height:1.45}
+  .dcard b{font-size:17px}.dcard em{font-size:14px}
+  .event .ev-main b{font-size:16.5px}
+}

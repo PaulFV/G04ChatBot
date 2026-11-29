@@ -210,7 +210,13 @@ async function wikiSmart(question) {
 chatExtraSources.push(async question => {
   if (!rotorWikiOn()) return null;
   const clean = chatNorm(question);
-  if (CHAT_FACT.test(clean)) return await nextFact(null, true) || 'Gerade habe ich keine neue Info. Versuch es gleich noch einmal.';
+  if (CHAT_FACT.test(clean)) {
+    const fact = await nextFact(null, true).catch(() => null);
+    if (fact) return fact;
+    // ohne Netz: eine feste Tatsache aus facts.js
+    if (typeof FACTS !== 'undefined' && FACTS.length) return 'Wusstest du? ' + FACTS[Math.floor(Math.random() * FACTS.length)][1];
+    return 'Gerade habe ich keine neue Info. Versuch es gleich noch einmal.';
+  }
   // Sachfrage mit Zahl: nur ein Satz, der wirklich passt
   if (WIKI_QTY.some(([re]) => re.test(clean))) {
     const smart = await wikiSmart(question).catch(() => null);
