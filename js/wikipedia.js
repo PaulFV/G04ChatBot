@@ -162,11 +162,62 @@ async function wikiLookup(topic) {
   const more = page.type === 'disambiguation' ? `\n\n„${title}“ hat mehrere Bedeutungen. Frag genauer, z. B. „Was ist ${title} (…)?“` : '';
   return `${text}${more}\n\nQuelle: Wikipedia, „${title}“`;
 }
+/* Sachfragen mit Zahl („Entfernung Erde Sonne“, „Wie hoch ist …“): den Satz suchen, der die Dinge aus der Frage UND eine Zahl enthält.
+   Findet sich kein passender Satz, kommt keine Antwort (lieber „weiß ich nicht“ als etwas Falsches). */
+const WIKI_QTY = [
+  [/(entfernung|entfernt|abstand|wie weit|distanz)/, ['entfernung', 'entfernt', 'abstand', 'distanz', 'kilometer', 'km', 'astronomische einheit', 'lichtjahr']],
+  [/(wie (gross|breit)|durchmesser|groesse|flaeche)/, ['durchmesser', 'groß', 'größe', 'fläche', 'radius', 'quadratkilometer', 'km²', 'kilometer', 'meter']],
+  [/(wie hoch|hoehe)/, ['höhe', 'hoch', 'meter', 'm ü']],
+  [/(wie tief|tiefe)/, ['tiefe', 'tief', 'meter']],
+  [/(wie lang|laenge)/, ['länge', 'lang', 'kilometer', 'meter']],
+  [/(wie alt|alter|wann (wurde|ist|war|entstand|gegruendet|geboren))/, ['alter', 'alt', 'jahre', 'gegründet', 'geboren', 'entstand', 'erbaut', 'jahr']],
+  [/(wie schnell|geschwindigkeit)/, ['geschwindigkeit', 'schnell', 'km/h', 'stundenkilometer', 'm/s', 'kilometer pro']],
+  [/(wie schwer|gewicht|masse)/, ['masse', 'gewicht', 'schwer', 'kilogramm', 'tonnen', 'kg']],
+  [/(wie viele|wieviele|anzahl|einwohner)/, ['einwohner', 'anzahl', 'etwa', 'rund', 'millionen']],
+  [/(wie (heiss|warm|kalt)|temperatur)/, ['temperatur', 'grad', '°c', 'kelvin']],
+];
+const WIKI_QWORDS = new Set(['entfernung', 'entfernt', 'abstand', 'distanz', 'weit', 'gross', 'breit', 'durchmesser', 'groesse', 'flaeche', 'hoch', 'hoehe', 'tief', 'tiefe', 'lang', 'laenge', 'alt', 'alter', 'schnell', 'geschwindigkeit', 'schwer', 'gewicht', 'masse', 'viele', 'wieviele', 'anzahl', 'einwohner', 'heiss', 'warm', 'kalt', 'temperatur', 'zwischen', 'gegruendet', 'geboren', 'entstand', 'wurde']);
+const wikiStem = w => w.slice(0, Math.max(4, w.length - 2));
+async function wikiSmart(question) {
+  const core = chatNorm(question), cue = WIKI_QTY.find(([re]) => re.test(core));
+  if (!cue) return null;
+  const things = core.split(' ').filter(w => w.length >= 3 && !WIKI_STOP.has(w) && !WIKI_QWORDS.has(w));
+  if (!things.length || things.length > 5) return null;
+  const rawThings = question.replace(/[?!.,;:„“"]/g, ' ').split(/\s+/).filter(w => things.includes(chatNorm(w)));
+  const search = q => wikiGet('https://de.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srprop=&format=json&origin=*&srsearch=' + encodeURIComponent(q)).then(d => (d?.query?.search || []).map(x => x.title)).catch(() => []);
+  const lists = await Promise.all([search(rawThings.join(' ') + ' ' + cue[1][0]), ...rawThings.slice(0, 3).map(t => search(t))]);
+  const titles = [...new Set([...lists[0], ...lists.slice(1).map(l => l[0]).filter(Boolean)])].slice(0, 5);
+  const pages = await Promise.all(titles.map(t => wikiGet('https://de.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(t))
+    .then(d => ({title: t, text: Object.values(d.query.pages)[0]?.extract || ''})).catch(() => null)));
+  let best = null, score = 0;
+  for (const page of pages.filter(Boolean)) {
+    const inTitle = chatNorm(page.title);
+    for (const raw of wikiSentences(page.text)) {
+      const sen = wikiClean(raw);
+      if (sen.length < 30 || sen.length > 360 || !/\d/.test(sen)) continue;
+      const low = sen.toLowerCase(), norm = chatNorm(sen);
+      const hits = things.filter(t => norm.includes(wikiStem(t)) || inTitle.includes(wikiStem(t))).length;
+      const inSentence = things.filter(t => norm.includes(wikiStem(t))).length;
+      const cues = cue[1].filter(c => low.includes(c)).length;
+      if (hits < things.length || !cues || (things.length >= 2 && inSentence < things.length - 1)) continue;
+      const s = hits * 3 + inSentence * 2 + cues * 2 - sen.length / 200;
+      if (s > score) { score = s; best = {sen, title: page.title}; }
+    }
+  }
+  return best ? `${best.sen}\n\nQuelle: Wikipedia, „${best.title}“` : null;
+}
 // Andockstelle im Chat: Fakten, Listen-Themen und „Was ist …?“
 chatExtraSources.push(async question => {
   if (!rotorWikiOn()) return null;
   const clean = chatNorm(question);
   if (CHAT_FACT.test(clean)) return await nextFact(null, true) || 'Gerade habe ich keine neue Info. Versuch es gleich noch einmal.';
+  // Sachfrage mit Zahl: nur ein Satz, der wirklich passt
+  if (WIKI_QTY.some(([re]) => re.test(clean))) {
+    const smart = await wikiSmart(question).catch(() => null);
+    if (smart) return smart;
+    const listedQ = factTopic(clean);   // ausgesuchtes Thema nur, wenn der Satz zur Frage passt
+    return listedQ && RB_WIKI.some(x => x === listedQ) && new RegExp(`(^| )(${listedQ[2]})( |$)`).test(clean) && clean.split(' ').filter(w => w.length > 3 && !WIKI_STOP.has(w) && !WIKI_QWORDS.has(w)).length <= 1 ? wikiFact(listedQ).catch(() => null) : null;
+  }
   // erst die ausgesuchten Themen („Wie weit ist der Mond?“), dann die freie Suche
   const listed = factTopic(clean);
   const fact = listed ? await wikiFact(listed).catch(() => null) : null;
@@ -184,6 +235,7 @@ const WIKI_STOP = new Set(('ich du er sie es wir ihr mir mich dir dich uns euch 
   'rotor hallo hey hi frage antwort erklaer erklaere erklaeren erklaert meinst glaubst findest magst wissen weisst').split(' '));
 async function wikiFallback(question) {
   if (!rotorWikiOn()) return null;
+  if (WIKI_QTY.some(([re]) => re.test(chatNorm(question)))) return null;   // Sachfragen mit Zahl hat wikiSmart schon versucht
   const words = chatNorm(question).split(' ').filter(w => w.length >= 3 && !WIKI_STOP.has(w));
   if (!words.length || words.length > 8) return null;
   const raw = question.replace(/[?!.,;:„“"]/g, ' ').split(/\s+/).filter(w => words.includes(chatNorm(w))).join(' ');
@@ -193,7 +245,11 @@ async function wikiFallback(question) {
     if (!title) return null;
     const titleWords = chatNorm(title).split(' ');
     if (!words.some(w => titleWords.some(t => t.length >= 3 && (t.startsWith(w.slice(0, 5)) || w.startsWith(t.slice(0, 5)))))) return null;
+    // alle Suchwörter müssen im Artikel-Titel oder -Anfang vorkommen, sonst lieber nichts sagen
     const answer = await wikiLookup(title);
-    return answer ? 'Das weiß ich selbst nicht genau, aber bei Wikipedia steht:\n\n' + answer : null;
+    if (!answer) return null;
+    const text = chatNorm(answer);
+    if (!words.every(w => text.includes(wikiStem(w)))) return null;
+    return 'Das weiß ich selbst nicht genau, aber bei Wikipedia steht:\n\n' + answer;
   } catch { return null; }
 }

@@ -64,8 +64,8 @@ function learnBefore(question) {
     const fact = [...learnFacts()].reverse().find(f => { const fw = chatNorm(f.t); return qw.every(w => fw.includes(w.slice(0, Math.max(4, w.length - 2)))); });
     if (fact) return `Du hast mir gesagt: ${learnYou(fact.t)}.`;
   }
-  // früher gelernte Antwort
-  if (!LEARN_FRESH.test(core)) {
+  // früher gelernte Antwort (feste Fakten gehen vor)
+  if (!LEARN_FRESH.test(core) && !(typeof factAnswer === 'function' && factAnswer(question))) {
     const i = learnFind(question);
     if (i != null) {
       const list = learned(), it = list[i];
@@ -118,6 +118,8 @@ function learnChips() {
   if (!have.length) return;
 }
 learnChips();
+// einmalig: vor der besseren Wikipedia-Suche gemerkte Netz-Antworten verwerfen (konnten falsch sein)
+if (!store.get('learnV2', false)) { store.set('learned', learned().filter(x => x.src === 'du')); store.set('learnV2', true); }
 
 /* ---------- Einstellungen: 🧠 Rotor lernt ---------- */
 function drawLearn() {
