@@ -35,7 +35,7 @@
     <button type="button" class="drawer-item" data-go="kinoBtn"><i aria-hidden="true">🎬</i>Kino</button>
     <button type="button" class="drawer-item" data-go="mapBtn"><i aria-hidden="true">🗺️</i>Karte</button>
     <button type="button" class="drawer-item" data-go="wikiTile"><i aria-hidden="true">📚</i>Wissen</button>
-    <button type="button" class="drawer-item" data-go="partyTile"><i aria-hidden="true">🎵</i>Party</button>
+    <button type="button" class="drawer-item" data-go="eventsTile"><i aria-hidden="true">🎪</i>Events</button>
     <button type="button" class="drawer-item" data-go="sportTile"><i aria-hidden="true">⚽</i>Sport</button>
     <button type="button" class="drawer-item" data-go="stocksTile"><i aria-hidden="true">📈</i>Aktien</button>
     <button type="button" class="drawer-item" data-go="cryptoTile"><i aria-hidden="true">🪙</i>Krypto</button>
@@ -58,7 +58,7 @@
     <button type="button" class="tile t-kino" id="kinoBtn" aria-expanded="false" aria-controls="kinoWin"><span class="t-img"><img src="icons/tiles/kino.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Kino</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-map" id="mapBtn" aria-expanded="false" aria-controls="mapWin"><span class="t-img"><img src="icons/tiles/karte.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Karte</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-wiki" id="wikiTile"><span class="t-img"><img src="icons/tiles/wissen.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Wissen</b></span><span class="t-shine" aria-hidden="true"></span></button>
-    <button type="button" class="tile t-party" id="partyTile"><span class="t-img"><img src="icons/tiles/party.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Party</b></span><span class="t-shine" aria-hidden="true"></span></button>
+    <button type="button" class="tile t-events" id="eventsTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/events.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Events</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-sport" id="sportTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/sport.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Sport</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-stocks" id="stocksTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/aktien.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Aktien</b></span><span class="t-shine" aria-hidden="true"></span></button>
     <button type="button" class="tile t-crypto" id="cryptoTile" aria-expanded="false" aria-controls="boardWin"><span class="t-img"><img src="icons/tiles/krypto.svg" alt="" width="320" height="180"></span><span class="t-text"><b>Krypto</b></span><span class="t-shine" aria-hidden="true"></span></button>
@@ -105,7 +105,7 @@
       <ul class="how">
         <li><b>📰 Nachrichten, 🎬 Kino, 🗺️ Karte:</b> öffnen ein großes Fenster</li>
         <li><b>📚 Wissen:</b> eine Info aus der Wikipedia im Chat</li>
-        <li><b>🎵 Party:</b> Rotor tanzt mit Musik</li>
+        <li><b>🎪 Events:</b> Konzerte, Feste, Messen, Sport und mehr in ganz Deutschland, nach Stadt und Thema (Party mit Rotor gibt es weiter im Chat: „Spiel Musik“)</li>
       </ul>
     </section>
     <section class="set-group"><h2>🖥️ Rotor auf dem Windows-Desktop</h2>
@@ -217,6 +217,7 @@
       <p class="hint" id="apiCoinNote"></p>
       <label class="set-row"><span>⚽ Fußball</span><select id="apiSportProv"><option value="">Ohne Schlüssel (TheSportsDB)</option><option value="fd">football-data.org</option><option value="af">API-Football</option></select></label>
       <label class="set-row own-new" id="apiSportKeyRow" hidden><span>Schlüssel Fußball</span><input id="apiSportKey" type="password" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel" aria-label="API-Schlüssel für Fußball"></label>
+      <label class="set-row own-new"><span>🎪 Ticketmaster-Schlüssel für Events (freiwillig)</span><input id="apiTmKey" type="password" autocomplete="off" spellcheck="false" placeholder="Consumer Key" aria-label="Ticketmaster-Schlüssel"></label>
       <div class="data-btns"><button type="button" id="apiTest" class="small-btn">▶ Schlüssel testen</button><button type="button" id="apiForget" class="small-btn danger">🗑️ Schlüssel löschen</button></div>
       <p class="hint" id="apiHint" aria-live="polite"></p>
     </section>
@@ -466,6 +467,7 @@
 <script src="js/listen.js"></script>
 <script src="js/apis.js"></script>
 <script src="js/money.js"></script>
+<script src="js/events.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

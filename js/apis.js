@@ -193,20 +193,21 @@ function drawApiSettings() {
   $('apiCoinPro').checked = k.coinPro === true;
   $('apiSportProv').value = API_SPORT[k.sportProv] ? k.sportProv : '';
   $('apiSportKey').value = k.sportKey || '';
+  $('apiTmKey').value = k.tmKey || '';
   $('apiStockKeyRow').hidden = !k.stockProv;
   $('apiSportKeyRow').hidden = !k.sportProv;
-  const links = [[API_STOCKS, k.stockProv], [API_SPORT, k.sportProv]].filter(([l, p]) => l[p]).map(([l, p]) => `<a href="${l[p].url}" target="_blank" rel="noopener noreferrer">${l[p].name}</a>`);
+  const links = [[API_STOCKS, k.stockProv], [API_SPORT, k.sportProv], [{tm: {name: 'Ticketmaster', url: 'https://developer.ticketmaster.com/'}}, 'tm']].filter(([l, p]) => l[p]).map(([l, p]) => `<a href="${l[p].url}" target="_blank" rel="noopener noreferrer">${l[p].name}</a>`);
   $('apiHelp').innerHTML = `Ohne Schlüssel siehst du trotzdem alles: Aktienkurse (etwa alle 30 Minuten), Krypto live und Fußball-Ergebnisse und Tabellen. Mit eigenem Schlüssel suchst du Aktien an allen Börsen und bekommst Live-Kurse.${links.length ? ' Schlüssel bekommst du bei ' + links.join(' und ') + '.' : ''} Die Schlüssel bleiben nur in diesem Browser und gehen nur an den jeweiligen Anbieter.`;
 }
 const apiSave = () => {
   apiSet({stockProv: $('apiStockProv').value, stockKey: $('apiStockKey').value.trim(), coinSrc: $('apiCoinSrc').value, coinKey: $('apiCoinKey').value.trim(), coinPro: $('apiCoinPro').checked,
-    sportProv: $('apiSportProv').value, sportKey: $('apiSportKey').value.trim()});
+    sportProv: $('apiSportProv').value, sportKey: $('apiSportKey').value.trim(), tmKey: $('apiTmKey').value.trim()});
   Object.keys(apiQuoteCache).forEach(k => delete apiQuoteCache[k]);
   if (typeof coinsCache !== 'undefined') coinsCache = null;
   drawApiSettings();
   if (typeof boardTab !== 'undefined' && !$('boardWin').hidden) drawBoard(boardTab);
 };
-['apiStockProv', 'apiStockKey', 'apiCoinSrc', 'apiCoinKey', 'apiCoinPro', 'apiSportProv', 'apiSportKey'].forEach(id => $(id).addEventListener('change', apiSave));
+['apiStockProv', 'apiStockKey', 'apiCoinSrc', 'apiCoinKey', 'apiCoinPro', 'apiSportProv', 'apiSportKey', 'apiTmKey'].forEach(id => $(id).addEventListener('change', apiSave));
 $('apiTest').onclick = async () => {
   apiSave();
   const out = [];
@@ -214,6 +215,7 @@ $('apiTest').onclick = async () => {
   if (coinSrc() === 'bv') { try { const m = await bvMarkets(); out.push(`✅ Bitvavo: ${m.length} Euro-Märkte, Bitcoin ${m.find(c => c.sym === 'BTC')?.price ?? '–'} €`); } catch (err) { out.push(`❌ Bitvavo: ${err.message}`); } }
   else if (apiKeys().coinKey) { try { await apiGet(cgUrl('ping')); out.push('✅ CoinGecko: Schlüssel geht'); } catch (err) { out.push(`❌ CoinGecko: ${err.message}`); } }
   if (apiSport()) { try { const t = await sportTable(); out.push(`✅ ${API_SPORT[apiSport().prov].name}: ${t.rows.length} Mannschaften in der Tabelle`); } catch (err) { out.push(`❌ ${API_SPORT[apiSport().prov].name}: ${err.message}`); } }
+  if (apiKeys().tmKey) { try { const d = await apiGet('https://app.ticketmaster.com/discovery/v2/events.json?countryCode=DE&size=1&apikey=' + encodeURIComponent(apiKeys().tmKey)); out.push(`✅ Ticketmaster: ${d.page?.totalElements ?? 0} Events in Deutschland`); } catch (err) { out.push(`❌ Ticketmaster: ${err.message}`); } }
   $('apiHint').textContent = out.length ? out.join(' · ') : 'Noch kein Schlüssel eingetragen.';
 };
 $('apiForget').onclick = () => { store.set('apiKeys', {coinSrc: apiKeys().coinSrc}); drawApiSettings(); $('apiHint').textContent = 'Alle Schlüssel gelöscht.'; };

@@ -246,7 +246,7 @@ $('boardWin').addEventListener('click', e => {
   if (chart) { const key = chart.dataset.chart; marketChart = marketChart?.key === key ? null : {key, range: boardTab === 'quotes' ? 'm' : '7'}; return drawBoard(boardTab); }
 });
 let marketTimer = 0;
-$('boardSearch').addEventListener('input', e => { marketQuery[boardTab] = e.target.value; clearTimeout(marketTimer); marketTimer = setTimeout(() => drawBoard(boardTab), boardTab === 'coins' && coinSrc() === 'cg' || boardTab === 'quotes' && apiStock() ? 500 : 120); });
+$('boardSearch').addEventListener('input', e => { marketQuery[boardTab.startsWith('ev:') ? 'ev' : boardTab] = e.target.value; clearTimeout(marketTimer); marketTimer = setTimeout(() => drawBoard(boardTab), boardTab === 'coins' && coinSrc() === 'cg' || boardTab === 'quotes' && apiStock() ? 500 : 120); });
 /* ---------- Fußball: Ergebnisse und Tabelle ---------- */
 const sportCache = {};
 const sportDay = t => { const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(t || '') ? t : (t || '').replace(' ', 'T') + (t?.length > 10 ? 'Z' : '')); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', {weekday: 'short', day: 'numeric', month: 'short'}); };
@@ -295,8 +295,13 @@ async function drawBoard(tab = boardTab) {
   const box = $('boardList'), note = $('boardSource');
   box.innerHTML = '<p class="hint">Ich hole die Daten …</p>';
   try {
-    $('boardSearchRow').hidden = !(tab === 'quotes' || tab === 'coins');
-    if (tab === 'results' || tab === 'next' || tab === 'table') await drawSport(tab);
+    $('boardSearchRow').hidden = !(tab === 'quotes' || tab === 'coins' || tab.startsWith('ev:'));
+    if (tab.startsWith('ev:')) {
+      $('boardSearch').value = marketQuery.ev || '';
+      $('boardSearch').placeholder = 'Stadt oder Event suchen (z. B. München, Konzert, Weihnachtsmarkt)';
+      await drawEvents(tab);
+      if (tab !== boardTab) return;
+    } else if (tab === 'results' || tab === 'next' || tab === 'table') await drawSport(tab);
     else if (tab === 'quotes' || tab === 'coins') {
       $('boardSearch').value = marketQuery[tab] || '';
       $('boardSearch').placeholder = tab === 'quotes' ? 'Aktie, Index oder ETF suchen (z. B. Apple, BMW, MSCI World)' : 'Coin suchen (z. B. Solana, Dogecoin, Pepe)';
@@ -317,7 +322,7 @@ async function drawBoard(tab = boardTab) {
 }
 function showBoard(open, kind = boardKind, tab = null) {
   $('boardWin').hidden = !open;
-  ['sportTile', 'stocksTile', 'cryptoTile'].forEach(id => $(id).setAttribute('aria-expanded', open && id.startsWith(kind)));
+  ['sportTile', 'stocksTile', 'cryptoTile', 'eventsTile'].forEach(id => $(id)?.setAttribute('aria-expanded', open && id.startsWith(kind)));
   if (!open) return;
   boardKind = kind;
   hideSay();

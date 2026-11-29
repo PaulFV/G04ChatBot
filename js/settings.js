@@ -30,7 +30,7 @@ const PHRASE_LEN = 160, ANSWER_LEN = 600;
 
 // Kacheln auf der Startseite einzeln ein- und ausblenden (auch im Menü ☰)
 const TILE_SWITCHES = [['chatTile', '💬 Chat mit Rotor'], ['newsBtn', '📰 Nachrichten'], ['kinoBtn', '🎬 Kino'], ['mapBtn', '🗺️ Karte'], ['wikiTile', '📚 Wissen'],
-  ['partyTile', '🎵 Party'], ['sportTile', '⚽ Sport'], ['stocksTile', '📈 Aktien'], ['cryptoTile', '🪙 Krypto']];
+  ['eventsTile', '🎪 Events'], ['sportTile', '⚽ Sport'], ['stocksTile', '📈 Aktien'], ['cryptoTile', '🪙 Krypto']];
 const tileShown = id => (rotorSettings().tiles || {})[id] !== false;
 function applyTiles() {
   TILE_SWITCHES.forEach(([id]) => {
@@ -120,7 +120,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('helpWi
 
 // Kacheln: Wissen und Party (Nachrichten, Kino und Karte öffnen ihr Fenster selbst)
 $('wikiTile').onclick = () => { if (!rotorOn()) return showSettings(true); showChat(true); chatAsk('Wusstest du?'); };
-$('partyTile').onclick = () => { rbAudioReady(); rbTuneParty(); };
 
 // Schalter
 $('settingsWin').addEventListener('click', e => {
