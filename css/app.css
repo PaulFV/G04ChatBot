@@ -477,3 +477,27 @@ a.event:hover{border-color:var(--cyan)}
 .learn-list li{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .learn-list li>span{display:grid;gap:2px;min-width:0}
 .learn-list small{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+/* Videoanruf mit Rotor (js/call.js): groß in der Mitte, solange das Mikrofon an ist */
+#callStage{position:fixed;inset:0;z-index:185;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 50% 42%,rgba(60,120,255,.35),transparent 55%),linear-gradient(180deg,rgba(6,10,28,.96),rgba(10,16,44,.97));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;animation:callIn .5s ease-out}
+#callStage[hidden]{display:none}
+@keyframes callIn{from{opacity:0}to{opacity:1}}
+.call-top{display:flex;flex-direction:column;align-items:center;gap:2px}
+.call-top b{font-size:26px;letter-spacing:.02em}
+.call-top span{font-variant-numeric:tabular-nums;opacity:.75;font-size:15px}
+.call-bottom{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(640px,100%)}
+#callState{margin:0;font-size:16px;opacity:.9}
+#callText{margin:0;min-height:3em;max-height:7.5em;overflow:hidden;text-align:center;font-size:18px;line-height:1.45;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,.08)}
+#callText:empty{visibility:hidden}
+#callText.me{color:#bfe0ff;font-style:italic}
+.call-btns{display:flex;gap:26px;margin-top:6px}
+.call-btns button{width:66px;height:66px;border-radius:50%;border:0;font-size:28px;cursor:pointer;color:#fff;background:rgba(255,255,255,.16);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#callEnd{background:#e5334b;transform:rotate(135deg)}
+#callEnd:hover{background:#ff4560}
+html.calling #rotorDock{position:fixed!important;left:50%!important;top:44%!important;right:auto!important;bottom:auto!important;margin:0!important;translate:-50% -50%;z-index:186!important;display:block!important;flex:none!important}
+html.calling #rotorDock #robot{width:min(58vw,36vh,340px)!important;height:calc(min(58vw,36vh,340px) * 1.19)!important}
+html.calling #robotSay{display:none!important}
+@media(max-height:560px){html.calling #rotorDock #robot{width:150px!important;height:178px!important}}
+#callStage[data-state=talk]{background:radial-gradient(circle at 50% 42%,rgba(80,220,255,.42),transparent 58%),linear-gradient(180deg,rgba(6,10,28,.96),rgba(10,16,44,.97))}
+#callStage[data-state=hear]::after{content:'';position:absolute;left:50%;top:44%;width:min(70vw,330px);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid rgba(120,200,255,.35);animation:callPulse 2s ease-out infinite;pointer-events:none}
+@keyframes callPulse{from{scale:.75;opacity:.9}to{scale:1.15;opacity:0}}

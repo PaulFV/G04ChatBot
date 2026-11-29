@@ -17,6 +17,7 @@ function drawMic() {
   button.title = micTalk ? (micBusy ? 'Rotor antwortet …' : 'Ich höre zu … (tippen zum Ausschalten)') : 'Mit Rotor sprechen (bleibt an, bis 1 Minute niemand redet)';
   const item = $('drawerTalk');
   if (item) { item.hidden = !micOn(); item.textContent = micTalk ? '🎤 Zuhören beenden' : '🎤 Mit Rotor sprechen'; }
+  if (typeof rbCall === 'function') rbCall(micTalk);
 }
 function micStop(note) {
   micTalk = false; micBusy = false; clearTimeout(micIdleTimer);
@@ -39,7 +40,7 @@ function micListen() {
   const hear = new RB_HEAR();
   hear.lang = 'de-DE'; hear.interimResults = true; hear.maxAlternatives = 1; hear.continuous = false;
   let said = '';
-  hear.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(''); micHeardAt = Date.now(); $('chatInput').value = said; };
+  hear.onresult = e => { said = [...e.results].map(r => r[0].transcript).join(''); micHeardAt = Date.now(); $('chatInput').value = said; window.rbCallLine?.('me', said); };
   hear.onerror = e => {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micStop('Ich darf das Mikrofon nicht benutzen. Erlaube es im Browser (Schloss-Symbol neben der Adresse) und tippe nochmal auf 🎤.');
     else if (e.error === 'network') micStop('Für die Spracherkennung brauche ich Internet.');
@@ -54,7 +55,7 @@ function micListen() {
     if (/^(stopp?|stop|ende|aus|tschuess|tschüss|danke das wars|das wars)[.!]?$/i.test(text)) return micStop('🎤 Okay, ich höre nicht mehr zu.');
     micBusy = true; drawMic();
     window.rbHeardAsk = true; rbSpeechOpen = true;   // das Tippen auf 🎤 war die Erlaubnis zum Sprechen
-    if (rotorMuted() && !store.get('micMutedHint', false)) { store.set('micMutedHint', true); setTimeout(() => chatAdd('bot', 'Mein Ton ist aus, deshalb lese ich nicht vor. Lautsprecher 🔇 oben antippen, dann rede ich mit dir.'), 1500); }
+    if (rotorMuted() && !document.documentElement.classList.contains('calling') && !store.get('micMutedHint', false)) { store.set('micMutedHint', true); setTimeout(() => chatAdd('bot', 'Mein Ton ist aus, deshalb lese ich nicht vor. Lautsprecher 🔇 oben antippen, dann rede ich mit dir.'), 1500); }
     try { await chatAsk(text); } finally { setTimeout(() => { window.rbHeardAsk = false; }, 300); }
     micHeardAt = Date.now();   // die Minute zählt ab Rotors Antwort
     micBusy = false; drawMic();

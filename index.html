@@ -291,6 +291,14 @@
 
 <div id="rotorMenu" role="menu" aria-label="Rotor Schnellmenü" hidden></div>
 <button type="button" id="robotSay" hidden title="Zum Schließen antippen"></button>
+<div id="callStage" hidden>
+  <div class="call-top"><b>Rotor</b><span id="callTime">00:00</span></div>
+  <div class="call-bottom">
+    <p id="callState">🎤 Ich höre zu …</p>
+    <p id="callText"></p>
+    <div class="call-btns"><button type="button" id="callMute" aria-label="Ton an oder aus">🔊</button><button type="button" id="callEnd" aria-label="Auflegen">📞</button></div>
+  </div>
+</div>
 <div id="rotorDock">
   <div id="robot" class="run" role="img" aria-label="Rotor" title="Rotor: einmal antippen zum Reden, zweimal für den Chat">
         <svg viewBox="0 0 64 76" aria-hidden="true">
@@ -489,6 +497,7 @@
 <script src="js/tiles.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/listen.js"></script>
+<script src="js/call.js"></script>
 <script src="js/apis.js"></script>
 <script src="js/money.js"></script>
 <script src="js/events.js"></script>
