@@ -243,6 +243,17 @@
       <div id="phraseList" class="own-list"></div>
       <button type="button" id="phraseTry" class="small-btn">▶ Einen sagen lassen</button>
     </section>
+    <section class="set-group"><h2>🧠 Rotor lernt <span class="count" id="learnCount"></span></h2>
+      <div id="setLearn" class="switches"></div>
+      <p class="hint">Rotor merkt sich Antworten aus Wikipedia und KI und weiß sie beim nächsten Mal sofort. Im Chat versteht er „Merk dir: …“, „Falsch, richtig ist …“, „Vergiss …“ und „Was hast du gelernt?“. Mit 👍/👎 unter einer Antwort hilfst du ihm. Alles bleibt nur in diesem Browser.</p>
+      <p class="hint" id="learnTopicsHint"></p>
+      <h3 class="learn-h">Was du ihm gesagt hast</h3>
+      <ul class="own-list learn-list" id="learnFactList"></ul>
+      <h3 class="learn-h">Gelernte Antworten</h3>
+      <ul class="own-list learn-list" id="learnList"></ul>
+      <div class="data-btns"><button type="button" id="learnReset" class="small-btn danger">🗑️ Alles Gelernte löschen</button></div>
+      <p class="hint" id="learnHint" aria-live="polite"></p>
+    </section>
     <section class="set-group"><h2>Eigene Antworten <span class="count" id="answerCount"></span></h2>
       <p class="hint">Bring Rotor Antworten bei. Kommen die Stichwörter in einer Chat-Frage vor, antwortet er so.</p>
       <form id="answerForm" class="own-answer">
@@ -469,6 +480,7 @@
 <script src="js/money.js"></script>
 <script src="js/events.js"></script>
 <script src="js/dash.js"></script>
+<script src="js/learn.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

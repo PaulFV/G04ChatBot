@@ -4,6 +4,7 @@
 /* ---------- Einstellungen (nur in diesem Browser gespeichert, Oberfläche in settings.js) ---------- */
 const RB_DEFAULTS = {
   active: true,      // Rotor überhaupt da?
+  learn: true,       // Rotor lernt (Antworten merken, „Merk dir …“, Vorlieben); alles nur in diesem Browser
   bubbles: true,     // Sprechblasen
   auto: true,        // von selbst etwas sagen
   still: false,      // weniger Bewegung
@@ -79,7 +80,9 @@ function nextSaying(kind = null) {
   const kinds = kind ? [kind] : Object.keys(RB_SAYINGS).filter(sayingOn);
   if (!kinds.length) return null;
   let said = store.get('sayingsSaid', []) || [];
-  const all = kinds.flatMap(k => RB_SAYINGS[k].list);
+  const bad = store.get('sayingsBad', []) || [];   // mit 👎 bewertet: kommt nicht mehr
+  const all = kinds.flatMap(k => RB_SAYINGS[k].list).filter(x => !bad.includes(x));
+  if (!all.length) return null;
   let open = all.filter(x => !said.includes(x));
   if (!open.length) {
     const last = said.at(-1);

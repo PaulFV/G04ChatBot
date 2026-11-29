@@ -47,7 +47,7 @@ const CHAT_STOP = new Set(['und', 'oder', 'der', 'die', 'das', 'ein', 'eine', 'i
 
 /* ---------- Eingebaute Antworten ---------- */
 const CHAT_UNKNOWN = 'Das weiß ich leider noch nicht.';
-const CHAT_TEACH = ' Du kannst es mir beibringen: ⚙️ Einstellungen → Eigene Antworten.';
+const CHAT_TEACH = ' Du kannst es mir beibringen: Schreib „Merk dir: …“, oder ⚙️ Einstellungen → Eigene Antworten.';
 // Ganze Frage, genaues Muster → Antworten zur Auswahl (Funktionen, damit Uhrzeit usw. frisch sind)
 const CHAT_SMALLTALK = [
   [/^(hallo|hi|hey|servus|moin|guten (morgen|tag|abend)|gruess gott|na)( rotor)?$/,
@@ -175,13 +175,15 @@ const chatKeep = () => rotorSettings().keepChat;
 // gespeicherter Verlauf: höchstens die letzten 200 Nachrichten
 function chatSave() {
   if (!chatKeep()) return;
-  const items = [...$('chatLog').children].map(el => ({who: el.classList.contains('me') ? 'me' : 'bot', text: el.textContent})).slice(-200);
+  const items = [...$('chatLog').children].filter(el => !el.classList.contains('wait')).map(el => ({who: el.classList.contains('me') ? 'me' : 'bot', text: el.dataset.text ?? el.textContent})).slice(-200);
   store.set('chatLog', items);
 }
-function chatAdd(who, text, save = true) {
+function chatAdd(who, text, save = true, rate = null) {
   const line = document.createElement('div');
   line.className = 'chat-msg ' + who;
   line.textContent = text;
+  line.dataset.text = text;
+  if (rate && typeof learnRateButtons === 'function') learnRateButtons(line, rate);
   $('chatLog').appendChild(line);
   if (who === 'bot') explainFor(text);
   $('chatLog').scrollTop = who === 'me' ? $('chatLog').scrollHeight : Math.max(0, line.offsetTop - 44);
@@ -191,17 +193,20 @@ async function chatAsk(question) {
   const text = question.trim().slice(0, 300);
   if (!text) return;
   chatAdd('me', text);
-  let answer = null;
+  let answer = null, fromNet = false, fromMemory = false;
   let wait = null;
   try {
-    answer = chatAnswer(text);
+    answer = typeof learnBefore === 'function' ? learnBefore(text) : null;
+    if (answer) fromMemory = true;
+    answer ||= chatAnswer(text);
     if (!answer && chatExtraSources.length) { wait = document.createElement('div'); wait.className = 'chat-msg bot wait'; wait.textContent = 'Ich schaue nach …'; $('chatLog').appendChild(wait); $('chatLog').scrollTop = $('chatLog').scrollHeight; }
     // später: KI, Wikipedia, Kino, News … (der Reihe nach, bis eine Quelle antwortet)
-    for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); }
+    for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); fromNet = !!answer; }
   } catch (err) { console.error(err); answer = 'Ich komme gerade nicht ins Netz. Bist du online?'; }
   wait?.remove();
   answer ||= CHAT_UNKNOWN + CHAT_TEACH + (typeof kiReady === 'function' && !kiReady() ? '\nOder schalte in den Einstellungen die KI ein (Claude, ChatGPT oder Ollama).' : '');
-  chatAdd('bot', answer);
+  if (typeof learnAfter === 'function') learnAfter(text, answer, fromNet);
+  chatAdd('bot', answer, true, {q: text, net: fromNet, memory: fromMemory});
   if (!$('chatWin').hidden && !rbChatMove) rbSpeak(chatSpeech(answer));
   chatRunMove();
   const then = chatThen; chatThen = null;
