@@ -5,7 +5,8 @@ const SWITCHES = [   // [Schlüssel, Name, Erklärung]
   ['active', '🤖 Rotor aktiv', 'Aus: Rotor verschwindet ganz, auch Sprechblasen und Chat.'],
   ['bubbles', '💬 Sprechblasen', 'Aus: Rotor sagt nichts mehr in Blasen. Der Chat geht trotzdem.'],
   ['auto', '⏱️ Von selbst reden', 'Aus: Rotor redet nur, wenn du ihn antippst.'],
-  ['still', '🧘 Weniger Bewegung', 'An: Rotor bleibt ruhig an seinem Platz stehen.'],
+  ['move', '🏃 Rotor bewegt sich', 'An: Rotor läuft herum, turnt und fliegt zu den Kacheln. Aus: er bleibt ruhig an seinem Platz stehen.'],
+  ['tour', '🧭 Stellt die Kacheln vor', 'Ab und zu fliegt Rotor zu einer Kachel, zeigt darauf und erzählt, was es dort Neues gibt (Schlagzeile, Spiele, Kurse, Events).'],
   ['tileTalk', '🗨️ Sagt was zu den Kacheln', 'Öffnest du Chat, Nachrichten, Kino, Karte, Wissen oder Party, sagt Rotor etwas dazu.'],
   ['own', '✍️ Eigene Sätze mitsagen', 'Deine Sätze von unten mischt er unter seine Sprüche.'],
   ['keepChat', '💾 Chatverlauf speichern', 'An: Der Chat ist beim nächsten Öffnen noch da.'],
@@ -45,7 +46,8 @@ const switchBtn = (id, on, label, hint) =>
 
 function drawSettings() {
   const s = rotorSettings();
-  $('setSwitches').innerHTML = SWITCHES.map(([key, label, hint]) => switchBtn(key, !!s[key], label, hint)).join('');
+  $('setSwitches').innerHTML = SWITCHES.map(([key, label, hint]) => switchBtn(key, key === 'move' ? !s.still : key === 'tour' ? s.tour !== false : !!s[key], label, hint)).join('');
+  $('setTour').value = s.tourEvery || 'normal';
   $('setPlace').value = s.place === 'free' ? 'free' : 'bar';
   $('setPause').innerHTML = PAUSES.map(([sec, label]) => `<option value="${sec}"${(s.pause || 0) === sec ? ' selected' : ''}>${label}</option>`).join('');
   $('setTiles').innerHTML = TILE_SWITCHES.map(([id, label]) => switchBtn('tile:' + id, tileShown(id), label, 'Kachel auf der Startseite zeigen.')).join('');
@@ -130,6 +132,7 @@ $('settingsWin').addEventListener('click', e => {
     if (key.startsWith('kind:')) rotorSet('kinds', {...rotorSettings().kinds, [key.slice(5)]: on});
     else if (key.startsWith('tile:')) { rotorSet('tiles', {...(rotorSettings().tiles || {}), [key.slice(5)]: on}); applyTiles(); }
     else if (key.startsWith('src:')) rotorSet('newsSrc', {...(rotorSettings().newsSrc || {}), [key.slice(4)]: on});
+    else if (key === 'move') rotorSet('still', !on);
     else {
       rotorSet(key, on);
       if (key === 'keepChat' && !on) store.set('chatLog', []);
@@ -148,6 +151,7 @@ $('settingsWin').addEventListener('click', e => {
 $('setHome').onchange = e => rotorSet('home', e.target.value.trim().slice(0, 120));
 $('setNewsRegion').onchange = e => rotorSet('newsRegion', +e.target.value);
 $('setPlace').onchange = e => rotorSet('place', e.target.value);
+$('setTour').onchange = e => rotorSet('tourEvery', e.target.value);
 $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };

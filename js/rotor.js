@@ -17,6 +17,8 @@ const RB_DEFAULTS = {
   voice: true,       // Stimme: liest vor, was er sagt
   voiceName: '',     // gewählte Stimme, leer = automatisch
   tileTalk: true,    // sagt etwas, wenn man eine Kachel öffnet
+  tour: true,        // fliegt ab und zu zu einer Kachel und erzählt, was es dort Neues gibt
+  tourEvery: 'normal',   // wie oft: rare, normal, often
   mic: true,
   call: true,        // beim Sprechen per Mikrofon: Rotor groß in der Mitte (Videoanruf)         // Spracheingabe: Mikrofon-Knopf im Chat
   facts: true,       // ab und zu eine Info aus der Wikipedia

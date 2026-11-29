@@ -18,7 +18,7 @@ const RB_PARTY = ['groove', 'disco', 'sway', 'twist', 'robot', 'spin', 'jump', '
 
 // Ausflüge zu Stellen auf der Seite (gab es im TradingBot fürs Depot): hier nicht nötig
 const rbTrip = {k: 0, goal: null, x: 0, y: 0, scale: 1, pending: null};
-const stepDepotTrip = () => null, endDepotTrip = () => {};
+let stepDepotTrip = () => null, endDepotTrip = () => {};   // js/tour.js setzt hier die Kachel-Besuche ein
 const nearBell = () => false, sayBell = () => {};
 
 

@@ -170,8 +170,15 @@
     <section class="set-group"><h2>Rotor</h2>
       <div id="setSwitches" class="switches"></div>
       <label class="set-row needs-rotor"><span>Wo läuft Rotor?</span><select id="setPlace"><option value="bar">Oben in der Kopfleiste</option><option value="free">Frei unten über allem</option></select></label>
+      <label class="set-row needs-rotor"><span>Wie oft zu den Kacheln?</span><select id="setTour"><option value="rare">Selten (alle 7 Minuten)</option><option value="normal">Normal (alle 3 Minuten)</option><option value="often">Oft (alle 1½ Minuten)</option></select></label>
       <label class="set-row needs-rotor"><span>Pause zwischen Sprüchen</span><select id="setPause"></select></label>
-      <p class="hint">🖥️ Rotor frei auf dem Windows-Desktop: <a href="https://github.com/PaulFV/G04ChatBot/releases/download/desktop-latest/G04-Rotor-Windows.zip" target="_blank" rel="noopener noreferrer">Desktop-App herunterladen (ZIP)</a> · 📱 Android: <a href="https://github.com/PaulFV/G04ChatBot/releases/download/android-latest/G04-Rotor-Android.apk" target="_blank" rel="noopener noreferrer">App herunterladen (APK)</a></p>
+      <p class="hint">Rotor gibt es auch als eigene App, frei auf dem Bildschirm: siehe „📲 Rotor-Apps“.</p>    </section>
+    <section class="set-group"><h2>📲 Rotor-Apps</h2>
+      <div class="app-list">
+        <a class="app-card" href="https://github.com/PaulFV/G04ChatBot/releases/download/desktop-latest/G04-Rotor-Windows.zip" target="_blank" rel="noopener noreferrer"><b>🖥️ Windows</b><span>Rotor läuft frei auf dem Desktop, über allen Programmen. ZIP herunterladen, entpacken, die .exe darin starten. Warnt Windows („Computer geschützt“): „Weitere Informationen“ → „Trotzdem ausführen“.</span><em>ZIP herunterladen</em></a>
+        <a class="app-card" href="https://github.com/PaulFV/G04ChatBot/releases/download/android-latest/G04-Rotor-Android.apk" target="_blank" rel="noopener noreferrer"><b>🤖 Android</b><span>Rotor schwebt über allen Apps. APK herunterladen und öffnen, „Installation aus unbekannten Quellen“ erlauben, dann „Über anderen Apps einblenden“ erlauben. Vor einem Update die alte App deinstallieren.</span><em>APK herunterladen</em></a>
+        <div class="app-card"><b>📱 iPhone und iPad</b><span>Apple erlaubt keine Figur, die frei über anderen Apps schwebt. Rotor läuft dort in dieser App: in Safari auf Teilen ⬆️ tippen, dann „Zum Home-Bildschirm“. Danach startet G04ChatBot wie eine echte App, mit Mitteilungen.</span></div>
+      </div>
     </section>
     <section class="set-group needs-rotor"><h2>🎨 Aussehen und Verwandlung</h2>
       <label class="set-row"><span>Aussehen</span><select id="setLook"></select></label>
@@ -507,6 +514,7 @@
 <script src="js/learn.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/facts.js"></script>
-<script src="js/pwa.js"></script>
+<script src="js/tour.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>

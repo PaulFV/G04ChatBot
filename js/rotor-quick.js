@@ -17,7 +17,7 @@ const QUICK_SWITCHES = [   // [Kennung, Zeichen, Kurzname, Name, ist an?, umscha
   ['voice', '🗣️', 'Stimme', 'Stimme (vorlesen)', () => rotorSettings().voice, () => { quickSet('voice', !rotorSettings().voice); if (rotorSettings().voice) { if (typeof rbTryVoice === 'function') rbTryVoice(); } else rbHush(); }],
   ['bubbles', '💬', 'Blasen', 'Sprechblasen', () => rotorSettings().bubbles, () => { quickSet('bubbles', !rotorSettings().bubbles); if (!rotorSettings().bubbles) hideSay(); }],
   ['auto', '⏱️', 'Reden', 'Von selbst reden', () => rotorSettings().auto, () => quickSet('auto', !rotorSettings().auto)],
-  ['still', '🧘', 'Ruhig', 'Weniger Bewegung', () => rotorSettings().still, () => quickSet('still', !rotorSettings().still)],
+  ['still', '🏃', 'Bewegt', 'Rotor bewegt sich', () => !rotorSettings().still, () => quickSet('still', !rotorSettings().still)],
   ['facts', '📚', 'Wissen', 'Wissen aus Wikipedia', () => rotorSettings().facts, () => quickSet('facts', !rotorSettings().facts), 'web'],
 ];
 const quickOpen = () => $('rotorMenu')?.hidden === false;
