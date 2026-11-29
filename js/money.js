@@ -37,10 +37,10 @@ async function moneyData() {
 }
 async function boardNews(key) {
   if (key.startsWith('ts:')) return newsGet(key.slice(3));
-  const src = (await moneyData()).sources?.[key];
+  const data = await moneyData(), src = data.sources?.[key];
   if (!src) throw new Error((BOARD_NAMES[key] || key) + ' hat beim letzten Abruf nicht geantwortet');
   boardFrom = src.from ? new URL(src.from).hostname.replace(/^(www|rss|newsfeed)\./, '') : '';
-  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || feedPic(key), breaking: false}));
+  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || newsPic(n, key, data), breaking: false}));
 }
 let coinsCache = null;
 async function moneyCoins() {

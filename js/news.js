@@ -24,6 +24,64 @@ const newsUrl = tab => tab === 'top' ? NEWS_API + 'homepage/'
   : tab === 'region' ? `${NEWS_API}news/?regions=${newsRegion()}` : `${NEWS_API}news/?ressort=${tab}`;
 // Quellen ohne Bilder im Feed (kicker, transfermarkt): ein passendes Bild aus der App
 const feedPic = key => 'icons/tiles/' + ({f1: 'sport', tennis: 'sport', athletik: 'sport', boxen: 'sport', kicker: 'sport', sportschau: 'sport', sport1: 'sport', sport: 'sport', boerse: 'aktien', wirtschaft: 'aktien', krypto: 'krypto'}[key] || 'news') + '.svg';
+/* Sport-Meldungen ohne Bild (kicker und transfermarkt sperren das Abholen der Bilder):
+   nennt die Schlagzeile einen Verein, kommt dessen Wappen (aus den ESPN-Tabellen), sonst ein
+   zum Thema passendes Bild, das je Meldung anders aussieht (Farbe, Muster, Motiv). */
+const SPORT_KEYS = ['f1', 'tennis', 'athletik', 'boxen', 'kicker', 'sportschau', 'sport1', 'sport'];
+const PIC_TOPICS = [
+  [/box|k\.\s?o\.|kabayel|usyk|fury|joshua|schwergewicht|ringrichter/i, ['🥊']],
+  [/formel|\bf1\b|grand prix|verstappen|hamilton|leclerc|norris|piastri|russell|alonso|schumacher|hülkenberg|qualifying|boxenstopp|motorsport|motogp/i, ['🏎️', '🏎️', '🏁']],
+  [/tennis|\batp\b|\bwta\b|zverev|sinner|alcaraz|djokovic|swiatek|sabalenka|wimbledon|davis cup|grand slam/i, ['🎾']],
+  [/leichtathlet|marathon|sprint|weitsprung|hochsprung|speerwurf|zehnkampf|hürden/i, ['🏃', '🏅', '⏱️']],
+  [/handball/i, ['🤾', '🥅']], [/basketball|\bnba\b|alba berlin/i, ['🏀']], [/eishockey|\bnhl\b|\bdel\b/i, ['🏒']],
+  [/biathlon|\bski|rodel|\bbob\b|eisschnell/i, ['⛷️', '🎿', '🏂']], [/\bnfl\b|super bowl|american football|quarterback|touchdown/i, ['🏈']],
+  [/darts/i, ['🎯']], [/radsport|tour de france|giro/i, ['🚴']], [/golf/i, ['⛳']], [/schwimm/i, ['🏊']],
+  [/volleyball/i, ['🏐']], [/olymp/i, ['🏅']],
+];
+const PIC_SOURCE = {f1: 1, tennis: 2, athletik: 3, boxen: 0};
+const PIC_BALL = ['⚽', '⚽', '⚽', '🥅', '🏟️', '👟', '🏆', '🧤', '🟨'];
+const picHash = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h; };
+function picSvg(emoji, h) {
+  const hue = h % 360, hue2 = (hue + 40 + (h >> 9) % 80) % 360, kind = (h >> 4) % 4, x = 110 + (h >> 12) % 100;
+  const pattern = [
+    '<g stroke="#fff" stroke-opacity=".09" stroke-width="18">' + [0, 1, 2, 3, 4, 5, 6].map(i => `<line x1="${i * 60 - 60}" y1="190" x2="${i * 60 + 60}" y2="-10"/>`).join('') + '</g>',
+    '<g fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="6">' + [40, 80, 120, 160].map(r => `<circle cx="${x}" cy="90" r="${r}"/>`).join('') + '</g>',
+    '<g fill="#fff" fill-opacity=".08">' + Array.from({length: 40}, (_, i) => `<circle cx="${(i % 10) * 34 + 10}" cy="${Math.floor(i / 10) * 46 + 20}" r="${4 + (h >> i % 20) % 5}"/>`).join('') + '</g>',
+    '<path d="M0 130 Q160 90 320 130 V180 H0Z" fill="#fff" fill-opacity=".1"/><path d="M0 150 Q160 115 320 150 V180 H0Z" fill="#fff" fill-opacity=".08"/>',
+  ][kind];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue},70%,52%)"/><stop offset="1" stop-color="hsl(${hue2},65%,22%)"/></linearGradient></defs><rect width="320" height="180" fill="url(#g)"/>${pattern}<text x="${x}" y="92" font-size="92" text-anchor="middle" dominant-baseline="central">${emoji}</text></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+// Vereinsnamen aus den Tabellen: Teile, an denen man den Verein in einer Schlagzeile erkennt
+const CLUB_ALIAS = {Dortmund: 'BVB|Borussia Dortmund', Bayern: 'FC Bayern', Hamburg: 'HSV', Gladbach: 'Mönchengladbach|Borussia Mönchengladbach', 'Union Berlin': 'Union|Eisernen',
+  'Real Madrid': 'Real(?! Sociedad)|Königlichen', 'Man City': 'Manchester City', 'Man Utd': 'Manchester United', Spurs: 'Tottenham', PSG: 'Paris Saint-Germain|Paris SG',
+  'Inter Mailand': 'Inter', 'Atlético': 'Atletico', 'D Dresden': 'Dynamo Dresden|Dresden', 'E Braunschweig': 'Braunschweig', Osnabruck: 'Osnabrück', 'Holstein Kiel': 'Kiel',
+  '1. FC Nürnberg': 'Nürnberg', 'Greuther Fürth': 'Fürth', 'Club Brugge': 'Brügge', 'Bodo/Glimt': 'Bodö', Frankfurt: 'Eintracht Frankfurt', Leverkusen: 'Bayer 04|Werkself', Köln: 'FC Köln|1. FC Köln', Schalke: 'Schalke 04|Königsblau'};
+const CLUB_SKIP = /^(Real|Club|City|Inter|Athletic|Racing|Sporting|Union|Paris|Viking|Havre|Mans|Linz|Man|Utd|Aston|Nottm|Forest|Palace|Celta|Vigo)$/;
+let picClubs = null;
+function clubList(data) {
+  if (picClubs) return picClubs;
+  const seen = {};
+  for (const l of Object.values(data?.football || {})) for (const t of l.table || []) if (t.logo && !seen[t.team]) {
+    const words = t.team.split(/[\s/]+/).filter(w => w.length >= 4 && !CLUB_SKIP.test(w)).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const alias = [t.team.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), ...words, ...(CLUB_ALIAS[t.team] ? [CLUB_ALIAS[t.team]] : [])].join('|');
+    seen[t.team] = {logo: t.logo, re: new RegExp(`(^|[^\\p{L}])(${alias})s?(?![\\p{L}])`, 'u')};
+  }
+  return picClubs = Object.values(seen);
+}
+function newsPic(n, key, data) {
+  if (!SPORT_KEYS.includes(key)) return feedPic(key);
+  const words = n.title + ' ' + (n.text || ''), h = picHash(n.title || n.url || '');
+  const topic = PIC_TOPICS.find(([re]) => re.test(n.title)) || (key in PIC_SOURCE ? PIC_TOPICS[PIC_SOURCE[key]] : null);
+  if (!topic) {   // Fußball: Wappen des zuerst genannten Vereins
+    let best = null, at = 1e9;
+    for (const c of clubList(data)) { const m = c.re.exec(n.title); if (m && m.index < at) { at = m.index; best = c; } }
+    if (!best) best = clubList(data).find(c => c.re.test(words));
+    if (best) return best.logo;
+  }
+  const set = topic ? topic[1] : PIC_BALL;
+  return picSvg(set[h % set.length], h);
+}
 async function newsFeed(key) {
   const hit = newsCache.feeds;
   let data = hit && Date.now() - hit.at < NEWS_KEEP_MS ? hit.data : null;
@@ -35,7 +93,7 @@ async function newsFeed(key) {
   }
   const src = data.sources?.[key];
   if (!src) throw new Error((NEWS_FEEDS.find(f => f[0] === key) || [, key])[1] + ' hat beim letzten Abruf nicht geantwortet');
-  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || feedPic(key), breaking: false}));
+  return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || newsPic(n, key, data), breaking: false}));
 }
 // tagesschau liefert viele Größen: die größte bis 960 Pixel nehmen (256 war unscharf)
 function newsBigPic(v) {
