@@ -41,6 +41,8 @@ async function readFeed(url) {
   if (missing.length) console.log(`  ohne Bild im Feed: ${missing.length}, Tags: ${[...new Set([...(xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/i) || [''])[0].matchAll(/<([a-z:]+)[\s>]/gi)].map(m => m[1]))].join(' ')}`);
   for (let i = 0; i < missing.length; i += 6) await Promise.all(missing.slice(i, i + 6).map(async x => { x.img = await pageImage(x.url); }));
   if (missing.length) console.log(`  danach mit Bild: ${items.filter(x => x.img).length} von ${items.length}`);
+  // kleine Vorschaubilder gegen größere tauschen (sonst unscharf auf großen Karten)
+  for (let i = 0; i < items.length; i += 6) await Promise.all(items.slice(i, i + 6).map(async x => { if (x.img) x.img = await bigImage(x.img); }));
   return items;
 }
 // Bild aus dem Feed: enclosure, media:content, media:thumbnail oder das erste <img> im Text
@@ -55,6 +57,26 @@ function feedImage(item) {
   for (const re of tries) { const u = httpsUrl((item.match(re) || [])[1]); if (u) return u; }
   const html = decode(tag(item, 'content:encoded') || tag(item, 'description') || tag(item, 'content'));
   return httpsUrl((html.match(/<img[^>]*\bsrc=["']([^"']+)["']/i) || [])[1]);
+}
+// größere Variante eines Bildes, nur wenn es sie wirklich gibt
+function bigTries(u) {
+  const t = [];
+  if (/\/Img_\d+_\d+\/\d+\//.test(u)) t.push(u.replace(/\/Img_\d+_\d+\/\d+\//, '/Img_16_9/1200/'), u.replace(/\/Img_(\d+_\d+)\/\d+\//, '/Img_$1/1200/'), u.replace(/\/Img_(\d+_\d+)\/\d+\//, '/Img_$1/800/'));   // n-tv
+  if (/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))/i.test(u)) t.push(u.replace(/-\d{2,4}x\d{2,4}(\.(?:jpe?g|png|webp))/i, '$1'));   // WordPress-Vorschau
+  if (/16x9-(?:\d+|small|medium)/.test(u)) t.push(u.replace(/16x9-(?:\d+|small|medium)/, '16x9-960'));   // ARD
+  const q = u.match(/([?&](?:w|width|imwidth)=)(\d+)/);
+  if (q && +q[2] < 900) t.push(u.replace(q[0], q[1] + '1200'));
+  return t.filter(x => x !== u);
+}
+async function bigImage(u) {
+  for (const t of bigTries(u)) {
+    try {
+      const r = await fetch(t, {method: 'GET', headers: {'user-agent': 'Mozilla/5.0 (G04ChatBot GitHub Action)', range: 'bytes=0-1023'}, signal: AbortSignal.timeout(6000)});
+      r.body?.cancel?.();
+      if ((r.ok || r.status === 206) && /^image\//.test(r.headers.get('content-type') || '')) return t;
+    } catch {}
+  }
+  return u;
 }
 async function pageImage(url) {
   try {

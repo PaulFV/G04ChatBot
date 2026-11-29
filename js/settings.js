@@ -182,7 +182,7 @@ $('answerForm').addEventListener('submit', e => {
 });
 
 // Daten: sichern, laden, löschen
-const DATA_KEYS = ['settings', 'ownPhrases', 'ownAnswers', 'chatLog', 'learned', 'learnFacts', 'learnTopics', 'sayingsBad'];
+const DATA_KEYS = ['settings', 'ownPhrases', 'ownAnswers', 'chatLog', 'learned', 'learnFacts', 'learnTopics', 'sayingsBad', 'tileOrder'];
 $('dataExport').onclick = () => {
   const data = {app: 'G04ChatBot', version: 1, saved: new Date().toISOString()};
   DATA_KEYS.forEach(k => { data[k] = store.get(k, null); });

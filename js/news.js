@@ -37,6 +37,12 @@ async function newsFeed(key) {
   if (!src) throw new Error((NEWS_FEEDS.find(f => f[0] === key) || [, key])[1] + ' hat beim letzten Abruf nicht geantwortet');
   return src.items.map(n => ({title: n.title, top: src.name, text: n.text || '', date: n.date, url: n.url, img: n.img || feedPic(key), breaking: false}));
 }
+// tagesschau liefert viele Größen: die größte bis 960 Pixel nehmen (256 war unscharf)
+function newsBigPic(v) {
+  if (!v) return '';
+  for (const k of ['16x9-960', '16x9-1280', '16x9-640', '16x9-512', '16x9-384', '16x9-256']) if (v[k]) return v[k];
+  return Object.values(v)[0] || '';
+}
 async function newsGet(tab) {
   if (isFeed(tab)) return newsFeed(tab);
   const url = newsUrl(tab), hit = newsCache[url];
@@ -45,7 +51,7 @@ async function newsGet(tab) {
   if (!r.ok) throw new Error('tagesschau.de antwortet nicht (' + r.status + ')');
   const list = ((await r.json()).news || []).filter(n => n.type === 'story' && n.title && (n.detailsweb || n.shareURL)).map(n => ({
     title: n.title, top: n.topline || '', text: n.firstSentence || '', date: n.date, url: n.detailsweb || n.shareURL,
-    img: n.teaserImage?.imageVariants?.['16x9-256'] || '', breaking: !!n.breakingNews}));
+    img: newsBigPic(n.teaserImage?.imageVariants), breaking: !!n.breakingNews}));
   newsCache[url] = {at: Date.now(), list};
   return list;
 }

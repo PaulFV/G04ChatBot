@@ -1,8 +1,8 @@
 /* G04ChatBot – Service Worker: App startet auch offline. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = 'g04chatbot-v41';
+const VERSION = 'g04chatbot-v42';
 const FILES = ['./', './index.html', './datenschutz.html', './impressum.html', './manifest.webmanifest',
   './css/app.css', './css/rotor.css',
-  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-mega.js', './js/rotor-quick.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/maps.js', './js/ki.js', './js/settings.js', './js/menu.js', './js/listen.js', './js/apis.js', './js/money.js', './js/pwa.js',
+  './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-mega.js', './js/rotor-quick.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/maps.js', './js/ki.js', './js/settings.js', './js/tiles.js', './js/menu.js', './js/listen.js', './js/apis.js', './js/money.js', './js/pwa.js',
   './icons/icon-32.png', './icons/tiles/chat.svg', './icons/tiles/news.svg', './icons/tiles/kino.svg', './icons/tiles/karte.svg', './icons/tiles/wissen.svg', './icons/tiles/events.svg', './data/events.json', './js/events.js', './js/dash.js', './js/learn.js', './js/lang.js', './js/facts.js', './icons/tiles/sport.svg', './icons/tiles/aktien.svg', './icons/tiles/krypto.svg', './data/stocks.json', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

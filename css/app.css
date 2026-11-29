@@ -453,14 +453,21 @@ a.event:hover{border-color:var(--cyan)}
 }
 @media(min-width:600px) and (max-width:899px){.tiles{grid-template-columns:repeat(3,1fr);grid-auto-flow:dense}#chatTile{grid-column:span 2;grid-row:span 2}#chatTile .t-img{aspect-ratio:auto;height:100%}#sportTile{grid-column:span 1}#sportTile .t-img{aspect-ratio:4/3}#eventsTile .t-img{aspect-ratio:8/3}#cryptoTile{grid-column:span 3}#cryptoTile .t-img{aspect-ratio:4/1}}
 @media(min-width:900px){
-  .app{max-width:1500px;padding:22px 28px 16px}
-  .foot{max-width:1500px;padding:0 28px 16px}
-  .tiles{grid-template-columns:repeat(4,1fr);grid-auto-rows:max(160px,calc((100vh - var(--bar-h,110px) - 150px) / 4));grid-auto-flow:dense;gap:18px;margin-top:0}
+  .app{max-width:2400px;padding:22px 32px 16px}
+  .foot{max-width:2400px;padding:0 32px 16px}
+  .tiles{grid-template-columns:repeat(4,1fr);grid-auto-rows:max(160px,calc((100vh - var(--bar-h,110px) - 150px) / var(--rows,4)));grid-auto-flow:dense;gap:18px;margin-top:0}
   .tile{grid-column:span var(--w,1);grid-row:span var(--h,1)}
   .t-img{aspect-ratio:auto;height:100%}
   #chatTile b{font-size:34px}#newsBtn b,#sportTile b,#wikiTile b,#eventsTile b{font-size:27px}
 }
-@media(min-width:1700px){.tiles{grid-template-columns:repeat(5,1fr)}#stocksTile{--w:1;--h:2}}
+@media(min-width:1700px){.tiles{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:900px){
+  .tile.fit .t-img{position:relative}.tile.fit .t-img::before{content:'';position:absolute;inset:-30px;background:var(--pic) center/cover;filter:blur(22px) saturate(1.2) brightness(.85)}
+  .tile.fit .t-img img{position:relative;object-fit:contain;transform:none}.tile.fit:hover .t-img img{transform:scale(1.04)}
+  .tile[draggable=true]{cursor:grab}
+  .tile.dragging{opacity:.45;cursor:grabbing}
+  .tile.drop-target{outline:4px dashed #ffd84d;outline-offset:4px}
+}
 /* Rotor lernt */
 .chat-rate{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}
 .chat-rate button{border:1px solid rgba(124,156,255,.3);background:rgba(8,12,28,.35);border-radius:999px;padding:2px 9px;font-size:13px;cursor:pointer;opacity:.75}
