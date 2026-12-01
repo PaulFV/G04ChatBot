@@ -180,6 +180,13 @@
         <div class="app-card"><b>📱 iPhone und iPad</b><span>Apple erlaubt keine Figur, die frei über anderen Apps schwebt. Rotor läuft dort in dieser App: in Safari auf Teilen ⬆️ tippen, dann „Zum Home-Bildschirm“. Danach startet G04ChatBot wie eine echte App, mit Mitteilungen.</span></div>
       </div>
     </section>
+    <section class="set-group"><h2>🎵 Eigene Musik und Radio</h2>
+      <p class="hint">Sag im Chat z. B. „Spiel Radio Big FM“, „Spiel 1LIVE im Radio“ oder „Spiel meine Musik“. Solange Musik läuft, tanzt Rotor. „Musik aus“, „Nächstes Lied“, „Lauter“/„Leiser“ oder die Knöpfe unten links steuern sie. Radiosender kommen aus dem freien Verzeichnis radio-browser.info.</p>
+      <label class="set-row music-row"><span>🎶 Lieder vom Gerät hinzufügen<small>Bleiben nur in diesem Browser.</small></span><input type="file" id="musicPick" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple></label>
+      <ul id="musicFiles" class="music-files"></ul>
+      <label class="music-links"><span>🔗 Links zu Liedern oder Streams, einer pro Zeile (nur https), gern mit Namen: <code>Mein Lied | https://…/lied.mp3</code></span><textarea id="musicLinks" rows="4" placeholder="Lieblingssong | https://example.com/song.mp3"></textarea></label>
+      <button type="button" id="musicTry" class="small-btn">▶ Meine Musik abspielen</button>
+    </section>
     <section class="set-group needs-rotor"><h2>🎨 Aussehen und Verwandlung</h2>
       <label class="set-row"><span>Aussehen</span><select id="setLook"></select></label>
       <label class="set-row"><span>Laune</span><select id="setMood"></select></label>
@@ -515,6 +522,7 @@
 <script src="js/lang.js"></script>
 <script src="js/facts.js"></script>
 <script src="js/tour.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>

@@ -82,11 +82,13 @@ const CHAT_SMALLTALK = [
     [() => `Es ist ${new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'})} Uhr.`]],
   [/^(welcher tag ist heute|was ist heute fuer ein tag|datum|welches datum (ist|haben wir)( heute)?|der wievielte ist heute)$/,
     [() => `Heute ist ${new Date().toLocaleDateString('de-DE', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})}.`]],
+  // Lob („super“, „toll“ …): er freut sich, verwandelt sich aber nicht (das nur bei „Super-Rotor“ oder „Mega-Rotor“)
+  [/^((das (ist|war|hast du) )?(echt |richtig |sehr |ganz )?(super|toll|klasse|prima|spitze|cool|genial|stark|mega|wow|perfekt|wunderbar|sehr gut|gut)( gemacht)?|danke( dir)?( rotor)?,? (super|toll|klasse))$/, [() => { $('robot').classList.add('happy'); setTimeout(() => $('robot').classList.remove('happy'), 5000); const l = ['Danke! Da leuchten meine Augen gleich heller. 😊', 'Freut mich! 🤖', 'Danke, du bist auch super!']; return l[Math.floor(Math.random() * l.length)]; }]],
   // Bewegungen auf Wunsch
   // Verwandlung (wie im G04TradingBot): der Chat geht zu, damit man ihn sieht
-  [/^((werd|werde|verwandle dich|verwandel dich|verwandle|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?mega( ?-?rotor)?( werden| bitte)?$|^verwand(e)?l(e)? dich( mal)?$/,
+  [/^((werd|werde|verwandle dich|verwandel dich|verwandle|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?mega ?-?rotor( werden| bitte)?$/,
     [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbMegaShow('flex'); }, 1200); return 'GRRR! Gleich wird es MEGA!'; }]],
-  [/^((werd|werde|verwandle dich|verwandel dich|hol|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?super( ?-?rotor)?( werden| holen| bitte)?$/,
+  [/^((werd|werde|verwandle dich|verwandel dich|hol|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?super ?-?rotor( werden| holen| bitte)?$/,
     [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbSuperShow('fly'); }, 1200); return 'Ein Job für Super-Rotor!'; }]],
   [/^((werd|werde|sei) )?(wieder )?klein( werden)?$/,
     [() => { if (!rbMegaActive() && !rbSuperActive()) return 'Ich bin doch schon klein.'; chatThen = () => setTimeout(() => { showChat(false); if (rbMegaActive()) rbBackToSmall('mega'); if (rbSuperActive()) rbBackToSmall('super'); }, 1000); return 'Okay, ich werde wieder klein.'; }]],
@@ -144,7 +146,7 @@ function chatRunMove() {
 
 // Die Antwort auf eine Frage. Reihenfolge: eigene Antworten, Smalltalk, Themen
 function chatAnswer(question) {
-  const clean = chatNorm(question), core = clean.replace(/^((hallo|hi|hey|rotor) )+/, '').replace(/( rotor| bitte)+$/, '') || clean;
+  const clean = chatNorm(question), core = clean.replace(/^((hallo|hi|hey|rotor) )+/, '').replace(/(?<!mega|super)( rotor| bitte)+$/, '') || clean;
   const words = core.split(' ');
   const own = ownAnswerFor(words);
   if (own) return own;

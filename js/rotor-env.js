@@ -29,6 +29,7 @@ const rbChatting = () => $('chatWin')?.hidden === false;
 const rbExplaining = () => rbChatting() && Date.now() < rbExplainUntil;
 const explainFor = text => { rbExplainUntil = Date.now() + Math.min(20000, 1800 + text.length * 50); };
 function stayForChat(now) {
+  if (rbParty) return;   // läuft Musik, tanzt er auch bei offenem Chat
   if (rbMotion.chatShow) {   // gewünschte Vorführung läuft noch
     if (rbMotion.walk || rbMotion.action || rbMotion.queue.length) return;
     rbMotion.chatShow = false;
