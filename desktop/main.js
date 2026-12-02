@@ -275,6 +275,10 @@ ipcMain.on('test', (_e, what) => {
 
 /* ---------- Start ---------- */
 app.commandLine.appendSwitch('lang', 'de');   // deutsche Uhrzeit-Felder und Stimmen
+// Windows hält das durchsichtige Rotor-Fenster sonst manchmal für „verdeckt“: dann gilt die Seite als versteckt und Rotor bleibt stumm
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', openSettings);

@@ -64,3 +64,8 @@ window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)
 // Töne dürfen in der Desktop-App gleich spielen
 rbAudioReady();
+
+// Ton in der Desktop-App: hier braucht es kein Antippen zum Freischalten (Electron erlaubt Ton von Anfang an).
+// Früher blieb die Stimme stumm, bis man Rotor einmal angeklickt hatte – und nach jedem Neuladen (z. B. neue Einstellungen) wieder.
+rbSpeechOpen = true;
+if (typeof rbAudioReady === 'function') { rbAudioReady(); setInterval(() => { if (rbAudio?.state === 'suspended' && !deskQuiet()) rbAudio.resume().catch(() => {}); }, 5000); }

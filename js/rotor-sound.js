@@ -31,7 +31,9 @@ const RB_SOUNDS = {
 function rbSound(name, volume = .07) {
   if (rotorMuted() || !rotorSoundOn() || !rotorOn() || document.hidden) return;
   const ctx = rbAudioReady();
-  if (!ctx || ctx.state !== 'running') return;
+  if (!ctx) return;
+  // war der Ton eingeschlafen (nach einer Pause), erst aufwecken und dann spielen, statt den Ton zu verschlucken
+  if (ctx.state !== 'running') { if (!rbSound.waking) { rbSound.waking = true; ctx.resume().then(() => { rbSound.waking = false; if (ctx.state === 'running') rbSound(name, volume); }).catch(() => { rbSound.waking = false; }); } return; }
   (RB_SOUNDS[name] || name).forEach(([freq, start, long, to]) => {
     const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + start;
     osc.type = name === 'snore' ? 'sawtooth' : name === 'warn' ? 'square' : 'sine';
@@ -88,7 +90,8 @@ function rbTuneParty() {
 function rbMusic(name, seconds, wanted = false) {
   if (!wanted && (rotorMuted() || rbParty || rbSong?.paused || !rotorMusicOn() || !rotorOn() || document.hidden)) return;
   const ctx = rbAudioReady();
-  if (!ctx || ctx.state !== 'running') return;
+  if (!ctx) return;
+  if (ctx.state !== 'running') { ctx.resume().then(() => { if (ctx.state === 'running') rbMusic(name, seconds, wanted); }).catch(() => {}); return; }
   rbMusicStop();
   const song = RB_SONGS[name], master = ctx.createGain(), start = ctx.currentTime + .08, steps = Math.floor(seconds / song.beat);
   master.gain.setValueAtTime(1, start);

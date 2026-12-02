@@ -1,5 +1,11 @@
 /* Läuft vor dem Rotor-Code: Einstellungen aus der Desktop-App in den Speicher legen, den der Rotor-Code liest */
 window.RB_IMG_BASE = 'web/';   // Bilder von Mega- und Super-Rotor
+// Das Rotor-Fenster gilt immer als sichtbar (ob er zu sehen ist, weiß die App selbst: deskQuiet). Sonst blieb der Ton manchmal aus,
+// weil Windows das durchsichtige Fenster für verdeckt hielt.
+try {
+  Object.defineProperty(document, 'hidden', {configurable: true, get: () => false});
+  Object.defineProperty(document, 'visibilityState', {configurable: true, get: () => 'visible'});
+} catch { /* egal */ }
 (() => {
   const d = window.desk.settings();
   const prefix = 'g04chatbot.';
