@@ -26,7 +26,7 @@ set = set.replace(/\s*<label class="row sw"><span><b>💻 Sagt was zu Programmen
 set = must(set, '🚀 Mit Windows starten</b><small>Rotor ist nach dem Einschalten des PCs gleich bereit.', '🚀 Mit dem Handy starten</b><small>Rotor ist nach dem Einschalten des Handys gleich bereit.');
 set = must(set, 'er bleibt ruhig in seiner Ecke stehen.', 'er bleibt ruhig an seinem Platz stehen.');
 set = must(set, '(Windows-Stimmen)', '(Stimme vom Handy)');
-set = must(set, 'Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an LanguageTool und MyMemory).', 'Alles bleibt nur auf diesem Handy. Die App sendet nichts ins Internet.');
+set = must(set, 'Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory).', 'Alles bleibt nur auf diesem Handy. Die App sendet nichts ins Internet.');
 set = must(set, '<main>', `<main>
   <section class="android"><h2>📱 Start</h2>
     <p class="hint" id="andState"></p>

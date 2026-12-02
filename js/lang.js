@@ -47,16 +47,35 @@ async function langFix(text) {
 // Darum: unter allen Vorschlägen den ersten sauberen nehmen; die maschinelle Übersetzung (MT) ist meist die verlässlichste
 const MM_BAD = /%\d+%|\{\d+\}|\[\d+\]|MYMEMORY WARNING|QUOTA|INVALID|PLEASE SELECT/i;
 const mmPlain = t => String(t || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").trim();
+// gleich wie der Ausgangstext (nur Satzzeichen oder Groß/klein anders)? Dann ist es keine Übersetzung
+const mmSame = (a, b) => { const n = t => String(t).toLowerCase().replace(/[^a-z0-9äöüßà-ÿ]+/g, ' ').trim(); return n(a) === n(b); };
 function mmPick(d, text) {
   const all = [{t: d?.responseData?.translatedText, mt: false, q: (d?.responseData?.match || 0) * 100}, ...(d?.matches || []).map(m => ({t: m.translation, mt: m['created-by'] === 'MT!' || m.reference === 'Machine Translation.', q: (+m.quality || 0) + (m.match || 0) * 100}))];
-  const ok = all.map(c => ({...c, t: mmPlain(c.t)})).filter(c => c.t && !MM_BAD.test(c.t) && c.t.length < text.length * 4 + 40);
+  const ok = all.map(c => ({...c, t: mmPlain(c.t)})).filter(c => c.t && !MM_BAD.test(c.t) && !mmSame(c.t, text) && c.t.length < text.length * 4 + 40);
   const mt = ok.find(c => c.mt), best = ok[0];
   const pickOne = best && best.q >= 95 ? best : mt || best;
   if (pickOne) return pickOne.t;
   const rescue = mmPlain(d?.responseData?.translatedText).replace(/%\d+%|\{\d+\}/g, ' ').replace(/\s+/g, ' ').replace(/ ([?.!,;:])/g, '$1').trim();   // notfalls die Platzhalter weg
-  return rescue && !/MYMEMORY WARNING|QUOTA/i.test(rescue) ? rescue : '';
+  return rescue && !/MYMEMORY WARNING|QUOTA/i.test(rescue) && !mmSame(rescue, text) ? rescue : '';
+}
+// Google Übersetzer (die freie Schnittstelle, die auch Browser-Erweiterungen nutzen): erkennt die Sprache selbst und übersetzt gut.
+// Geht das nicht, übernimmt MyMemory
+async function gtx(text, from, to) {
+  const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text.slice(0, 1800))}`, {referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(10000)});
+  if (!r.ok) throw new Error('Google ' + r.status);
+  const d = await r.json();
+  const out = (d?.[0] || []).map(x => x?.[0] || '').join('').trim();
+  if (!out) throw new Error('Google leer');
+  return {out, src: String(d?.[2] || from).slice(0, 2)};
 }
 async function langTranslate(text, to) {
+  if (!(typeof kiReady === 'function' && kiReady())) {   // ohne KI: zuerst Google
+    try {
+      let g = await gtx(text, 'auto', to || 'en'), dst = to || 'en';
+      if (!to && g.src === 'en') { g = await gtx(text, 'en', 'de'); dst = 'de'; }
+      if (g.src !== dst && !mmSame(g.out, text)) return `🌍 ${LANG_NAMES[dst] || dst}:\n${g.out}`;
+    } catch { /* weiter mit MyMemory */ }
+  }
   let from = 'de';
   if (!to || to === 'de') {   // Sprache des Textes herausfinden
     const d = await ltCheck(text).catch(() => null);
