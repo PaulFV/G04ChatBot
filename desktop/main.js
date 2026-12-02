@@ -111,9 +111,26 @@ function createRotor() {
   rotorWin.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
   rotorWin.on('closed', () => { rotorWin = null; });
   // Rotor erfährt, ob er zu sehen ist: unsichtbar (Pause, weggeschickt, aus) sagt er nichts
-  rotorWin.on('show', () => send('shown', true));
+  rotorWin.on('show', () => { rearmMouse(); send('shown', true); });
   rotorWin.on('hide', () => send('shown', false));
 }
+// Nach Verstecken und Wiederzeigen vergisst Windows manchmal das Durchreichen der Maus: dann kamen keine Mausbewegungen
+// mehr an, und Rotor ließ sich nicht mehr anklicken. Deshalb nach jedem Zeigen neu einstellen …
+function rearmMouse() {
+  if (!rotorWin || rotorWin.isDestroyed()) return;
+  rotorWin.setIgnoreMouseEvents(false);
+  rotorWin.setIgnoreMouseEvents(true, {forward: true});
+  send('mouse:reset');
+}
+// … und zusätzlich selbst nachsehen, wo der Mauszeiger ist (falls Windows trotzdem keine Bewegungen schickt)
+let lastCursor = '';
+setInterval(() => {
+  if (!rotorWin || rotorWin.isDestroyed() || !rotorWin.isVisible()) return;
+  const c = screen.getCursorScreenPoint(), b = rotorWin.getBounds();
+  if (c.x < b.x || c.y < b.y || c.x >= b.x + b.width || c.y >= b.y + b.height) { if (lastCursor !== 'out') { lastCursor = 'out'; send('cursor', null); } return; }
+  const key = (c.x - b.x) + ',' + (c.y - b.y);
+  if (key !== lastCursor) { lastCursor = key; send('cursor', {x: c.x - b.x, y: c.y - b.y}); }
+}, 150);
 function send(channel, data) { if (rotorWin && !rotorWin.isDestroyed()) rotorWin.webContents.send(channel, data); }
 
 function showRotor(minutes, why = 'appear') {
@@ -124,7 +141,7 @@ function showRotor(minutes, why = 'appear') {
     placeRotor(true).then(bounds => {
       if (!visible || !rotorWin) return;
       rotorWin.setBounds(bounds);
-      rotorWin.showInactive(); send('shown', true);
+      rotorWin.showInactive(); rearmMouse(); send('shown', true);
       if (why === 'appear') setTimeout(() => send('appear'), 300);
     });
   }
@@ -179,7 +196,7 @@ function wander() {
     rotorWin.hide();
     setTimeout(() => placeRotor(true).then(bounds => {   // erst wenn er weg ist, schauen, wo Platz ist
       if (!visible || !rotorWin) return;
-      rotorWin.setBounds(bounds); rotorWin.showInactive(); send('shown', true); send('appear');
+      rotorWin.setBounds(bounds); rotorWin.showInactive(); rearmMouse(); send('shown', true); send('appear');
     }), 1500);
   }, 4500);
 }

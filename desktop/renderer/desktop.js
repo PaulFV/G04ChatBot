@@ -9,12 +9,17 @@ const deskPick = list => list[Math.floor(Math.random() * list.length)];
 let deskOver = false;
 // Solange das Schnellmenü offen ist, nimmt das ganze Fenster Klicks an (unter Windows kam sonst nach dem Wechsel
 // über durchsichtige Stellen kein Klick mehr an). Ein Klick neben das Menü schließt es.
-document.addEventListener('mousemove', e => {
+function deskHover(x, y) {
   if (quickOpen()) { if (!deskOver) { deskOver = true; window.desk.setIgnore(false); } return; }
-  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const el = x === null ? null : document.elementFromPoint(x, y);
   const over = !!el && !!el.closest('#robot, #robotSay');
   if (over !== deskOver) { deskOver = over; window.desk.setIgnore(!over); }
-});
+}
+document.addEventListener('mousemove', e => deskHover(e.clientX, e.clientY));
+// Die App meldet die Mausposition auch selbst (unter Windows kamen nach einer Pause manchmal keine Mausbewegungen mehr an)
+window.desk.on('cursor', c => { if (c) deskHover(c.x, c.y); else if (!quickOpen() && deskOver) { deskOver = false; window.desk.setIgnore(true); } });
+// Nach dem Wiedererscheinen: Klicks gehen erst einmal durch, bis die Maus wieder auf Rotor ist
+window.desk.on('mouse:reset', () => { deskOver = false; if (quickOpen()) { deskOver = true; window.desk.setIgnore(false); } });
 document.addEventListener('mouseleave', () => { if (quickOpen()) return; if (deskOver) { deskOver = false; window.desk.setIgnore(true); } });
 
 // Rechtsklick auf Rotor oder seine Blase: Schnellmenü wie im G04TradingBot (rotor-quick.js). Änderungen speichert die App
@@ -52,7 +57,7 @@ for (const name of ['say', 'rbSound', 'rbSpeak', 'rbMusic', 'rbTuneParty']) {
   if (typeof real === 'function') window[name] = (...args) => deskQuiet() ? undefined : real(...args);
 }
 const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusicStop(); } catch { /* egal */ } };
-window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) deskHush(); });
+window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) { deskHush(); if (quickOpen()) showQuickMenu(false); } });
 window.desk.on('morph', kind => { deskShown = true; document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
 window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen()) say(text); });   // Programm geöffnet
