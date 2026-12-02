@@ -206,6 +206,6 @@ if ($('musicLinks')) {
   $('musicLinks').addEventListener('change', e => store.set('musicLinks', e.target.value.slice(0, 20000)));
   $('musicPick').addEventListener('change', async e => { await musicAddFiles([...e.target.files].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name))); e.target.value = ''; drawMusicSettings(); });
   $('musicFiles').addEventListener('click', async e => { const b = e.target.closest('[data-musicdel]'); if (b) { await musicDelFile(+b.dataset.musicdel); drawMusicSettings(); } });
-  $('musicTry').onclick = async () => { const t = await musicOwn(); if (t) say(t); };
+  $('ownMusicTry').onclick = async () => { const t = await musicOwn(); if (t) say(t); };
   drawMusicSettings();
 }

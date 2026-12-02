@@ -299,3 +299,57 @@ function makeFoldable(sections, storeKey) {
   });
 }
 makeFoldable([...document.querySelectorAll("#settingsWin .set-group")], "g04chatbot.settingsOpen");
+
+/* ---------- Eigene Sätze und Antworten als CSV (für Excel: Semikolon, UTF-8 mit BOM) ---------- */
+const csvCell = v => /[;"\n\r,]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+function csvParse(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/)[0] || '', sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"' && !cell) quoted = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+function csvSave(name, rows) {
+  const url = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n'], {type: 'text/csv;charset=utf-8'}));
+  const a = Object.assign(document.createElement('a'), {href: url, download: `${name}-${new Date().toISOString().slice(0, 10)}.csv`});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const CSV_HEAD = /^(satz|saetze|sätze|text|spruch|frage|stichw)/i;
+$('phraseCsvOut').onclick = () => { const list = ownPhrases(); if (!list.length) { $('phraseHint').textContent = 'Noch keine eigenen Sätze zum Speichern.'; return; } csvSave('G04ChatBot-Saetze', [['Satz'], ...list.map(p => [p])]); $('phraseHint').textContent = `${list.length} Sätze als CSV gespeichert.`; };
+$('phraseCsvIn').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const rows = csvParse(await file.text()), have = ownPhrases(), add = [];
+    rows.forEach((r, i) => { const t = (r[0] || '').slice(0, PHRASE_LEN); if (!t || (i === 0 && CSV_HEAD.test(t) && t.length < 12)) return; if (!have.includes(t) && !add.includes(t)) add.push(t); });
+    store.set('ownPhrases', [...have, ...add]);
+    drawPhrases();
+    $('phraseHint').textContent = add.length ? `${add.length} neue Sätze geladen.` : 'Keine neuen Sätze in der Datei.';
+  } catch { $('phraseHint').textContent = 'Die Datei ließ sich nicht lesen.'; }
+};
+$('answerCsvOut').onclick = () => { const list = ownAnswers(); if (!list.length) { $('answerHint').textContent = 'Noch keine eigenen Antworten zum Speichern.'; return; } csvSave('G04ChatBot-Antworten', [['Frage', 'Antwort'], ...list.map(x => [x.q, x.a])]); $('answerHint').textContent = `${list.length} Antworten als CSV gespeichert.`; };
+$('answerCsvIn').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const rows = csvParse(await file.text());
+    let list = ownAnswers(), n = 0;
+    rows.forEach((r, i) => {
+      const q = (r[0] || '').slice(0, 120), a = (r.slice(1).join(' ').trim()).slice(0, ANSWER_LEN);
+      if (!q || !a || (i === 0 && /^frage/i.test(q) && /^antwort/i.test(a))) return;
+      list = [...list.filter(x => chatNorm(x.q) !== chatNorm(q)), {q, a}]; n++;
+    });
+    store.set('ownAnswers', list);
+    drawAnswers();
+    $('answerHint').textContent = n ? `${n} Antworten geladen.` : 'Keine Antworten in der Datei (Spalte A Frage, Spalte B Antwort).';
+  } catch { $('answerHint').textContent = 'Die Datei ließ sich nicht lesen.'; }
+};

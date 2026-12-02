@@ -1,5 +1,5 @@
 /* G04ChatBot – Service Worker: App startet auch offline. Bei jeder neuen Version VERSION hochzählen. */
-const VERSION = 'g04chatbot-v54';
+const VERSION = 'g04chatbot-v55';
 const FILES = ['./', './index.html', './datenschutz.html', './impressum.html', './manifest.webmanifest',
   './css/app.css', './css/rotor.css',
   './js/rotor-env.js', './js/sayings.js', './js/rotor-motion.js', './js/rotor.js', './js/rotor-mega.js', './js/rotor-quick.js', './js/rotor-sound.js', './js/chat.js', './js/wikipedia.js', './js/kino.js', './js/news.js', './js/maps.js', './js/ki.js', './js/settings.js', './js/tiles.js', './js/menu.js', './js/listen.js', './js/call.js', './js/apis.js', './js/money.js', './js/f1.js', './js/tennis.js', './js/tour.js', './js/music.js', './js/pwa.js',

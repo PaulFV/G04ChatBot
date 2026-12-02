@@ -185,7 +185,7 @@
       <label class="set-row music-row"><span>🎶 Lieder vom Gerät hinzufügen<small>Bleiben nur in diesem Browser.</small></span><input type="file" id="musicPick" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple></label>
       <ul id="musicFiles" class="music-files"></ul>
       <label class="music-links"><span>🔗 Links zu Liedern oder Streams, einer pro Zeile (nur https), gern mit Namen: <code>Mein Lied | https://…/lied.mp3</code></span><textarea id="musicLinks" rows="4" placeholder="Lieblingssong | https://example.com/song.mp3"></textarea></label>
-      <button type="button" id="musicTry" class="small-btn">▶ Meine Musik abspielen</button>
+      <button type="button" id="ownMusicTry" class="small-btn">▶ Meine Musik abspielen</button>
     </section>
     <section class="set-group needs-rotor"><h2>🎨 Aussehen und Verwandlung</h2>
       <label class="set-row"><span>Aussehen</span><select id="setLook"></select></label>
@@ -263,7 +263,10 @@
       <p class="hint">Rotor sagt sie zwischendurch in der Sprechblase.</p>
       <form id="phraseForm" class="own-new"><input id="phraseInput" type="text" maxlength="160" placeholder="z. B. Trink mal ein Glas Wasser!" aria-label="Neuer Satz" enterkeyhint="done"><button type="submit">➕</button></form>
       <div id="phraseList" class="own-list"></div>
-      <button type="button" id="phraseTry" class="small-btn">▶ Einen sagen lassen</button>
+      <div class="data-btns"><button type="button" id="phraseTry" class="small-btn">▶ Einen sagen lassen</button>
+        <button type="button" id="phraseCsvOut" class="small-btn">⬇️ Als CSV speichern</button>
+        <label class="small-btn">⬆️ CSV laden<input type="file" id="phraseCsvIn" accept=".csv,text/csv,text/plain" hidden></label></div>
+      <p class="hint" id="phraseHint" aria-live="polite">CSV: ein Satz pro Zeile (Excel: Spalte A). Beim Laden kommen neue Sätze dazu, doppelte werden übersprungen.</p>
     </section>
     <section class="set-group"><h2>🌍 Rechtschreibung und Übersetzen</h2>
       <div id="setLang" class="switches"></div>
@@ -288,6 +291,9 @@
         <button type="submit">➕ Antwort speichern</button>
       </form>
       <div id="answerList" class="own-list"></div>
+      <div class="data-btns"><button type="button" id="answerCsvOut" class="small-btn">⬇️ Als CSV speichern</button>
+        <label class="small-btn">⬆️ CSV laden<input type="file" id="answerCsvIn" accept=".csv,text/csv,text/plain" hidden></label></div>
+      <p class="hint" id="answerHint" aria-live="polite">CSV: Spalte A Frage oder Stichwörter, Spalte B Antwort.</p>
     </section>
     <section class="set-group"><h2>Daten</h2>
       <p class="hint">Alles bleibt nur in diesem Browser. Mit einer Sicherung nimmst du es auf ein anderes Gerät mit.</p>
