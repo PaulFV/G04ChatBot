@@ -53,7 +53,7 @@ window.desk.on('move', () => {   // Bewegungs-Erinnerung: Rotor macht Sport vor
 });
 window.desk.on('corner', c => deskCorner(c));
 // Hat Rotor Pause oder ist er nicht auf dem Bildschirm, sagt er nichts: keine Blase, keine Stimme, keine Töne, keine Musik
-let deskShown = true;
+let deskShown = window.desk.settings().shown === true;   // nach einem Neuladen gleich richtig (unsichtbar: still)
 const deskQuiet = () => !deskShown || document.documentElement.classList.contains('away');
 for (const name of ['say', 'rbSound', 'rbSpeak', 'rbMusic', 'rbTuneParty']) {
   const real = window[name];
@@ -108,3 +108,7 @@ deskKeepAwake();
     return true;
   };
 }
+
+// Lebenszeichen an die App: bleibt es aus (Seite hängt), lädt die App Rotor neu
+setInterval(() => window.desk.alive?.(), 5000);
+window.desk.alive?.();

@@ -21,7 +21,7 @@ function rbTimeRow(date = new Date()) {
 const rbNowLook = () => Object.hasOwn(RB_LOOKS, rbStyle()) ? rbStyle() : rbTimeRow()[1];
 const rbNowMood = () => rbMoodSetting() === 'auto' ? rbTimeRow()[2] : rbMoodSetting();
 // Größe von Mega-, Super- und SMS Rotor
-const RB_BIG_SIZES = {same: 'Wie Rotor', mid: 'Etwas größer', big: 'Größer', xl: 'Sehr groß'}, RB_BIG_FACTOR = {same: 1, mid: 1.3, big: 1.8, xl: 2.6};
+const RB_BIG_SIZES = {same: 'Wie Rotor', mid: 'Etwas größer', big: 'Größer', xl: 'Sehr groß'}, RB_BIG_FACTOR = {same: 1, mid: 1.55, big: 2.1, xl: 2.8};
 const rbBigSize = () => Object.hasOwn(RB_BIG_SIZES, rotorSettings().bigSize) ? rotorSettings().bigSize : 'mid';
 function drawLook() {
   const robot = $('robot');

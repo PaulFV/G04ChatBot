@@ -9,5 +9,5 @@ html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;
 .away #robot,.away #robotSay{opacity:0;transition:opacity .6s}
 #robot{transition:opacity .6s}
 /* Mega-, Super- und SMS Rotor: normale Größe mal --big (Einstellung „Größe“) */
-#rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(96px * var(--big, 1.3)),62vw)}
-#rotorDock #robot.super.sms{width:min(calc(104px * var(--big, 1.3)),66vw)}
+#rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(96px * var(--big, 1.55)),62vw)}
+#rotorDock #robot.super.sms{width:min(calc(104px * var(--big, 1.55)),66vw)}

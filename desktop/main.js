@@ -1,7 +1,7 @@
 /* G04 Rotor – Desktop-App für Windows.
    Rotor läuft in einem durchsichtigen Fenster in einer Bildschirmecke, immer im Vordergrund.
    Wann er kommt und wie lange er bleibt, steht in den Einstellungen (Symbol im Infobereich der Taskleiste). */
-const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer, clipboard} = require('electron');
+const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer, clipboard, powerMonitor} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
@@ -32,6 +32,16 @@ const DEFAULTS = {
 let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
 const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
+// kleines Protokoll (rotor-protokoll.txt neben den Einstellungen), damit sich Hänger später nachvollziehen lassen
+function log(...parts) {
+  try {
+    const f = path.join(app.getPath('userData'), 'rotor-protokoll.txt');
+    if (fs.existsSync(f) && fs.statSync(f).size > 200000) fs.renameSync(f, f.replace('.txt', '-alt.txt'));
+    fs.appendFileSync(f, new Date().toLocaleString('de-DE') + '  ' + parts.join(' ') + '\n');
+  } catch { /* egal */ }
+}
+process.on('uncaughtException', err => log('Fehler:', err?.stack || err));
+process.on('unhandledRejection', err => log('Fehler (async):', err?.stack || err));
 let settings = {...DEFAULTS};
 function loadSettings() { try { settings = {...DEFAULTS, ...JSON.parse(fs.readFileSync(file(), 'utf8'))}; } catch { settings = {...DEFAULTS}; } }
 function saveSettings() { try { fs.mkdirSync(path.dirname(file()), {recursive: true}); fs.writeFileSync(file(), JSON.stringify(settings, null, 2)); } catch (err) { console.error(err); } }
@@ -110,28 +120,77 @@ function createRotor() {
   rotorWin.setAlwaysOnTop(true, 'screen-saver');
   rotorWin.setIgnoreMouseEvents(true, {forward: true});
   rotorWin.loadFile(path.join(__dirname, 'renderer', 'rotor.html'));
+  rotorWin.setBounds(offscreen()); rotorWin.setOpacity(0); rotorWin.showInactive();   // gleich offen, aber unsichtbar und außerhalb des Bildes
   rotorWin.webContents.setWindowOpenHandler(() => ({action: 'deny'}));
-  rotorWin.on('closed', () => { rotorWin = null; });
-  // Rotor erfährt, ob er zu sehen ist: unsichtbar (Pause, weggeschickt, aus) sagt er nichts
-  rotorWin.on('show', () => { rearmMouse(); send('shown', true); });
-  rotorWin.on('hide', () => send('shown', false));
+  rotorWin.on('closed', () => { rotorWin = null; shownNow = false; });
+  const wc = rotorWin.webContents;
+  // nach jedem (Neu-)Laden: der Seite sagen, ob sie gerade zu sehen ist
+  wc.on('did-finish-load', () => { aliveAt = Date.now(); send('shown', shownNow); if (shownNow) { rearmMouse(); send('appear'); } });
+  // Absturz oder Hänger der Rotor-Seite: neu laden (früher blieb er dann stehen und reagierte auf nichts mehr)
+  wc.on('render-process-gone', (_e, d) => { log('Rotor-Seite abgestürzt:', d?.reason); setTimeout(() => restartRotor('Absturz'), 500); });
+  wc.on('unresponsive', () => { log('Rotor-Seite hängt'); setTimeout(() => { if (rotorWin && !rotorWin.isDestroyed() && Date.now() - aliveAt > 8000) restartRotor('hängt'); }, 6000); });
 }
+/* Statt das Fenster zu verstecken (hide/show), bleibt es immer offen und wird nur unsichtbar und aus dem Bild geschoben.
+   Nach hide/show vergaß Windows immer wieder, Mausbewegungen durchzureichen: Rotor reagierte nach einer Pause nicht mehr */
+let shownNow = false;
+function offscreen() {
+  const all = screen.getAllDisplays().map(d => d.bounds);
+  return {x: Math.min(...all.map(b => b.x)) - WIN_W - 200, y: Math.min(...all.map(b => b.y)) - WIN_H - 200, width: WIN_W, height: WIN_H};
+}
+function winShow(bounds) {
+  if (!rotorWin || rotorWin.isDestroyed()) return;
+  rotorWin.setBounds(bounds);
+  if (!rotorWin.isVisible()) rotorWin.showInactive();
+  rotorWin.setOpacity(1);
+  rotorWin.setAlwaysOnTop(true, 'screen-saver');
+  shownNow = true;
+  rearmMouse(); send('shown', true);
+  try { rotorWin.webContents.invalidate(); } catch { /* egal */ }   // neu zeichnen
+}
+function winHide() {
+  if (!rotorWin || rotorWin.isDestroyed()) return;
+  shownNow = false;
+  send('shown', false);
+  rotorWin.setIgnoreMouseEvents(true, {forward: true});
+  rotorWin.setOpacity(0);
+  rotorWin.setBounds(offscreen());
+}
+// Rotor-Fenster ganz neu aufbauen (Selbstheilung)
+let restartedAt = 0;
+function restartRotor(why) {
+  if (Date.now() - restartedAt < 10000) return;   // nicht im Kreis neu starten
+  restartedAt = Date.now();
+  log('Rotor wird neu gestartet:', why);
+  const was = shownNow, bounds = rotorWin && !rotorWin.isDestroyed() ? rotorWin.getBounds() : cornerBounds();
+  try { rotorWin?.destroy(); } catch { /* egal */ }
+  rotorWin = null; shownNow = false;
+  createRotor();
+  if (was) rotorWin.webContents.once('did-finish-load', () => winShow(bounds));
+}
+// Lebenszeichen der Rotor-Seite: kommt keins mehr, obwohl er zu sehen ist, wird sie neu geladen
+let aliveAt = Date.now();
+ipcMain.on('alive', () => { aliveAt = Date.now(); });
+setInterval(() => {
+  if (!rotorWin || rotorWin.isDestroyed()) return;
+  if (shownNow && Date.now() - aliveAt > 25000) { aliveAt = Date.now(); log('Kein Lebenszeichen von Rotor'); restartRotor('kein Lebenszeichen'); }
+}, 5000);
 // Nach Verstecken und Wiederzeigen vergisst Windows manchmal das Durchreichen der Maus: dann kamen keine Mausbewegungen
 // mehr an, und Rotor ließ sich nicht mehr anklicken. Deshalb nach jedem Zeigen neu einstellen …
 function rearmMouse() {
   if (!rotorWin || rotorWin.isDestroyed()) return;
   rotorWin.setIgnoreMouseEvents(false);
   rotorWin.setIgnoreMouseEvents(true, {forward: true});
+  lastCursor = '';   // Mausposition gleich neu melden
   send('mouse:reset');
 }
 // … und zusätzlich selbst nachsehen, wo der Mauszeiger ist (falls Windows trotzdem keine Bewegungen schickt)
-let lastCursor = '';
+let lastCursor = '', cursorSame = 0;
 setInterval(() => {
-  if (!rotorWin || rotorWin.isDestroyed() || !rotorWin.isVisible()) return;
+  if (!rotorWin || rotorWin.isDestroyed() || !shownNow) return;
   const c = screen.getCursorScreenPoint(), b = rotorWin.getBounds();
   if (c.x < b.x || c.y < b.y || c.x >= b.x + b.width || c.y >= b.y + b.height) { if (lastCursor !== 'out') { lastCursor = 'out'; send('cursor', null); } return; }
   const key = (c.x - b.x) + ',' + (c.y - b.y);
-  if (key !== lastCursor) { lastCursor = key; send('cursor', {x: c.x - b.x, y: c.y - b.y}); }
+  if (key !== lastCursor || ++cursorSame % 13 === 0) { lastCursor = key; send('cursor', {x: c.x - b.x, y: c.y - b.y}); }   // ruht die Maus, alle 2 Sekunden trotzdem melden
 }, 150);
 function send(channel, data) { if (rotorWin && !rotorWin.isDestroyed()) rotorWin.webContents.send(channel, data); }
 
@@ -142,8 +201,7 @@ function showRotor(minutes, why = 'appear') {
     visible = true;
     placeRotor(true).then(bounds => {
       if (!visible || !rotorWin) return;
-      rotorWin.setBounds(bounds);
-      rotorWin.showInactive(); rearmMouse(); send('shown', true);
+      winShow(bounds);
       if (why === 'appear') setTimeout(() => send('appear'), 300);
     });
   }
@@ -152,8 +210,8 @@ function showRotor(minutes, why = 'appear') {
 function hideRotor(sayBye = true) {
   if (!visible) return;
   visible = false; visibleUntil = 0;
-  if (sayBye && rotorWin) { send('leave'); setTimeout(() => { if (!visible) rotorWin?.hide(); }, 4500); }
-  else rotorWin?.hide();
+  if (sayBye && rotorWin) { send('leave'); setTimeout(() => { if (!visible) winHide(); }, 4500); }
+  else winHide();
   drawTray();
 }
 
@@ -195,10 +253,10 @@ function wander() {
   send('leave');
   setTimeout(() => {
     if (!visible || !rotorWin) return;
-    rotorWin.hide();
+    winHide();
     setTimeout(() => placeRotor(true).then(bounds => {   // erst wenn er weg ist, schauen, wo Platz ist
       if (!visible || !rotorWin) return;
-      rotorWin.setBounds(bounds); rotorWin.showInactive(); rearmMouse(); send('shown', true); send('appear');
+      winShow(bounds); send('appear');
     }), 1500);
   }, 4500);
 }
@@ -279,7 +337,7 @@ async function translateClipboard() {
 ipcMain.handle('translate', async (_e, text, from, to) => { if (settings.translate === false) return {error: 'Übersetzen ist in den Einstellungen aus.'}; try { return await translate(text, from, to); } catch (err) { return {error: err.message}; } });
 
 /* ---------- Verbindungen zur Seite ---------- */
-ipcMain.on('settings:get', e => { e.returnValue = {...settings, here}; });
+ipcMain.on('settings:get', e => { e.returnValue = {...settings, here, shown: shownNow}; });
 ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
 ipcMain.on('settings:open', () => setTimeout(openSettings, 120));   // erst nach dem Klick, sonst bleibt das neue Fenster unter Windows manchmal leer
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
@@ -325,7 +383,16 @@ else {
       send('app', text);
     });
     app.on('will-quit', stopApps);
-    screen.on('display-metrics-changed', () => { if (rotorWin) rotorWin.setBounds(cornerBounds()); });
+    screen.on('display-metrics-changed', () => { if (rotorWin && shownNow) rotorWin.setBounds(cornerBounds()); });
+    // nach Ruhezustand, Sperrbildschirm oder Bildschirmwechsel: Maus neu einstellen und neu zeichnen
+    const wake = why => () => { log(why); setTimeout(() => { if (shownNow) { rearmMouse(); try { rotorWin?.webContents.invalidate(); } catch { /* egal */ } } aliveAt = Date.now(); }, 1500); };
+    powerMonitor.on('resume', wake('Aus dem Ruhezustand zurück'));
+    powerMonitor.on('unlock-screen', wake('Bildschirm entsperrt'));
+    screen.on('display-added', wake('Bildschirm dazu'));
+    screen.on('display-removed', wake('Bildschirm weg'));
+    // Grafik-Prozess abgestürzt (passiert unter Windows z. B. nach Treiber-Update oder Ruhezustand): Rotor neu aufbauen
+    app.on('child-process-gone', (_e, d) => { log('Hilfsprozess weg:', d?.type, d?.reason); if (d?.type === 'GPU') setTimeout(() => restartRotor('Grafik neu gestartet'), 1500); });
+    log('Start, Version', app.getVersion());
   });
   app.on('window-all-closed', () => { /* läuft im Infobereich weiter */ });
 }
