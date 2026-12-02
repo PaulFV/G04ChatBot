@@ -304,6 +304,11 @@
         <button type="button" id="dataReset" class="small-btn danger">🗑️ Alles löschen</button>
       </div>
       <p class="hint" id="dataHint" aria-live="polite"></p>
+      <h3 class="learn-h">🔄 Gleiches Gedächtnis auf allen Geräten</h3>
+      <p class="hint">Rotor gleicht eigene Sätze, Antworten, Gelerntes, sein Tagebuch und deine Musik-Links über ein <b>privates Gist in deinem GitHub-Konto</b> ab. So weiß er auf PC, Handy und Tablet dasselbe. Einmalig: bei GitHub einen <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=G04ChatBot%20Gedaechtnis" target="_blank" rel="noopener noreferrer">Schlüssel mit dem Recht „gist“</a> erstellen und hier auf jedem Gerät eintragen. Der Schlüssel bleibt nur in diesem Browser.</p>
+      <label class="set-row"><span>🔑 GitHub-Schlüssel (gist)</span><input type="password" id="syncToken" autocomplete="off" placeholder="ghp_…" aria-label="GitHub-Schlüssel für den Abgleich"></label>
+      <div class="data-btns"><button type="button" id="syncNow" class="small-btn">🔄 Jetzt abgleichen</button><button type="button" id="syncOff" class="small-btn danger" hidden>Abgleich ausschalten</button></div>
+      <p class="hint" id="syncHint" aria-live="polite"></p>
     </section>
     <p class="set-foot">© 2026 Paul FV · <a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a></p>
   </div>
@@ -529,6 +534,8 @@
 <script src="js/facts.js"></script>
 <script src="js/tour.js"></script>
   <script src="js/music.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>
