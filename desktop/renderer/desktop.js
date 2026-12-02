@@ -69,3 +69,39 @@ rbAudioReady();
 // Früher blieb die Stimme stumm, bis man Rotor einmal angeklickt hatte – und nach jedem Neuladen (z. B. neue Einstellungen) wieder.
 rbSpeechOpen = true;
 if (typeof rbAudioReady === 'function') { rbAudioReady(); setInterval(() => { if (rbAudio?.state === 'suspended' && !deskQuiet()) rbAudio.resume().catch(() => {}); }, 5000); }
+
+// Windows legt den Lautsprecher (besonders Bluetooth, HDMI, manche Realtek-Treiber) nach ein paar Sekunden Stille schlafen.
+// Beim nächsten Satz wacht er erst auf, während Rotor schon spricht – die ersten Worte gingen verloren.
+// Darum läuft, solange Rotor sichtbar ist und Ton an hat, ein unhörbar leiser Ton mit: der Lautsprecher bleibt wach.
+let deskAwake = null, deskAwakeSince = 0;
+const deskWantAwake = () => !deskQuiet() && !rotorMuted() && rotorOn() && (rotorVoiceOn() || rotorSoundOn() || rotorMusicOn());
+function deskKeepAwake() {
+  const ctx = typeof rbAudioReady === 'function' ? rbAudioReady() : null;
+  if (!ctx) return false;
+  const want = deskWantAwake();
+  if (want && !deskAwake) {
+    const osc = ctx.createOscillator(), gain = ctx.createGain();
+    osc.frequency.value = 18;          // unter der Hörgrenze …
+    gain.gain.value = 0.0004;          // … und dazu fast null laut, aber nicht ganz Stille (die erkennen manche Treiber)
+    osc.connect(gain).connect(ctx.destination); osc.start();
+    deskAwake = {osc, gain}; deskAwakeSince = Date.now();
+  } else if (!want && deskAwake) {
+    try { deskAwake.osc.stop(); deskAwake.gain.disconnect(); } catch { /* egal */ }
+    deskAwake = null;
+  }
+  return want;
+}
+setInterval(deskKeepAwake, 2000);
+deskKeepAwake();
+// war der Lautsprecher gerade erst aufgeweckt worden, wartet die Stimme kurz, bis er bereit ist
+{
+  const speakNow = window.rbSpeak;
+  window.rbSpeak = (text, bubble = false) => {
+    if (deskQuiet()) return false;
+    const wasAwake = !!deskAwake && Date.now() - deskAwakeSince > 800;
+    deskKeepAwake();
+    if (wasAwake || !deskAwake) return speakNow(text, bubble);
+    setTimeout(() => speakNow(text, bubble), 800 - (Date.now() - deskAwakeSince));
+    return true;
+  };
+}
