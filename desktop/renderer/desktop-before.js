@@ -12,7 +12,8 @@ try {
   const web = {active: true, muted: !!d.muted, bubbles: d.bubbles, auto: d.auto, still: !!d.still, pause: d.pause, own: true, keepChat: false,
     sound: d.sound, music: d.music, voice: d.voice, voiceName: d.voiceName || '', facts: false, wiki: false, kinds: d.kinds || {},
     news: false, newsAuto: false, kino: false, maps: false, ki: false, place: 'free',
-    look: d.look || 'auto', mood: d.mood || 'normal', mega: d.mega !== false, megaMin: +d.megaMin || 3, super: d.super !== false, superMin: +d.superMin || 3};
+    look: d.look || 'auto', mood: d.mood || 'normal', mega: d.mega !== false, megaMin: +d.megaMin || 3, super: d.super !== false, superMin: +d.superMin || 3,
+    sms: d.sms !== false, bigSize: d.bigSize || 'mid'};
   try {
     localStorage.setItem(prefix + 'settings', JSON.stringify(web));
     localStorage.setItem(prefix + 'ownPhrases', JSON.stringify(d.ownPhrases || []));

@@ -8,6 +8,6 @@ html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;
 #robotSay{font-size:14px}
 .away #robot,.away #robotSay{opacity:0;transition:opacity .6s}
 #robot{transition:opacity .6s}
-/* Mega- und Super-Rotor doppelt so groß: im Desktop-Fenster darf er fast die ganze Breite nehmen */
-#rotorDock #robot.mega,#rotorDock #robot.super{width:min(400px,62vw,calc(64vh * 200 / 238))}
-#rotorDock #robot.super.sms{width:min(440px,66vw,calc(68vh * 200 / 238))}
+/* Mega-, Super- und SMS Rotor: normale Größe mal --big (Einstellung „Größe“) */
+#rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(96px * var(--big, 1.3)),62vw)}
+#rotorDock #robot.super.sms{width:min(calc(104px * var(--big, 1.3)),66vw)}

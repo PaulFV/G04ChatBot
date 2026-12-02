@@ -25,7 +25,7 @@ const DEFAULTS = {
   drink: 0,              // Trink-Erinnerung alle so viele Minuten, 0 = aus
   move: 0,               // Bewegungs-Erinnerung alle so viele Minuten, 0 = aus
   look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
-  mega: true, megaMin: 3, super: true, superMin: 3, sms: true,   // Mega-, Super- und SMS Rotor (SMS Rotor bleibt so lange wie Super-Rotor)
+  mega: true, megaMin: 3, super: true, superMin: 3, sms: true, bigSize: 'mid',   // Mega-, Super- und SMS Rotor; Größe: same, mid (etwas größer), big, xl (SMS Rotor bleibt so lange wie Super-Rotor)
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
   translate: true, trTo: 'auto',       // Übersetzen an/aus, Zielsprache ('auto' = Deutsch ↔ Englisch)
 };

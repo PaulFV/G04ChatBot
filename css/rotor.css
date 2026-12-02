@@ -201,9 +201,10 @@
 /* Mega- und Super-Rotor sind viel größer, die Kopfleiste wächst mit */
 #robot{transition:width .7s cubic-bezier(.3,1.4,.5,1),height .7s cubic-bezier(.3,1.4,.5,1)}
 /* Mega- und Super-Rotor: doppelt so groß wie früher (Paul), aber nie größer als der Platz im Fenster */
-#rotorDock #robot.mega,#rotorDock #robot.super{width:min(400px,46vw,calc(62vh * 200 / 238));height:auto;aspect-ratio:200/238}
-#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(300px,40vw,calc(48vh * 200 / 238));height:auto;aspect-ratio:200/238}
-@media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:min(240px,62vw);height:auto;aspect-ratio:200/238}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(156px,40vw);height:auto;aspect-ratio:200/238}}
+/* Größe der großen Gestalten: so groß wie der normale Rotor mal --big (Einstellung „Größe“, Standard 1.3 = etwas größer) */
+#rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(96px * var(--big, 1.3)),40vw);height:auto;aspect-ratio:200/238}
+#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(calc(78px * var(--big, 1.3)),32vw);height:auto;aspect-ratio:200/238}
+@media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(72px * var(--big, 1.3)),50vw);height:auto;aspect-ratio:200/238}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(calc(62px * var(--big, 1.3)),36vw);height:auto;aspect-ratio:200/238}}
 
 /* ---------- Schnellmenü (Rechtsklick auf Rotor), wie im G04TradingBot, mit 3D-Knöpfen ---------- */
 #rotorMenu{box-sizing:border-box;overflow-x:hidden;position:fixed;z-index:200;width:min(264px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;color:#fff;
@@ -289,9 +290,9 @@
   #rotorMenu .quick-inline .quick-go{padding:11px;font-size:14px}
 }
 /* SMS Rotor (Pauls eigener Roboter): etwas größer als Super-Rotor, leuchtet blau, Energiering am Boden */
-#rotorDock #robot.super.sms{width:min(460px,52vw,calc(68vh * 200 / 238))}
-#rotorDock.in-bar #robot.super.sms{width:min(340px,44vw,calc(52vh * 200 / 238))}
-@media(max-width:600px){#rotorDock #robot.super.sms{width:min(270px,68vw)}#rotorDock.in-bar #robot.super.sms{width:min(170px,44vw)}}
+#rotorDock #robot.super.sms{width:min(calc(104px * var(--big, 1.3)),42vw)}
+#rotorDock.in-bar #robot.super.sms{width:min(calc(84px * var(--big, 1.3)),34vw)}
+@media(max-width:600px){#rotorDock #robot.super.sms{width:min(calc(78px * var(--big, 1.3)),52vw)}#rotorDock.in-bar #robot.super.sms{width:min(calc(67px * var(--big, 1.3)),38vw)}}
 #robot.super.sms .sr-fig{filter:drop-shadow(0 0 1.6px rgba(70,170,255,.85)) drop-shadow(0 0 4px rgba(40,120,255,.45))}
 #robot.super.sms .sr-shadow{fill:#2f8bff;opacity:.55;filter:blur(.6px);animation:rbSmsRing 2.4s ease-in-out infinite}
 @keyframes rbSmsRing{0%,100%{opacity:.35}50%{opacity:.7}}

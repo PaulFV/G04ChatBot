@@ -44,6 +44,7 @@ const RB_DEFAULTS = {
   megaMin: 3,        // so viele Minuten bleibt er Mega-Rotor
   super: true,       // ab und zu kommt der Super-Rotor
   sms: true,         // ab und zu kommt der SMS Rotor (Pauls Roboter)
+  bigSize: 'mid',    // Größe von Mega-, Super- und SMS Rotor: same, mid (etwas größer), big, xl
   superMin: 3,       // so viele Minuten bleibt er Super-Rotor
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});

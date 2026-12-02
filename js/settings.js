@@ -73,6 +73,7 @@ function drawLookSettings() {
   const s = rotorSettings(), opts = (map, cur) => Object.entries(map).map(([k, label]) => `<option value="${k}"${cur === k ? ' selected' : ''}>${label}</option>`).join('');
   $('setLook').innerHTML = opts(RB_STYLES, rbStyle());
   $('setMood').innerHTML = opts(RB_MOODS, rbMoodSetting());
+  $('setBigSize').innerHTML = opts(RB_BIG_SIZES, rbBigSize());
   const row = rbTimeRow();
   $('lookHint').textContent = (rbStyle() === 'auto' ? `Automatisch: ${RB_TIMES.map(([t, look]) => `ab ${t} ${RB_LOOKS[look]}`).join(', ')}. Jetzt: ${RB_LOOKS[row[1]]}.` : ['mega', 'super', 'sms'].includes(rbStyle()) ? 'Er bleibt groß, bis du wieder ein anderes Aussehen wählst.' : '')
     + (rbMoodSetting() === 'auto' ? ` Laune jetzt: ${RB_MOODS[row[2]]}.` : '');
@@ -159,6 +160,7 @@ $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
 $('voiceTry').onclick = () => rbTryVoice();
 $('setLook').onchange = e => { rbSetStyle(e.target.value); drawSettings(); if (['mega', 'super', 'sms'].includes(e.target.value)) showSettings(false); };
 $('setMood').onchange = e => { rotorSet('mood', e.target.value); drawSettings(); };
+$('setBigSize').onchange = e => { rotorSet('bigSize', e.target.value); drawLook(); drawSettings(); };
 $('setMegaMin').onchange = e => { rbMegaSetMinutes(+e.target.value); drawSettings(); };
 $('setSuperMin').onchange = e => { rbSuperSetMinutes(+e.target.value); drawSettings(); };
 $('megaTry').onclick = () => { showSettings(false); rbMegaShow('flex'); };

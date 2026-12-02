@@ -57,6 +57,7 @@ function drawQuickMenu() {
     + `<div class="quick-grid${tiles.length % 4 === 1 ? ' five' : ''}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
     + quickPick('quickStyle', '🎨 Aussehen', Object.entries(RB_STYLES), rbStyle())
     + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
+    + quickPick('quickBig', '📏 Größe Mega/Super', Object.entries(RB_BIG_SIZES), rbBigSize())
     + quickPick('quickPause', '⏱️ Pause', pauses, pause)
     + (host?.rows ? host.rows() : '')
     + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperOnly()) + more('sms', '📱', 'SMS Rotor', rbSmsActive())
@@ -146,6 +147,7 @@ function quickChange(e) {
     return rbSetStyle(value);
   }
   if (id === 'quickMood') { quickSet('mood', value); drawLook(); }
+  if (id === 'quickBig') { quickSet('bigSize', value); drawLook(); }
   if (id === 'quickPause') quickSet('pause', Number(value));
   if (id === 'quickMegaMinutes') { rbMegaSetMinutes(Number(value)); quickHost()?.save({megaMin: Number(value)}); }
   if (id === 'quickSuperMinutes') { rbSuperSetMinutes(Number(value)); quickHost()?.save({superMin: Number(value)}); }
