@@ -74,6 +74,8 @@ function drawLookSettings() {
   $('setLook').innerHTML = opts(RB_STYLES, rbStyle());
   $('setMood').innerHTML = opts(RB_MOODS, rbMoodSetting());
   $('setBigSize').innerHTML = opts(RB_BIG_SIZES, rbBigSize());
+  $('setVoicePitch').innerHTML = opts(Object.fromEntries(RB_VOICE_PITCHES), String(s.voicePitch ?? ''));
+  $('setVoiceRate').innerHTML = opts(Object.fromEntries(RB_VOICE_RATES), String(s.voiceRate ?? '1'));
   const row = rbTimeRow();
   $('lookHint').textContent = (rbStyle() === 'auto' ? `Automatisch: ${RB_TIMES.map(([t, look]) => `ab ${t} ${RB_LOOKS[look]}`).join(', ')}. Jetzt: ${RB_LOOKS[row[1]]}.` : ['mega', 'super', 'sms'].includes(rbStyle()) ? 'Er bleibt groß, bis du wieder ein anderes Aussehen wählst.' : '')
     + (rbMoodSetting() === 'auto' ? ` Laune jetzt: ${RB_MOODS[row[2]]}.` : '');
@@ -158,6 +160,8 @@ $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
 $('voiceTry').onclick = () => rbTryVoice();
+$('setVoicePitch').onchange = e => { rotorSet('voicePitch', e.target.value); rbTryVoice(); };
+$('setVoiceRate').onchange = e => { rotorSet('voiceRate', e.target.value); rbTryVoice(); };
 $('setLook').onchange = e => { rbSetStyle(e.target.value); drawSettings(); if (['mega', 'super', 'sms'].includes(e.target.value)) showSettings(false); };
 $('setMood').onchange = e => { rotorSet('mood', e.target.value); drawSettings(); };
 $('setBigSize').onchange = e => { rotorSet('bigSize', e.target.value); drawLook(); drawSettings(); };

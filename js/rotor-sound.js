@@ -153,7 +153,12 @@ const rbVoice = () => {
   return list.find(v => v.name === rbPickedName()) || [...list].sort((x, y) => rbVoiceRank(x) - rbVoiceRank(y))[0] || null;
 };
 // selbst gewählt: unverändert. Sonst bekommt eine Stimme, die nicht sicher männlich ist, eine tiefere Tonlage
-const rbPitch = voice => voice.name === rbPickedName() || rbIsMale(voice) ? 1 : rbIsFemale(voice) ? .55 : .75;
+const rbAutoPitch = voice => voice.name === rbPickedName() || rbIsMale(voice) ? 1 : rbIsFemale(voice) ? .55 : .75;
+// Tonhöhe und Tempo aus den Einstellungen (leer = automatisch)
+const RB_VOICE_PITCHES = [['', 'Automatisch'], ['0.5', 'Sehr tief'], ['0.75', 'Tief'], ['1', 'Normal'], ['1.3', 'Hoch'], ['1.7', 'Roboter (sehr hoch)']];
+const RB_VOICE_RATES = [['0.75', 'Langsam'], ['0.9', 'Etwas langsam'], ['1', 'Normal'], ['1.15', 'Etwas schnell'], ['1.35', 'Schnell']];
+const rbPitch = voice => { const p = parseFloat(rotorSettings().voicePitch); return p > 0 ? p : rbAutoPitch(voice); };
+const rbRate = () => 1.02 * (parseFloat(rotorSettings().voiceRate) || 1);
 const rbVoiceTitle = v => v.name.replace(/^Microsoft /, '').replace(/ - German.*$/, '').replace(/ \((German|Deutsch).*\)$/, '');
 function rbVoiceHint() {
   const list = rbVoices(), now = rbVoice();
@@ -177,7 +182,7 @@ function rbTryVoice() {
   rbSpeechOpen = true; rbMissed = null;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance('Hallo, ich bin Rotor!');
-  u.voice = voice; u.lang = voice.lang; u.rate = 1.02; u.pitch = rbPitch(voice);
+  u.voice = voice; u.lang = voice.lang; u.rate = rbRate(); u.pitch = rbPitch(voice);
   speechSynthesis.speak(u);
 }
 if (window.speechSynthesis?.addEventListener) speechSynthesis.addEventListener('voiceschanged', drawVoicePick);   // die Liste kommt oft erst nachträglich
@@ -234,7 +239,7 @@ function rbSpeak(text, bubble = false) {
   if (!voice) return false;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(rbSpoken(text));
-  u.voice = voice; u.lang = voice.lang; u.rate = 1.02; u.pitch = rbPitch(voice);
+  u.voice = voice; u.lang = voice.lang; u.rate = rbRate(); u.pitch = rbPitch(voice);
   // die Blase bleibt, bis er fertig gesprochen hat
   u.onend = u.onerror = () => {
     if (u !== rbUtterance) return;

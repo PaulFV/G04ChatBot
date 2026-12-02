@@ -125,6 +125,29 @@ tr('trSpeak').addEventListener('click', () => {
 });
 window.desk.on?.('goto', id => { const sec = document.getElementById(id); if (!sec) return; if (sec.classList.contains('folded')) sec.querySelector('h2')?.click(); sec.scrollIntoView({behavior: 'smooth'}); if (id === 'translate') setTimeout(() => tr('trText').focus(), 300); });
 
+// Stimmen: die deutschen Windows-Stimmen zur Auswahl, mit Probe (gleiche Rechnung wie in rotor-sound.js)
+function drawVoices() {
+  const pick = document.getElementById('voicePick');
+  if (!pick || !window.speechSynthesis) return;
+  const list = speechSynthesis.getVoices().filter(v => v.localService && /^de([-_]|$)/i.test(v.lang));
+  const title = v => v.name.replace(/^Microsoft /, '').replace(/ - German.*$/, '').replace(/ \((German|Deutsch).*\)$/, '');
+  pick.innerHTML = '<option value="">Automatisch (männlich bevorzugt)</option>' + list.map(v => `<option value="${esc(v.name)}">${esc(title(v))}</option>`).join('');
+  pick.value = list.some(v => v.name === s.voiceName) ? s.voiceName : '';
+}
+if (window.speechSynthesis) { speechSynthesis.addEventListener?.('voiceschanged', drawVoices); drawVoices(); }
+function tryVoice() {
+  if (!window.speechSynthesis) return;
+  const list = speechSynthesis.getVoices().filter(v => v.localService && /^de([-_]|$)/i.test(v.lang));
+  const v = list.find(x => x.name === s.voiceName) || list.find(x => /stefan|conrad|florian|killian/i.test(x.name)) || list[0];
+  const u = new SpeechSynthesisUtterance('Hallo, ich bin Rotor! So klinge ich.');
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'de-DE';
+  u.rate = 1.02 * (parseFloat(s.voiceRate) || 1);
+  u.pitch = parseFloat(s.voicePitch) > 0 ? parseFloat(s.voicePitch) : (v && (v.name === s.voiceName || /stefan|conrad|florian|killian|bernd|klaus|jonas|martin|markus/i.test(v.name)) ? 1 : .75);
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+document.getElementById('voiceTry')?.addEventListener('click', tryVoice);
+document.addEventListener('change', e => { if (['voiceName', 'voicePitch', 'voiceRate'].includes(e.target.dataset?.k)) setTimeout(tryVoice, 150); });
+
 // Abschnitte auf- und zuklappen (Überschrift antippen); der erste ist offen, gemerkt wird es in diesem Browser
 function makeFoldable(sections, storeKey) {
   let open = {};

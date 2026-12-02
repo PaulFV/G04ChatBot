@@ -51,6 +51,11 @@
     <label class="row sw"><span><b>🔊 Töne</b><small>Kurze Pieptöne.</small></span><input type="checkbox" data-k="sound"></label>
     <label class="row sw"><span><b>🎵 Musik</b><small>Beim Tanzen und beim Sport.</small></span><input type="checkbox" data-k="music"></label>
     <label class="row sw"><span><b>🗣️ Stimme</b><small>Er liest vor, was er sagt (Windows-Stimmen).</small></span><input type="checkbox" data-k="voice"></label>
+    <label class="row"><span>Stimme</span><select data-k="voiceName" id="voicePick"><option value="">Automatisch (männlich bevorzugt)</option></select></label>
+    <label class="row"><span>Tonhöhe</span><select data-k="voicePitch"><option value="">Automatisch</option><option value="0.5">Sehr tief</option><option value="0.75">Tief</option><option value="1">Normal</option><option value="1.3">Hoch</option><option value="1.7">Roboter (sehr hoch)</option></select></label>
+    <label class="row"><span>Tempo</span><select data-k="voiceRate"><option value="0.75">Langsam</option><option value="0.9">Etwas langsam</option><option value="1">Normal</option><option value="1.15">Etwas schnell</option><option value="1.35">Schnell</option></select></label>
+    <div class="btns"><button type="button" id="voiceTry">🗣️ Stimme anhören</button></div>
+    <p class="hint">Mehr Stimmen: Windows-Einstellungen → Zeit und Sprache → Sprache und Region → Deutsch → Sprachoptionen → Sprachausgabe. Danach Rotor neu starten.</p>
     <div class="row kinds" id="kinds"></div>
   </section>
   <section><h2>Eigene Sätze</h2>

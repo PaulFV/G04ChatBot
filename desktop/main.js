@@ -19,7 +19,7 @@ const DEFAULTS = {
   autostart: false,      // mit Windows starten
   bubbles: true, auto: true, pause: 0, // Sprechblasen, von selbst reden, Pause zwischen Sprüchen
   muted: true, still: false,           // Ton ganz aus (beim ersten Start lautlos), weniger Bewegung
-  sound: true, music: true, voice: false, voiceName: '',
+  sound: true, music: true, voice: false, voiceName: '', voicePitch: '', voiceRate: '1',   // Stimme: Name, Tonhöhe ('' = automatisch), Tempo
   kinds: {},             // Sprüche-Sorten aus
   ownPhrases: [],        // eigene Sätze
   reminders: [],         // [{time: '12:00', text: 'Mittagessen!', days: [1..]}]
