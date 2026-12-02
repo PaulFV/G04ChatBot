@@ -30,7 +30,9 @@ window.rbQuickHost = {
   save: patch => { deskSavedAt = Date.now(); window.desk.save(patch); },
   settings: () => window.desk.openSettings(),
   away: () => window.desk.test('away'),
-  rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner),
+  rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner)
+    + (window.desk.settings().translate === false ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
+  click: key => { if (key !== 'translate') return false; showQuickMenu(false); window.desk.test('translate'); return false; },
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };
@@ -38,6 +40,7 @@ window.rbQuickHost = {
 // Nachrichten aus der App (Hauptprozess)
 window.desk.on('appear', () => { deskShown = true; document.documentElement.classList.remove('away'); setTimeout(() => say(deskPick(DESK_HI)), 700); });
 window.desk.on('leave', () => { say(deskPick(DESK_BYE)); setTimeout(() => { document.documentElement.classList.add('away'); deskHush(); }, 2500); });
+window.desk.on('say', text => { document.documentElement.classList.remove('away'); deskShown = true; say(text); });   // z. B. eine Übersetzung
 window.desk.on('remind', text => {
   document.documentElement.classList.remove('away'); deskShown = true;
   rbAudioReady(); rbSound('wake');

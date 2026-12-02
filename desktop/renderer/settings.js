@@ -50,6 +50,81 @@ document.getElementById('phForm').addEventListener('submit', e => {
 });
 draw();
 
+// Eigene Sätze als CSV (für Excel: Semikolon, UTF-8 mit BOM), wie in der Web-App
+const csvCell = v => /[;"\n\r,]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+function csvParse(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/)[0] || '', sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"' && !cell) quoted = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+const phHint = t => { document.getElementById('phHint').textContent = t; };
+document.getElementById('phCsvOut').addEventListener('click', () => {
+  if (!s.ownPhrases.length) return phHint('Noch keine eigenen Sätze zum Speichern.');
+  const text = '\uFEFF' + [['Satz'], ...s.ownPhrases.map(p => [p])].map(r => r.map(csvCell).join(';')).join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/csv;charset=utf-8'}));
+  const a = Object.assign(document.createElement('a'), {href: url, download: `G04-Rotor-Saetze-${new Date().toISOString().slice(0, 10)}.csv`});
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  phHint(`${s.ownPhrases.length} Sätze als CSV gespeichert.`);
+});
+document.getElementById('phCsvIn').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const add = [];
+    csvParse(await file.text()).forEach((r, i) => {
+      const t = (r[0] || '').slice(0, 160);
+      if (!t || (i === 0 && /^(satz|saetze|sätze|text|spruch)/i.test(t) && t.length < 12)) return;
+      if (!s.ownPhrases.includes(t) && !add.includes(t)) add.push(t);
+    });
+    if (add.length) await save({ownPhrases: [...s.ownPhrases, ...add]});
+    phHint(add.length ? `${add.length} neue Sätze geladen.` : 'Keine neuen Sätze in der Datei.');
+  } catch { phHint('Die Datei ließ sich nicht lesen.'); }
+});
+
+// Übersetzen (über die App, die Seite selbst geht nicht ins Internet)
+const tr = id => document.getElementById(id);
+// die Android-App hat (noch) kein Übersetzen und keine Dateien: dort ausblenden
+if (!window.desk.translate) { tr('translate').hidden = true; tr('phCsvOut').parentElement.hidden = true; tr('phHint').hidden = true; }
+// oben die feste Zielsprache (gilt auch für Rechtsklick → Übersetzen), unten im Feld nur für dieses Mal
+tr('trTo2').value = s.trTo || 'auto';
+tr('trTo').addEventListener('change', e => { tr('trTo2').value = e.target.value; });
+tr('trSwap').addEventListener('click', () => {
+  const f = tr('trFrom').value, t = tr('trTo2').value;
+  tr('trFrom').value = t === 'auto' ? 'auto' : t; tr('trTo2').value = f === 'auto' ? 'auto' : f;
+});
+async function trGo() {
+  const text = tr('trText').value.trim();
+  if (!text) return tr('trText').focus();
+  tr('trGo').disabled = true; tr('trOut').hidden = false; tr('trOut').textContent = 'Ich übersetze …';
+  const r = await window.desk.translate(text, tr('trFrom').value, tr('trTo2').value).catch(err => ({error: err.message}));
+  tr('trGo').disabled = false;
+  if (r.error) { tr('trOut').textContent = '⚠️ ' + r.error; tr('trCopy').hidden = tr('trSpeak').hidden = true; return; }
+  tr('trOut').textContent = `${r.names[0]} → ${r.names[1]}:\n${r.out}${r.cut ? '\n(Nur die ersten 480 Zeichen.)' : ''}`;
+  tr('trOut').dataset.out = r.out; tr('trOut').dataset.lang = r.to;
+  tr('trCopy').hidden = tr('trSpeak').hidden = false;
+}
+tr('trGo').addEventListener('click', trGo);
+tr('trText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || !e.shiftKey)) { e.preventDefault(); trGo(); } });
+tr('trCopy').addEventListener('click', () => navigator.clipboard.writeText(tr('trOut').dataset.out || '').then(() => { tr('trCopy').textContent = '✓ Kopiert'; setTimeout(() => { tr('trCopy').textContent = '📋 Kopieren'; }, 1500); }).catch(() => {}));
+tr('trSpeak').addEventListener('click', () => {
+  const lang = tr('trOut').dataset.lang || 'en', u = new SpeechSynthesisUtterance(tr('trOut').dataset.out || '');
+  const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang));
+  u.lang = v?.lang || lang; if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+});
+window.desk.on?.('goto', id => { const sec = document.getElementById(id); if (!sec) return; if (sec.classList.contains('folded')) sec.querySelector('h2')?.click(); sec.scrollIntoView({behavior: 'smooth'}); if (id === 'translate') setTimeout(() => tr('trText').focus(), 300); });
+
 // Abschnitte auf- und zuklappen (Überschrift antippen); der erste ist offen, gemerkt wird es in diesem Browser
 function makeFoldable(sections, storeKey) {
   let open = {};

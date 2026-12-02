@@ -1,10 +1,11 @@
 /* G04 Rotor – Desktop-App für Windows.
    Rotor läuft in einem durchsichtigen Fenster in einer Bildschirmecke, immer im Vordergrund.
    Wann er kommt und wie lange er bleibt, steht in den Einstellungen (Symbol im Infobereich der Taskleiste). */
-const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer} = require('electron');
+const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer, clipboard} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
+const {translate} = require('./translate.js');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
@@ -26,6 +27,7 @@ const DEFAULTS = {
   look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
   mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
+  translate: true, trTo: 'auto',       // Übersetzen an/aus, Zielsprache ('auto' = Deutsch ↔ Englisch)
 };
 let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
@@ -217,6 +219,7 @@ function drawTray() {
     {label: 'Party! (30 Sekunden)', enabled: visible, click: () => send('party')},
     {label: '💪 Mega-Rotor', click: () => morph('mega')},
     {label: '🦸 Super-Rotor', click: () => morph('super')},
+    {label: '🌍 Kopierten Text übersetzen', visible: settings.translate !== false, click: () => translateClipboard()},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
     {label: 'Platz', submenu: corners.map(([v, label]) => ({label, type: 'radio', checked: settings.corner === v, click: () => applySettings({...settings, corner: v})}))},
@@ -259,6 +262,21 @@ function applySettings(next) {
   drawTray(); tick();
 }
 
+/* ---------- Übersetzen ---------- */
+// Was du kopiert hast (Strg+C), übersetzt Rotor in seiner Sprechblase. Ist nichts kopiert, öffnet sich das Übersetzen in den Einstellungen
+async function translateClipboard() {
+  if (settings.translate === false) return;
+  const text = clipboard.readText().trim();
+  if (!text) { openSettings(); setTimeout(() => setWin?.webContents.send('goto', 'translate'), 700); return; }
+  showRotor(Math.max(settings.stay, 2));
+  setTimeout(() => send('say', '🌍 Ich übersetze …'), 700);
+  try {
+    const r = await translate(text, 'auto', settings.trTo || 'auto');
+    setTimeout(() => send('say', `🌍 ${r.names[1]}: ${r.out}${r.cut ? ' (nur der Anfang)' : ''}`), 900);
+  } catch (err) { setTimeout(() => send('say', '🌍 ' + err.message), 900); }
+}
+ipcMain.handle('translate', async (_e, text, from, to) => { if (settings.translate === false) return {error: 'Übersetzen ist in den Einstellungen aus.'}; try { return await translate(text, from, to); } catch (err) { return {error: err.message}; } });
+
 /* ---------- Verbindungen zur Seite ---------- */
 ipcMain.on('settings:get', e => { e.returnValue = {...settings, here}; });
 ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
@@ -270,6 +288,7 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'remind') { showRotor(2, 'remind'); setTimeout(() => send('remind', 'So sieht eine Erinnerung aus.'), 800); }
   if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
   if (what === 'mega' || what === 'super') morph(what);
+  if (what === 'translate') translateClipboard();
   if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });
 

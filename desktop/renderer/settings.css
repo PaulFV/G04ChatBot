@@ -24,6 +24,7 @@ button:hover{background:rgba(94,225,240,.22)}
 .item button{padding:1px 8px;border-color:rgba(255,84,112,.5);background:rgba(255,84,112,.15)}
 .hint{margin:0;color:#9aa6c4;font-size:12px}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
+.filebtn{padding:7px 12px;border-radius:10px;border:1px solid rgba(94,225,240,.45);background:rgba(94,225,240,.12);cursor:pointer}.filebtn:hover{background:rgba(94,225,240,.22)}
 .saved{margin:0;text-align:center;color:#2fd6a0;min-height:1.5em}
 .foot{margin:0;text-align:center;color:#9aa6c4;font-size:12px}.foot a{color:#5ee1f0}
 .is-always .when-interval{display:none}
@@ -33,3 +34,8 @@ section>h2{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8
 section>h2::after{content:"▾";margin-left:auto;font-size:15px;transition:transform .2s}
 section.folded>h2::after{transform:rotate(-90deg)}
 section>h2:hover{filter:brightness(1.25)}
+
+/* Übersetzen */
+#trText{width:100%;box-sizing:border-box;resize:vertical;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(94,225,240,.35);background:rgba(8,12,28,.5);color:inherit}
+.trrow{display:flex;gap:6px;align-items:center}.trrow select{flex:1;min-width:0}
+.trout{margin:0;padding:9px 11px;border-radius:10px;background:rgba(47,214,160,.12);border:1px solid rgba(47,214,160,.35);white-space:pre-wrap;user-select:text}
