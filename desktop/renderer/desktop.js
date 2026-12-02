@@ -31,8 +31,10 @@ window.rbQuickHost = {
   settings: () => window.desk.openSettings(),
   away: () => window.desk.test('away'),
   rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner)
-    + (window.desk.settings().translate === false ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
-  click: key => { if (key !== 'translate') return false; showQuickMenu(false); window.desk.test('translate'); return false; },
+    + (!window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="chat" title="Chat mit Rotor (Fenster mit der Web-App)"><span>💬 Chat</span><em>schreiben</em></button>'
+    + '<button type="button" class="quick-row" data-quick="talk" title="Mit Rotor sprechen (Mikrofon, Windows-Spracherkennung)"><span>🎤 Sprechen</span><em>Mikrofon</em></button>')
+    + (window.desk.settings().translate === false || !window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
+  click: key => { if (!['translate', 'chat', 'talk'].includes(key)) return false; showQuickMenu(false); window.desk.test(key); return false; },
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };

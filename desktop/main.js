@@ -6,6 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
 const {translate} = require('./translate.js');
+const {listenOnce, stopSpeech} = require('./speech.js');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
@@ -278,6 +279,8 @@ function drawTray() {
     {label: '💪 Mega-Rotor', click: () => morph('mega')},
     {label: '🦸 Super-Rotor', click: () => morph('super')},
     {label: '📱 SMS Rotor', click: () => morph('sms')},
+    {label: '💬 Chat mit Rotor', click: () => openChat(false)},
+    {label: '🎤 Mit Rotor sprechen', click: () => openChat(true)},
     {label: '🌍 Kopierten Text übersetzen', visible: settings.translate !== false, click: () => translateClipboard()},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
@@ -321,6 +324,31 @@ function applySettings(next) {
   drawTray(); tick();
 }
 
+/* ---------- Chat (die Web-App in einem eigenen Fenster) mit Mikrofon ---------- */
+let chatWin = null;
+const CHAT_URL = 'https://paulfv.github.io/G04ChatBot/';
+function openChat(talk = false) {
+  const hash = talk ? '#talk' : '#chat';
+  if (chatWin && !chatWin.isDestroyed()) {
+    if (chatWin.isMinimized()) chatWin.restore();
+    chatWin.show(); chatWin.focus();
+    chatWin.webContents.executeJavaScript(`window.rbDeskOpen && window.rbDeskOpen(${talk})`).catch(() => {});
+    return;
+  }
+  const area = screen.getPrimaryDisplay().workArea, w = Math.min(520, area.width), h = Math.min(780, area.height);
+  chatWin = new BrowserWindow({width: w, height: h, x: area.x + area.width - w - 20, y: area.y + Math.round((area.height - h) / 2), title: 'G04 Rotor – Chat', autoHideMenuBar: true, backgroundColor: '#0b1020', show: false,
+    icon: path.join(__dirname, 'renderer', 'web', 'icons', 'icon-192.png'),
+    webPreferences: {preload: path.join(__dirname, 'chat-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, partition: 'persist:chat'}});
+  chatWin.loadURL(CHAT_URL + hash).catch(err => log('Chat lädt nicht:', err?.message));
+  chatWin.webContents.setWindowOpenHandler(({url}) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return {action: 'deny'}; });
+  chatWin.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(CHAT_URL)) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
+  chatWin.webContents.on('did-fail-load', (_e, code, desc) => { log('Chat-Fehler:', code, desc); if (code !== -3) chatWin?.loadFile(path.join(__dirname, 'renderer', 'offline.html')).catch(() => {}); });
+  chatWin.once('ready-to-show', () => { chatWin?.show(); chatWin?.focus(); });
+  setTimeout(() => { if (chatWin && !chatWin.isDestroyed() && !chatWin.isVisible()) chatWin.show(); }, 4000);
+  chatWin.on('closed', () => { chatWin = null; stopSpeech(); });
+}
+ipcMain.handle('speech:listen', e => (chatWin && e.sender === chatWin.webContents) ? listenOnce() : {error: 'nicht erlaubt'});
+
 /* ---------- Übersetzen ---------- */
 // Was du kopiert hast (Strg+C), übersetzt Rotor in seiner Sprechblase. Ist nichts kopiert, öffnet sich das Übersetzen in den Einstellungen
 async function translateClipboard() {
@@ -348,6 +376,8 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
   if (what === 'mega' || what === 'super' || what === 'sms') morph(what);
   if (what === 'translate') translateClipboard();
+  if (what === 'chat') openChat(false);
+  if (what === 'talk') openChat(true);
   if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });
 
@@ -382,7 +412,7 @@ else {
       appSaidAt = Date.now();
       send('app', text);
     });
-    app.on('will-quit', stopApps);
+    app.on('will-quit', () => { stopApps(); stopSpeech(); });
     screen.on('display-metrics-changed', () => { if (rotorWin && shownNow) rotorWin.setBounds(cornerBounds()); });
     // nach Ruhezustand, Sperrbildschirm oder Bildschirmwechsel: Maus neu einstellen und neu zeichnen
     const wake = why => () => { log(why); setTimeout(() => { if (shownNow) { rearmMouse(); try { rotorWin?.webContents.invalidate(); } catch { /* egal */ } } aliveAt = Date.now(); }, 1500); };

@@ -2,7 +2,22 @@
    Einmal antippen: Rotor hört dauerhaft zu (Gespräch). Was man sagt, kommt als Frage in den Chat, die Antwort liest er vor.
    Während er spricht, hört er nicht zu (sonst hört er sich selbst). Redet 60 Sekunden niemand, geht das Mikrofon aus.
    Nochmal tippen: aus. Geht in Chrome, Edge und Safari (iPhone/iPad), nicht in Firefox. Schalter: Einstellungen → 🎤 Spracheingabe. */
-const RB_HEAR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+// Im Chat-Fenster des Windows-Rotors gibt es keine Browser-Spracherkennung: dort hört die Windows-Spracherkennung zu
+// (über window.rotorDesk.listen). Diese kleine Klasse sieht für den Rest des Codes aus wie die des Browsers
+class RbDeskHear {
+  constructor() { this.lang = 'de-DE'; this.stopped = false; }
+  start() {
+    window.rotorDesk.listen().then(r => {
+      if (this.stopped) return this.onend?.();
+      if (r?.error) { this.deskError = r.error; this.onerror?.({error: 'desk'}); }
+      else if (r?.text) this.onresult?.({results: [[{transcript: r.text}]]});
+      this.onend?.();
+    }).catch(() => { this.onerror?.({error: 'network'}); this.onend?.(); });
+  }
+  abort() { this.stopped = true; }
+  stop() { this.stopped = true; }
+}
+const RB_HEAR = window.rotorDesk?.listen ? RbDeskHear : window.SpeechRecognition || window.webkitSpeechRecognition || null;
 const MIC_IDLE_MS = 60000;   // so lange Stille, dann aus
 window.rbHeardAsk = false;   // gerade per Stimme gefragt: Antwort vorlesen
 let rbHearing = null, micTalk = false, micHeardAt = 0, micBusy = false, micIdleTimer = 0;
@@ -45,6 +60,7 @@ function micListen() {
     if (e.error === 'not-allowed' || e.error === 'service-not-allowed') micStop('Ich darf das Mikrofon nicht benutzen. Erlaube es im Browser (Schloss-Symbol neben der Adresse) und tippe nochmal auf 🎤.');
     else if (e.error === 'network') micStop('Für die Spracherkennung brauche ich Internet.');
     else if (e.error === 'audio-capture') micStop('Ich finde kein Mikrofon.');
+    else if (e.error === 'desk') micStop('🎤 ' + (hear.deskError || 'Die Spracherkennung geht gerade nicht.'));
   };
   hear.onend = async () => {
     rbHearing = null;
@@ -78,3 +94,11 @@ $('drawerTalk')?.addEventListener('click', () => { setDrawer(false); if (micTalk
 // Chat zu: nicht mehr zuhören
 new MutationObserver(() => { if ($('chatWin').hidden && micTalk) micStop(); }).observe($('chatWin'), {attributes: true, attributeFilter: ['hidden']});
 drawMic();
+
+// Windows-Rotor öffnet den Chat als eigenes Fenster: #chat = Chat auf, #talk = Chat auf und gleich zuhören
+window.rbDeskOpen = talk => { showChat(true); if (talk && !micTalk) setTimeout(micStart, 400); };
+if (/^#(chat|talk)$/.test(location.hash)) {
+  const talk = location.hash === '#talk';
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => window.rbDeskOpen(talk), 900);
+}

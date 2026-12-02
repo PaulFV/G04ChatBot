@@ -4,10 +4,18 @@ const LANG_NAMES = {de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Span
   nl: 'Niederländisch', pt: 'Portugiesisch', el: 'Griechisch', hr: 'Kroatisch', sr: 'Serbisch', cs: 'Tschechisch', sk: 'Slowakisch', sl: 'Slowenisch', bg: 'Bulgarisch', sq: 'Albanisch', bs: 'Bosnisch',
   sv: 'Schwedisch', da: 'Dänisch', no: 'Norwegisch', fi: 'Finnisch', ja: 'Japanisch', zh: 'Chinesisch', ko: 'Koreanisch', ar: 'Arabisch', fa: 'Persisch', he: 'Hebräisch', hi: 'Hindi', th: 'Thailändisch', vi: 'Vietnamesisch', la: 'Latein'};
 const MAX = 480;
+// Über Electron/Chromium ins Netz (wie ein Browser: Windows-Proxy und Windows-Zertifikate, z. B. von Virenscannern).
+// Das eingebaute Node-fetch kannte die nicht und meldete unter Windows „fetch failed“
+function web(url, opt = {}) {
+  let net = null;
+  try { net = require('electron').net; } catch { /* außerhalb von Electron (Test) */ }
+  const go = f => f(url, {...opt, signal: AbortSignal.timeout(opt.ms || 12000)});
+  return net?.fetch ? go(net.fetch.bind(net)).catch(() => go(fetch)) : go(fetch);
+}
 async function detect(text) {
   try {
     const body = new URLSearchParams({text: text.slice(0, 1000), language: 'auto', preferredVariants: 'de-DE'});
-    const r = await fetch('https://api.languagetool.org/v2/check', {method: 'POST', body, signal: AbortSignal.timeout(10000)});
+    const r = await web('https://api.languagetool.org/v2/check', {method: 'POST', body: body.toString(), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, ms: 10000});
     const d = await r.json();
     return (d?.language?.detectedLanguage?.code || d?.language?.code || '').slice(0, 2);
   } catch { return ''; }
@@ -19,7 +27,9 @@ async function translate(text, from = 'auto', to = 'auto') {
   if (from === 'auto') from = (await detect(text)) || (/[äöüß]|\b(der|die|das|und|ist|nicht|ich|ein|eine|mit|für)\b/i.test(text) ? 'de' : 'en');
   if (to === 'auto') to = from === 'de' ? 'en' : 'de';
   if (from === to) return {from, to, text, out: text, names: [LANG_NAMES[from] || from, LANG_NAMES[to] || to], cut: false};
-  const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, MAX))}&langpair=${from}|${to}`, {signal: AbortSignal.timeout(12000)});
+  let r;
+  try { r = await web(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, MAX))}&langpair=${from}|${to}`); }
+  catch (err) { throw new Error('Ich komme nicht zum Übersetzer durch. Ist der PC online? (' + (err?.cause?.code || err?.message || 'Netzfehler') + ')'); }
   if (!r.ok) throw new Error('Der Übersetzer antwortet nicht (' + r.status + ').');
   const d = await r.json();
   const out = d.responseData?.translatedText;
