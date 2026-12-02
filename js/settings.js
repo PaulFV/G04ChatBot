@@ -74,10 +74,11 @@ function drawLookSettings() {
   $('setLook').innerHTML = opts(RB_STYLES, rbStyle());
   $('setMood').innerHTML = opts(RB_MOODS, rbMoodSetting());
   const row = rbTimeRow();
-  $('lookHint').textContent = (rbStyle() === 'auto' ? `Automatisch: ${RB_TIMES.map(([t, look]) => `ab ${t} ${RB_LOOKS[look]}`).join(', ')}. Jetzt: ${RB_LOOKS[row[1]]}.` : rbStyle() === 'mega' || rbStyle() === 'super' ? 'Er bleibt groß, bis du wieder ein anderes Aussehen wählst.' : '')
+  $('lookHint').textContent = (rbStyle() === 'auto' ? `Automatisch: ${RB_TIMES.map(([t, look]) => `ab ${t} ${RB_LOOKS[look]}`).join(', ')}. Jetzt: ${RB_LOOKS[row[1]]}.` : ['mega', 'super', 'sms'].includes(rbStyle()) ? 'Er bleibt groß, bis du wieder ein anderes Aussehen wählst.' : '')
     + (rbMoodSetting() === 'auto' ? ` Laune jetzt: ${RB_MOODS[row[2]]}.` : '');
   $('setMega').innerHTML = switchBtn('mega', s.mega !== false, '💪 Mega-Verwandlung', 'Ab und zu wird Rotor wütend, reißt sich auf und wird zum großen Mega-Rotor.')
-    + switchBtn('super', s.super !== false, '🦸 Super-Rotor', 'Ab und zu kommt der Super-Rotor: fliegt, rennt, tanzt und zeigt Muskeln.');
+    + switchBtn('super', s.super !== false, '🦸 Super-Rotor', 'Ab und zu kommt der Super-Rotor: fliegt, rennt, tanzt und zeigt Muskeln.')
+    + switchBtn('sms', s.sms !== false, '📱 SMS Rotor', 'Ab und zu kommt der SMS Rotor: läuft, springt, tanzt, macht Breakdance, Liegestütze, stemmt Hanteln, meditiert und tippt am Laptop.');
   const mins = cur => RB_MINUTE_PICKS.map(n => `<option value="${n}"${cur === n ? ' selected' : ''}>${rbMinText(n)}</option>`).join('');
   $('setMegaMin').innerHTML = mins(rbMegaMinutes());
   $('setSuperMin').innerHTML = mins(rbSuperMinutes());
@@ -156,12 +157,13 @@ $('setPause').onchange = e => rotorSet('pause', +e.target.value);
 $('rotorVoicePick').onchange = e => { rotorSet('voiceName', e.target.value); drawVoicePick(); rbTryVoice(); };
 $('soundTry').onclick = () => { rbAudioReady(); rbTestSound(); };
 $('voiceTry').onclick = () => rbTryVoice();
-$('setLook').onchange = e => { rbSetStyle(e.target.value); drawSettings(); if (e.target.value === 'mega' || e.target.value === 'super') showSettings(false); };
+$('setLook').onchange = e => { rbSetStyle(e.target.value); drawSettings(); if (['mega', 'super', 'sms'].includes(e.target.value)) showSettings(false); };
 $('setMood').onchange = e => { rotorSet('mood', e.target.value); drawSettings(); };
 $('setMegaMin').onchange = e => { rbMegaSetMinutes(+e.target.value); drawSettings(); };
 $('setSuperMin').onchange = e => { rbSuperSetMinutes(+e.target.value); drawSettings(); };
 $('megaTry').onclick = () => { showSettings(false); rbMegaShow('flex'); };
 $('superTry').onclick = () => { showSettings(false); rbSuperShow('fly'); };
+$('smsTry').onclick = () => { showSettings(false); rbSmsShow('run'); };
 $('smallTry').onclick = () => { showSettings(false); if (rbMegaActive()) rbBackToSmall('mega'); if (rbSuperActive()) rbBackToSmall('super'); };
 $('musicTry').onclick = () => { showSettings(false); rbTuneParty(); };
 

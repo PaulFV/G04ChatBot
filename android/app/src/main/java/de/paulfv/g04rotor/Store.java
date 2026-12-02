@@ -12,7 +12,7 @@ final class Store {
     static final String DEFAULTS = "{\"active\":true,\"when\":\"interval\",\"every\":30,\"stay\":5,\"from\":\"08:00\",\"to\":\"22:00\","
             + "\"days\":[1,2,3,4,5,6,0],\"autostart\":false,\"bubbles\":true,\"auto\":true,\"pause\":0,\"muted\":true,\"still\":false,"
             + "\"sound\":true,\"music\":true,\"voice\":false,\"voiceName\":\"\",\"kinds\":{},\"ownPhrases\":[],\"reminders\":[],"
-            + "\"drink\":0,\"move\":0,\"look\":\"auto\",\"mood\":\"normal\",\"mega\":true,\"megaMin\":3,\"super\":true,\"superMin\":3,"
+            + "\"drink\":0,\"move\":0,\"look\":\"auto\",\"mood\":\"normal\",\"mega\":true,\"megaMin\":3,\"super\":true,\"superMin\":3,\"sms\":true,"
             + "\"here\":\"br\",\"px\":0,\"py\":90}";
 
     private Store() {}

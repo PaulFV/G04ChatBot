@@ -43,6 +43,7 @@ const RB_DEFAULTS = {
   mega: true,        // ab und zu zum Mega-Rotor verwandeln
   megaMin: 3,        // so viele Minuten bleibt er Mega-Rotor
   super: true,       // ab und zu kommt der Super-Rotor
+  sms: true,         // ab und zu kommt der SMS Rotor (Pauls Roboter)
   superMin: 3,       // so viele Minuten bleibt er Super-Rotor
 };
 const rotorSettings = () => ({...RB_DEFAULTS, ...(store.get('settings', {}) || {})});

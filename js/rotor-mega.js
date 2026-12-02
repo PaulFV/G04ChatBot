@@ -6,7 +6,7 @@ const RB_IMG = window.RB_IMG_BASE || '';
 
 /* ---------- Aussehen und Laune ---------- */
 const RB_LOOKS = {blue: 'Weiß mit blauen Augen', red: 'Rot mit Glasvisier', black: 'Schwarz mit roten Augen', green: 'Neon-Cyber Grün', purple: 'Neon-Cyber Lila', old: 'Der alte mit grünen Augen'};
-const RB_STYLES = {auto: 'Automatisch (Uhrzeit)', ...RB_LOOKS, mega: '💪 Mega-Rotor (bleibt)', super: '🦸 Super-Rotor (bleibt)'};
+const RB_STYLES = {auto: 'Automatisch (Uhrzeit)', ...RB_LOOKS, mega: '💪 Mega-Rotor (bleibt)', super: '🦸 Super-Rotor (bleibt)', sms: '📱 SMS Rotor (bleibt)'};
 const RB_MOODS = {normal: 'Normal', auto: 'Automatisch (Uhrzeit)', aggro: 'Aggressiv', cool: 'Cool', bored: 'Gelangweilt', chill: 'Chillig'};
 // ab dieser Uhrzeit: [Aussehen, Laune]. Die späteste gilt über Mitternacht bis zur frühesten
 const RB_TIMES = [['06:00', 'blue', 'normal'], ['09:00', 'green', 'cool'], ['13:00', 'purple', 'normal'], ['18:00', 'old', 'chill'], ['22:00', 'black', 'bored']];
@@ -32,20 +32,21 @@ setInterval(drawLook, 30000);
 // Stil von Hand: Mega oder Super bleiben, bis man wieder etwas anderes wählt
 function rbSetStyle(style) {
   rotorSet('look', style);
-  if (style !== 'mega' && style !== 'super') {   // zurück zu einem kleinen Rotor
+  if (!['mega', 'super', 'sms'].includes(style)) {   // zurück zu einem kleinen Rotor
     if (rbMegaActive() && rbMega.forced) rbMegaStop(true);
     if (rbSuperActive() && rbSuper.forced) rbSuperStop(true);
   }
   drawLook();
   if (style === 'mega' && !rbMegaActive()) return rbMegaStart(true);
-  if (style === 'super' && !rbSuperActive()) return rbSuperStart(true);
+  if (style === 'super' && !rbSuperOnly()) { if (rbSmsActive()) rbSuperEnd(false); return rbSuperStart(true); }
+  if (style === 'sms' && !rbSmsActive()) { if (rbSuperOnly()) rbSuperEnd(false); return rbSmsStart(true); }
   rbMegaTick(); rbSuperTick();
   return true;
 }
 // „Zurück zum kleinen Rotor“: war die große Gestalt fest gewählt, gilt danach wieder Automatisch
 function rbBackToSmall(kind) {
-  if (rbStyle() === kind) rotorSet('look', 'auto');
-  return kind === 'mega' ? rbMegaStop(true) : rbSuperStop(true);
+  if (rbStyle() === kind || (kind === 'super' && rbStyle() === 'sms')) rotorSet('look', 'auto');
+  return kind === 'mega' ? rbMegaStop(true) : rbSuperStop(true);   // Super-Rotor und SMS Rotor teilen sich den Ablauf
 }
 const rbBusy = () => document.hidden || $('robot').classList.contains('asleep') || rbChatting() || quickOpen() || rbParty;
 // eine fest gewählte große Gestalt: kommt (wieder), sobald er kann, und geht nicht von selbst
@@ -523,7 +524,7 @@ function rbMegaTick() {
     return;
   }
   if (rbKeepStyle('mega', rbMega, false, rbSuperActive(), rbMegaStart)) return;
-  if (!rotorMegaOn() || !rotorOn() || rbSuperActive() || rbStyle() === 'super' || !robot.classList.contains('run')) { rbMega.next = 0; return; }
+  if (!rotorMegaOn() || !rotorOn() || rbSuperActive() || rbStyle() === 'super' || rbStyle() === 'sms' || !robot.classList.contains('run')) { rbMega.next = 0; return; }
   rbMega.next ||= Date.now() + rbMegaGap();
   if (Date.now() >= rbMega.next && !rbBusy()) rbMegaStart();
 }
@@ -554,12 +555,23 @@ const rbSuperSetMinutes = value => {
   rotorSet('superMin', value === '' ? null : Number(value));
   if (rbSuperActive() && Number.isFinite(rbSuper.until)) rbSuper.until = rbSuper.started + rbSuperMinutes() * 60000;
 };
-const rbSuper = {until: 0, started: 0, forced: false, next: 0, cooldown: 0, move: null, queue: [], rest: 0, frame: '', popAt: 0, timers: [], raf: 0, sayAt: 0, button: '', arriving: false, leaving: false};
-const rbSuperActive = () => rbSuper.until > 0;
+const rbSuper = {sms: false, until: 0, started: 0, forced: false, next: 0, cooldown: 0, move: null, queue: [], rest: 0, frame: '', popAt: 0, timers: [], raf: 0, sayAt: 0, button: '', arriving: false, leaving: false};
+const rbSuperActive = () => rbSuper.until > 0;   // Super-Rotor oder SMS Rotor
+const rbSmsActive = () => rbSuper.until > 0 && rbSuper.sms;
+const rbSuperOnly = () => rbSuper.until > 0 && !rbSuper.sms;
+const rotorSmsOn = () => rotorSettings().sms !== false;
 const rbSuperHint = () => `Ist er an, kommt etwa alle 20 bis 40 Minuten der Super-Rotor für ${rbMinText(rbSuperMinutes())}: Er fliegt, tanzt, rennt, dreht sich, zeigt Muskeln und macht Liegestütze. Mit den Knöpfen unten probierst du es sofort aus.`;
 /* Sprüche: ganz entspannt */
 let rbSuperLast = '';
+let rbSmsLast = '';
+function rbSmsLine() {
+  const lines = ['SMS Rotor ist online. Nachricht empfangen!', 'Kurz und knapp: Du bist super.', 'Ich bin schneller als jede Nachricht.', 'Hanteln, Laptop, Breakdance. Ich kann alles.',
+    'Neue Nachricht: Heute wird ein guter Tag.', 'Erst Sport, dann Meditation. So bleibe ich cool.', 'Daumen hoch! Läuft bei dir.', 'Ich tippe schneller, als du lesen kannst.', 'Ommm … ganz ruhig. Alles im Fluss.'];
+  const fresh = lines.filter(x => x !== rbSmsLast);
+  return rbSmsLast = fresh[Math.floor(Math.random() * fresh.length)];
+}
 function rbSuperLine() {
+  if (rbSuper.sms) return rbSmsLine();
   const h = new Date().getHours();
   const lines = ['Ganz entspannt. Von hier oben sieht alles gut aus.', 'Kein Stress, nur Aussicht.', 'Cool bleiben, ich hab alles im Blick.', 'Wer fliegt, sieht weiter.', 'Läuft bei mir. Ganz locker.',
     'Super-Rotor ist da. Alles wird gut.', 'Ich rette heute deine Laune.', 'Muskeln? Hab ich. Stress? Nö.', 'Einmal um die Welt und zurück. Kein Problem.',
@@ -572,7 +584,7 @@ function rbSuperRig(root) {
   if (rig) return rig;
   root.querySelector('.rb-body').insertAdjacentHTML('afterend', `<g class="rb-super">
     <ellipse class="sr-shadow" cx="32.5" cy="74.5" rx="17" ry="2.2" fill="#000" opacity=".35"/>
-    <g class="sr-fig">${Object.entries(RB_SUPER_SPRITES).map(([name, [x, y, w, h, url]]) => `<image data-frame="${name}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" href="${url}" style="display:none"/>`).join('')}
+    <g class="sr-fig">${Object.entries({...RB_SUPER_SPRITES, ...RB_SMS_SPRITES}).map(([name, [x, y, w, h, url]]) => `<image data-frame="${name}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" href="${url}" style="display:none"/>`).join('')}
       <g class="sr-logo" style="display:none"></g></g></g>`);
   // fliegt er nach links, wird das Flugbild gespiegelt. Die Buchstaben auf der Brust kommen dann ein zweites Mal richtig herum darüber
   const [x, y, w, h, url] = RB_SUPER_SPRITES.fly, lx = x + w * .617, ly = y + h * .548;
@@ -634,8 +646,54 @@ const RB_SUPER_MOVES = {   // ruhig und lässig: kein seitliches Wiegen, wenige 
 };
 // immer abwechselnd: ein Weg (nur hin), dort eine Pose und ein Spruch
 const RB_SUPER_SHOW = ['fly', 'flex', 'run', 'cool', 'dance', 'fly', 'turn', 'run', 'pushups'];
+
+/* ---------- SMS Rotor: Pauls eigener Roboter (weiß-schwarz, blaues Gesicht, „SMS“ auf der Brust). Nutzt den Ablauf des Super-Rotors ---------- */
+const RB_SMS_BOX = {   // [x, y, Breite, Höhe] im Rotor-Bild, Boden bei 74.5
+  zenm1: [4.61, 2.5, 52.8, 72.0], zenm2: [3.49, 4.42, 57.92, 69.92], zenm3: [2.53, 8.26, 59.2, 66.24], zenm4: [0.29, 9.7, 64.8, 62.56], zenm5: [2.21, 4.74, 61.28, 60.16], zenm6: [5.73, 4.1, 56.32, 58.08],
+  run1: [4.6, 4.65, 54.82, 69.7], run2: [6.88, 2.83, 52.84, 67.11], run3: [1.11, 1.61, 62.41, 65.9], run4: [3.54, 4.2, 55.88, 69.39], run5: [3.38, 4.5, 59.37, 69.7], run6: [5.05, 4.5, 55.57, 70.0],
+  push1: [7.98, 28.5, 49.23, 46.0], push2: [7.77, 35.29, 49.34, 39.21], push3: [7.77, 42.94, 49.66, 31.56], push4: [7.66, 36.69, 49.56, 37.7], push5: [7.77, 31.19, 49.34, 43.2], push6: [7.88, 28.39, 49.23, 46.0],
+  dance: [5.22, 2.5, 54.57, 72], jump: [4.72, 6, 55.55, 64], gym: [1.39, 8.5, 62.21, 66], break: [-1.05, 4.5, 67.11, 70], zen: [4.7, 16, 55.59, 56], laptop: [3.51, 22.5, 57.97, 52], thumb: [0.49, 2.5, 64.03, 72],
+};
+const RB_SMS_SPRITES = Object.fromEntries(Object.entries(RB_SMS_BOX).map(([name, box]) => ['sms-' + name, [...box, RB_IMG + 'icons/rotor/sms-' + name + '.webp']]));
+const RB_SMS_MOVES = {
+  hover: {ms: 3000, pose: (u, t) => ({frame: 'sms-zenm1', sy: 1 + .006 * Math.sin(t * 1.6)})},   // steht, atmet
+  run: {ms: 6000, travel: true, speed: 40, extra: 600, pose: (u, t, m) => {   // läuft hinüber (6 Bilder aus Pauls Lauf-GIF)
+    if (u > .94) return {frame: 'sms-zenm1', travel: 1};
+    return {frame: 'sms-run' + (Math.floor(t * 7) % 6 + 1), mirror: m.dir < 0, travel: u / .94};
+  }},
+  fly: {ms: 6000, travel: true, speed: 48, extra: 1200, pose: (u, t, m) => {   // springt in großen Sätzen hinüber
+    if (u < .1 || u > .92) return {frame: 'sms-zenm2', travel: u < .1 ? 0 : 1};
+    const go = (u - .1) / .82, hop = Math.abs(Math.sin(go * Math.PI * 3));
+    return {frame: hop > .35 ? 'sms-jump' : 'sms-zenm2', mirror: m.dir < 0, y: -9 * hop, travel: go};
+  }},
+  zen: {ms: 9000, pose: (u, t) => {   // setzt sich hin, schwebt und meditiert, steht wieder auf (Pauls Meditations-GIF)
+    const order = ['zenm1', 'zenm2', 'zenm3', 'zenm4', 'zenm5', 'zenm6'];
+    if (u < .18) return {frame: 'sms-' + order[Math.min(5, Math.floor(u / .18 * 6))]};
+    if (u > .86) return {frame: 'sms-' + order[Math.max(0, 5 - Math.floor((u - .86) / .14 * 6))]};
+    return {frame: Math.floor(t * 1.2) % 3 ? 'sms-zenm6' : 'sms-zen', y: -2 - 1.5 * Math.sin(t * 1.4)};
+  }},
+  dance: {ms: 12000, music: 'dance', pose: (u, t) => {   // tanzt: alle 1,2 Sekunden eine neue Figur
+    const beat = t / 1.2, n = Math.floor(beat), part = beat - n;
+    const steps = ['dance', 'jump', 'dance', 'break', 'thumb', 'dance', 'jump', 'break'];
+    const hop = part < .3 ? Math.sin(Math.PI * part / .3) : 0;
+    return {frame: 'sms-' + steps[n % steps.length], mirror: n % 4 === 2, y: -1.6 * hop};
+  }},
+  flex: {ms: 5200, pose: (u, t) => { const pump = (1 - Math.cos(t * 3)) / 2; return {frame: 'sms-gym', sy: 1 - .025 * pump, sx: 1 + .015 * pump}; }},   // Hanteln stemmen
+  pushups: {ms: 8400, pose: (u, t) => {   // Liegestütze (Pauls GIF, 6 Bilder hin und her)
+    if (u < .05 || u > .95) return {frame: 'sms-zenm2'};
+    const k = Math.floor(t * 6) % 10, i = k < 6 ? k + 1 : 11 - k;
+    return {frame: 'sms-push' + Math.min(6, Math.max(1, i))};
+  }},
+  laptop: {ms: 7000, pose: (u, t) => ({frame: 'sms-laptop', sy: 1 + .004 * Math.sin(t * 6)})},   // schreibt eine SMS
+  cool: {ms: 4200, pose: u => { const lift = rbEase01(u / .2) * (1 - rbEase01((u - .8) / .2)); return {frame: 'sms-thumb', sx: 1 + .02 * lift, sy: 1 + .02 * lift}; }},   // Daumen hoch
+  turn: {ms: 5000, pose: (u, t) => ({frame: 'sms-break', mirror: Math.floor(t * 1.2) % 2 === 1})},   // Breakdance
+};
+const RB_SMS_SHOW = ['run', 'cool', 'fly', 'dance', 'run', 'laptop', 'fly', 'flex', 'run', 'zen', 'pushups', 'turn'];
+const rbSuperMoves = () => rbSuper.sms ? RB_SMS_MOVES : RB_SUPER_MOVES;
+const rbSuperShowList = () => rbSuper.sms ? RB_SMS_SHOW : RB_SUPER_SHOW;
+const rbSuperPose = name => rbSuper.sms ? {flex: 'sms-thumb', stand: 'sms-zenm1'}[name] || name : name;
 function rbSuperBegin(name, now) {
-  const robot = $('robot'), def = RB_SUPER_MOVES[name], room = robotRoom(), at = rbMotion.x;
+  const robot = $('robot'), def = rbSuperMoves()[name], room = robotRoom(), at = rbMotion.x;
   // Ziele der Reihe nach: von seinem Platz ganz nach links, dann in die Mitte, dann zurück. Immer nur ein Weg
   const to = at > -room * .25 ? -room : at < -room * .75 ? -room / 2 : 0;
   const far = Math.abs(to - at);
@@ -645,7 +703,7 @@ function rbSuperBegin(name, now) {
 }
 // angekommen oder fertig: kurz Ruhe. Nach einem Weg sagt er gleich etwas, kurz darauf folgt eine Pose
 function rbSuperDone(now) {
-  const travelled = RB_SUPER_MOVES[rbSuper.move.name].travel;
+  const travelled = rbSuperMoves()[rbSuper.move.name].travel;
   rbSuper.move = null;
   rbSuper.rest = now + (travelled ? 2200 : 7000 + Math.random() * 2000);
   if (travelled && rotorInfosOn() && !rbTalking() && !rbChatting()) { say(rbSuperLine()); rbSuper.sayAt = Date.now() + 16000 + Math.random() * 9000; }
@@ -662,26 +720,39 @@ function rbSuperFrame() {
   if (rbSuper.move && now - rbSuper.move.start >= rbSuper.move.ms) rbSuperDone(now);
   if (!rbSuper.move && !$('robotSay').hidden && rbSuper.rest) rbSuper.rest = Math.max(rbSuper.rest, now + 1500);   // erst ausreden
   if (!rbSuper.move && !calm && !rbStill.matches && now >= rbSuper.rest) {
-    if (!rbSuper.queue.length) rbSuper.queue = [...RB_SUPER_SHOW];
+    if (!rbSuper.queue.length) rbSuper.queue = [...rbSuperShowList()];
     rbSuperBegin(rbSuper.queue.shift(), now);
   }
-  const move = rbSuper.move, def = RB_SUPER_MOVES[move ? move.name : 'hover'];
+  const move = rbSuper.move, def = rbSuperMoves()[move ? move.name : 'hover'];
   const u = move ? Math.min(1, (now - move.start) / move.ms) : 0, t = move ? (now - move.start) / 1000 : now / 1000;
-  const pose = rbStill.matches ? {frame: 'stand'} : def.pose(u, t, move || {dir: 1});
+  const pose = rbStill.matches ? {frame: rbSuperPose('stand')} : def.pose(u, t, move || {dir: 1});
   if (move && def.travel && pose.travel != null) rbMotion.x = Math.min(0, Math.max(-robotRoom(), move.from + (move.to - move.from) * pose.travel));
   rbSuperDraw(robot, pose, now);
   robot.style.transform = `translateX(${rbMotion.x}px)`;
 }
 // eine Bewegung sofort zeigen; ist er noch klein, verwandelt er sich zuerst
 function rbSuperShow(name) {
+  if (rbSmsActive()) { rbSuperEnd(false); }   // vom SMS Rotor direkt zum Super-Rotor
   if (!rbSuperActive()) return rbSuperStart(true, name);
   if (rbSuper.arriving) { rbSuper.button = name; return true; }
   rbSuper.rest = 0; rbSuper.queue = [name, ...rbSuper.queue.filter(x => x !== name)]; rbSuper.move = null;
   return true;
 }
-function rbSuperStart(forced = false, pose = '') {
+// SMS Rotor: eine Bewegung sofort zeigen; ist er noch klein (oder Super-Rotor), verwandelt er sich zuerst
+function rbSmsShow(name = '') {
+  if (rbSuperOnly()) rbSuperEnd(false);
+  if (!rbSmsActive()) return rbSmsStart(true, name);
+  if (!RB_SMS_MOVES[name]) return true;
+  if (rbSuper.arriving) { rbSuper.button = name; return true; }
+  rbSuper.rest = 0; rbSuper.queue = [name, ...rbSuper.queue.filter(x => x !== name)]; rbSuper.move = null;
+  return true;
+}
+const rbSmsStart = (forced = false, pose = '') => rbSuperStart(forced, pose, true);
+function rbSuperStart(forced = false, pose = '', sms = false) {
   const robot = $('robot');
   if (rbSuperActive() || !rotorOn() || !robot.classList.contains('run')) return false;
+  rbSuper.sms = !!sms;
+  robot.classList.toggle('sms', rbSuper.sms);
   if (rbMegaActive()) { if (!forced) return false; rbMegaStop(); }
   Object.assign(rbSuper, {until: Date.now() + rbSuperMinutes() * 60000, started: Date.now(), forced, next: 0, move: null, queue: [], rest: 0, frame: '', button: pose, arriving: true, sayAt: Date.now() + 16000});
   clearTimeout(sayTimer); hideSay(); rbHush();
@@ -694,12 +765,13 @@ function rbSuperStart(forced = false, pose = '') {
     robot.classList.remove('sr-charge');
     robot.classList.add('super', 'sr-burst');
     rbSuper.frame = '';
-    rbSuperDraw(robot, {frame: 'flex'}, performance.now());   // sofort in Pose, Bizeps
-    if (rotorInfosOn()) say('Ich bin Super-Rotor!');
+    rbSuperDraw(robot, {frame: rbSuperPose('flex')}, performance.now());   // sofort in Pose: Bizeps bzw. Daumen hoch
+    if (rotorInfosOn()) say(rbSuper.sms ? 'Ich bin SMS Rotor! 📱' : 'Ich bin Super-Rotor!');
     rbSuper.timers.push(setTimeout(() => {
       if (!rbSuperActive()) return;
       rbSuper.arriving = false; rbSuper.rest = rbSuper.button ? 0 : performance.now() + 5000;
-      rbSuper.queue = rbSuper.button ? [rbSuper.button, ...RB_SUPER_SHOW.filter(x => x !== rbSuper.button)] : [...RB_SUPER_SHOW];
+      const show = rbSuperShowList();
+      rbSuper.queue = rbSuper.button ? [rbSuper.button, ...show.filter(x => x !== rbSuper.button)] : [...show];
     }, 3600));
   };
   cancelAnimationFrame(rbSuper.raf);
@@ -707,7 +779,7 @@ function rbSuperStart(forced = false, pose = '') {
   if (rbStill.matches) arrive();
   else {
     robot.classList.add('sr-charge');
-    if (rotorInfosOn()) say('Zeit zu glänzen!');
+    if (rotorInfosOn()) say(rbSuper.sms ? 'Neue Nachricht … SMS Rotor kommt!' : 'Zeit zu glänzen!');
     rbSound('buy');
     rbSuper.timers = [setTimeout(arrive, 1700), setTimeout(() => robot.classList.remove('sr-burst'), 2900)];
   }
@@ -727,8 +799,8 @@ function rbSuperStop(talk = false) {
   clearTimeout(sayTimer); hideSay(); rbHush();
   if (rbSong?.name === 'dance') rbMusicStop();
   robot.classList.remove('sr-burst');
-  rbSuperDraw(robot, {frame: 'flex'}, performance.now());
-  if (rotorInfosOn()) say('War mir ein Vergnügen. Bis bald!');
+  rbSuperDraw(robot, {frame: rbSuperPose('flex')}, performance.now());
+  if (rotorInfosOn()) say(rbSuper.sms ? 'SMS Rotor meldet sich ab. Bis bald! 📱' : 'War mir ein Vergnügen. Bis bald!');
   rbSuper.timers = [
     setTimeout(() => robot.classList.add('sr-leave'), 900),   // er beginnt zu leuchten
     setTimeout(() => {
@@ -751,8 +823,9 @@ function rbSuperEnd(talk) {
   Object.assign(rbSuper, {until: 0, next: 0, forced: false, move: null, queue: [], arriving: false, button: '', cooldown: Date.now() + 900000 + Math.random() * 900000});
   const robot = $('robot');
   if (robot.classList.contains('super')) rbHeadResize();
-  robot.classList.remove('super', 'sr-charge', 'sr-burst');
+  robot.classList.remove('super', 'sms', 'sr-charge', 'sr-burst');
   delete robot.dataset.superMove;
+  rbSuper.sms = false;
   if (rbSong?.name === 'dance') rbMusicStop();
   if (talk && rotorInfosOn()) say('War mir ein Vergnügen. Bis bald!');
 }
@@ -761,8 +834,8 @@ function rbSuperTick() {
   if (rbSuperActive()) {
     if (!rotorOn() || !robot.classList.contains('run')) return rbSuperStop();
     if (rbSuper.leaving) return;
-    if (!rbKeepStyle('super', rbSuper, true)) {
-    if (!rbSuper.forced && !rotorSuperOn()) return rbSuperStop();
+    if (!rbKeepStyle(rbSuper.sms ? 'sms' : 'super', rbSuper, true)) {
+    if (!rbSuper.forced && !(rbSuper.sms ? rotorSmsOn() : rotorSuperOn())) return rbSuperStop();
     if (Date.now() >= rbSuper.until) return rbSuperStop(true);
     }
     // ab und zu ein entspannter Spruch
@@ -773,9 +846,12 @@ function rbSuperTick() {
     return;
   }
   if (rbKeepStyle('super', rbSuper, false, rbMegaActive(), rbSuperStart)) return;
-  if (!rotorSuperOn() || !rotorOn() || rbMegaActive() || rbStyle() === 'mega' || !robot.classList.contains('run')) { rbSuper.next = 0; return; }
+  if (rbKeepStyle('sms', rbSuper, false, rbMegaActive(), rbSmsStart)) return;
+  const superOn = rotorSuperOn(), smsOn = rotorSmsOn();
+  if ((!superOn && !smsOn) || !rotorOn() || rbMegaActive() || rbStyle() === 'mega' || !robot.classList.contains('run')) { rbSuper.next = 0; return; }
   rbSuper.next ||= Math.max(Date.now() + 1200000 + Math.random() * 1200000, rbSuper.cooldown);   // alle 20 bis 40 Minuten
-  if (Date.now() >= rbSuper.next && !rbBusy()) rbSuperStart();
+  // wer kommt? Sind beide an, abwechselnd zufällig
+  if (Date.now() >= rbSuper.next && !rbBusy()) rbSuperStart(false, '', smsOn && (!superOn || Math.random() < .5));
 }
 setInterval(rbSuperTick, 1000);
 drawLook();   // gleich beim Start im gewählten Aussehen

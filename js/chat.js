@@ -90,6 +90,8 @@ const CHAT_SMALLTALK = [
     [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbMegaShow('flex'); }, 1200); return 'GRRR! Gleich wird es MEGA!'; }]],
   [/^((werd|werde|verwandle dich|verwandel dich|hol|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als)? )?super ?-?rotor( werden| holen| bitte)?$/,
     [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbSuperShow('fly'); }, 1200); return 'Ein Job für Super-Rotor!'; }]],
+  [/^((werd|werde|verwandle dich|verwandel dich|hol|zeig|zeige|kannst du)( mal| bitte)?( in| zum| zu| den| dich als| einen)? )?(sms ?-?(rotor|bot|roboter)|ultra ?-?rotor)( werden| holen| bitte)?$/,
+    [() => { if (!rotorOn() || rotorStill()) return 'Dafür muss ich an sein und mich bewegen dürfen.'; chatThen = () => setTimeout(() => { showChat(false); rbSmsShow('run'); }, 1200); return 'Neue Nachricht: SMS Rotor ist unterwegs! 📱'; }]],
   [/^((werd|werde|sei) )?(wieder )?klein( werden)?$/,
     [() => { if (!rbMegaActive() && !rbSuperActive()) return 'Ich bin doch schon klein.'; chatThen = () => setTimeout(() => { showChat(false); if (rbMegaActive()) rbBackToSmall('mega'); if (rbSuperActive()) rbBackToSmall('super'); }, 1000); return 'Okay, ich werde wieder klein.'; }]],
   [/^((kannst du|mach|mache|zeig|zeige|tanz|tanze)( mir)?( mal| bitte)?( den| einen| nen)? )?moon ?walk( bitte| machen| tanzen| zeigen)?$/,
@@ -146,7 +148,7 @@ function chatRunMove() {
 
 // Die Antwort auf eine Frage. Reihenfolge: eigene Antworten, Smalltalk, Themen
 function chatAnswer(question) {
-  const clean = chatNorm(question), core = clean.replace(/^((hallo|hi|hey|rotor) )+/, '').replace(/(?<!mega|super)( rotor| bitte)+$/, '') || clean;
+  const clean = chatNorm(question), core = clean.replace(/^((hallo|hi|hey|rotor) )+/, '').replace(/(?<!mega|super|sms|ultra)( rotor| bitte)+$/, '') || clean;
   const words = core.split(' ');
   const own = ownAnswerFor(words);
   if (own) return own;

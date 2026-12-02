@@ -314,8 +314,8 @@ public class RotorService extends Service {
                 showRotor(2, false);
                 main.postDelayed(() -> emit("party", null), 800);
                 return;
-            case "mega": case "super":
-                showRotor(Math.max(s.optInt("stay", 5), s.optInt(what + "Min", 3) + 1), false);
+            case "mega": case "super": case "sms":
+                showRotor(Math.max(s.optInt("stay", 5), s.optInt(("sms".equals(what) ? "super" : what) + "Min", 3) + 1), false);
                 main.postDelayed(() -> emit("morph", JSONObject.quote(what)), 900);
                 return;
             default:   // "show"

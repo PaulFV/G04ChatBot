@@ -42,6 +42,10 @@ function quickSubHtml() {
     + quickPick('quickSuperMinutes', '⏳ Bleibt', quickMins, rbSuperMinutes())
     + `<button type="button" class="quick-go" data-quick="supernow">${rbSuperActive() ? '↩️ Super-Rotor zurück' : '▶️ Jetzt verwandeln'}</button>`
     + moves('supermove', [['fly', '✈️ Fliegen'], ['dance', '🕺 Tanzen'], ['run', '🏃 Rennen'], ['turn', '↔️ Drehen'], ['flex', '💪 Muskeln'], ['pushups', '🏋️ Liegestütze'], ['cool', '😎 Cool']]) + '</div>';
+  if (quickSub === 'sms') return `<div class="quick-inline quick-sms">${quickToggle('sms', '📱 Kommt ab und zu', rotorSmsOn())}`
+    + quickPick('quickSuperMinutes', '⏳ Bleibt', quickMins, rbSuperMinutes())
+    + `<button type="button" class="quick-go" data-quick="smsnow">${rbSmsActive() ? '↩️ SMS Rotor zurück' : '▶️ Jetzt verwandeln'}</button>`
+    + moves('smsmove', [['run', '🏃 Laufen'], ['fly', '🦘 Springen'], ['dance', '🕺 Tanzen'], ['turn', '🤸 Breakdance'], ['flex', '🏋️ Hanteln'], ['pushups', '💪 Liegestütze'], ['zen', '🧘 Meditieren'], ['laptop', '💻 Laptop'], ['cool', '👍 Daumen hoch']]) + '</div>';
   return '';
 }
 function drawQuickMenu() {
@@ -55,7 +59,7 @@ function drawQuickMenu() {
     + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
     + quickPick('quickPause', '⏱️ Pause', pauses, pause)
     + (host?.rows ? host.rows() : '')
-    + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperActive())
+    + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperOnly()) + more('sms', '📱', 'SMS Rotor', rbSmsActive())
     + `<div class="quick-links">${host ? '<button type="button" class="quick-link" data-quick="away">👋 Wegschicken</button>' : '<button type="button" class="quick-link" data-quick="chat">💬 Fragen</button>'}<button type="button" class="quick-link" data-quick="settings">⚙️ Einstellungen</button></div>`;
 }
 // das Menü neben Rotor, immer ganz im Fenster
@@ -97,22 +101,30 @@ function quickClick(e) {
     return quickChange({target: {id: rest.slice(0, cut), value: rest.slice(cut + 1)}});
   }
   if (key.startsWith('sub:')) { quickSub = quickSub === key.slice(4) ? '' : key.slice(4); drawQuickMenu(); placeQuickMenu(); return; }
-  if (key.startsWith('megapose:') || key.startsWith('supermove:')) {
+  if (key.startsWith('megapose:') || key.startsWith('supermove:') || key.startsWith('smsmove:')) {
     const [kind, name] = key.split(':');
     showQuickMenu(false);
-    if (!(kind === 'megapose' ? rbMegaShow(name) : rbSuperShow(name))) quickNotNow();
+    if (!(kind === 'megapose' ? rbMegaShow(name) : kind === 'smsmove' ? rbSmsShow(name) : rbSuperShow(name))) quickNotNow();
     return;
   }
   if (key === 'close') return showQuickMenu(false);
+  if (key === 'smsnow') {
+    showQuickMenu(false);
+    if (rbSmsActive()) return rbBackToSmall('super');
+    if (!rbSmsShow('')) quickNotNow();
+    return;
+  }
   if (key === 'meganow' || key === 'supernow') {
     showQuickMenu(false);   // das Menü zu, damit man die Verwandlung sieht
     const kind = key === 'meganow' ? 'mega' : 'super';
-    if (kind === 'mega' ? rbMegaActive() : rbSuperActive()) return rbBackToSmall(kind);
+    if (kind === 'mega' ? rbMegaActive() : rbSuperOnly()) return rbBackToSmall(kind);
+    if (kind === 'super' && rbSmsActive()) rbSuperEnd(false);
     if (!(kind === 'mega' ? rbMegaStart(true) : rbSuperStart(true))) quickNotNow();
     return;
   }
   if (key === 'mega') { quickSet('mega', !rotorMegaOn()); rbMegaTick(); return drawQuickMenu(); }
   if (key === 'super') { quickSet('super', !rotorSuperOn()); rbSuperTick(); return drawQuickMenu(); }
+  if (key === 'sms') { quickSet('sms', !rotorSmsOn()); rbSuperTick(); return drawQuickMenu(); }
   if (key === 'chat') { showQuickMenu(false); return showChat(true); }
   if (key === 'away') { showQuickMenu(false); return quickHost()?.away(); }
   if (key === 'settings') {

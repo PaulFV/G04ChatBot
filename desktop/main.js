@@ -25,7 +25,7 @@ const DEFAULTS = {
   drink: 0,              // Trink-Erinnerung alle so viele Minuten, 0 = aus
   move: 0,               // Bewegungs-Erinnerung alle so viele Minuten, 0 = aus
   look: 'auto', mood: 'normal',        // Aussehen und Laune (wie in der Web-App)
-  mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
+  mega: true, megaMin: 3, super: true, superMin: 3, sms: true,   // Mega-, Super- und SMS Rotor (SMS Rotor bleibt so lange wie Super-Rotor)
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
   translate: true, trTo: 'auto',       // Übersetzen an/aus, Zielsprache ('auto' = Deutsch ↔ Englisch)
 };
@@ -205,7 +205,7 @@ function wander() {
 
 // Mega- oder Super-Rotor sofort holen (er bleibt so lange, wie in den Einstellungen steht)
 function morph(kind) {
-  showRotor(Math.max(settings.stay, (kind === 'mega' ? settings.megaMin : settings.superMin) + 1));
+  showRotor(Math.max(settings.stay, (kind === 'mega' ? settings.megaMin : settings.superMin) + 1));   // SMS Rotor: wie Super-Rotor
   setTimeout(() => send('morph', kind), 900);
 }
 
@@ -219,6 +219,7 @@ function drawTray() {
     {label: 'Party! (30 Sekunden)', enabled: visible, click: () => send('party')},
     {label: '💪 Mega-Rotor', click: () => morph('mega')},
     {label: '🦸 Super-Rotor', click: () => morph('super')},
+    {label: '📱 SMS Rotor', click: () => morph('sms')},
     {label: '🌍 Kopierten Text übersetzen', visible: settings.translate !== false, click: () => translateClipboard()},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
@@ -287,7 +288,7 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'show') showRotor(Math.max(settings.stay, 2));
   if (what === 'remind') { showRotor(2, 'remind'); setTimeout(() => send('remind', 'So sieht eine Erinnerung aus.'), 800); }
   if (what === 'party') { showRotor(2); setTimeout(() => send('party'), 800); }
-  if (what === 'mega' || what === 'super') morph(what);
+  if (what === 'mega' || what === 'super' || what === 'sms') morph(what);
   if (what === 'translate') translateClipboard();
   if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });
