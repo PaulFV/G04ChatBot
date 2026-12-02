@@ -43,6 +43,19 @@ async function langFix(text) {
   const list = ms.slice(0, 8).map(m => `• „${text.substr(m.offset, m.length)}“ → ${m.replacements?.[0]?.value ? '„' + m.replacements[0].value + '“' : '?'} (${m.message.replace(/\s+/g, ' ').slice(0, 90)})`).join('\n');
   return `✍️ Korrigiert:\n${fixed}\n\n${ms.length === 1 ? 'Ein Fehler' : ms.length + ' Fehler'}:\n${list}\n\nPrüfung: LanguageTool`;
 }
+// MyMemory liefert manchmal kaputte Treffer aus seiner Übersetzungs-Sammlung (z. B. „Hello %0% %1% How are you on this %2%?“).
+// Darum: unter allen Vorschlägen den ersten sauberen nehmen; die maschinelle Übersetzung (MT) ist meist die verlässlichste
+const MM_BAD = /%\d+%|\{\d+\}|\[\d+\]|MYMEMORY WARNING|QUOTA|INVALID|PLEASE SELECT/i;
+const mmPlain = t => String(t || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").trim();
+function mmPick(d, text) {
+  const all = [{t: d?.responseData?.translatedText, mt: false, q: (d?.responseData?.match || 0) * 100}, ...(d?.matches || []).map(m => ({t: m.translation, mt: m['created-by'] === 'MT!' || m.reference === 'Machine Translation.', q: (+m.quality || 0) + (m.match || 0) * 100}))];
+  const ok = all.map(c => ({...c, t: mmPlain(c.t)})).filter(c => c.t && !MM_BAD.test(c.t) && c.t.length < text.length * 4 + 40);
+  const mt = ok.find(c => c.mt), best = ok[0];
+  const pickOne = best && best.q >= 95 ? best : mt || best;
+  if (pickOne) return pickOne.t;
+  const rescue = mmPlain(d?.responseData?.translatedText).replace(/%\d+%|\{\d+\}/g, ' ').replace(/\s+/g, ' ').replace(/ ([?.!,;:])/g, '$1').trim();   // notfalls die Platzhalter weg
+  return rescue && !/MYMEMORY WARNING|QUOTA/i.test(rescue) ? rescue : '';
+}
 async function langTranslate(text, to) {
   let from = 'de';
   if (!to || to === 'de') {   // Sprache des Textes herausfinden
@@ -58,9 +71,9 @@ async function langTranslate(text, to) {
   const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${from}|${to}`, {referrerPolicy: 'no-referrer', signal: AbortSignal.timeout?.(12000)});
   if (!r.ok) throw new Error('der Übersetzer antwortet nicht (' + r.status + ')');
   const d = await r.json();
-  const out = d.responseData?.translatedText;
-  if (!out || d.responseStatus >= 400 || /MYMEMORY WARNING|QUOTA/i.test(out)) throw new Error(d.responseDetails || 'das Tageslimit des Übersetzers ist erreicht');
-  const plain = out.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'");
+  if (/MYMEMORY WARNING|QUOTA/i.test(d.responseData?.translatedText || '') || d.responseStatus == 429) throw new Error('das Tageslimit des Übersetzers ist erreicht');
+  const plain = mmPick(d, text);
+  if (!plain || d.responseStatus >= 400) throw new Error(d.responseDetails || 'ich habe keine gute Übersetzung gefunden');
   return `🌍 ${LANG_NAMES[from] || from} → ${LANG_NAMES[to] || to}:\n${plain}${text.length > 480 ? '\n\n(Nur die ersten 480 Zeichen. Für lange Texte die KI einschalten.)' : ''}\n\nÜbersetzung: MyMemory`;
 }
 chatExtraSources.unshift(async question => {

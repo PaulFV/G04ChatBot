@@ -110,7 +110,7 @@ async function trGo() {
   const r = await window.desk.translate(text, tr('trFrom').value, tr('trTo2').value).catch(err => ({error: err.message}));
   tr('trGo').disabled = false;
   if (r.error) { tr('trOut').textContent = '⚠️ ' + r.error; tr('trCopy').hidden = tr('trSpeak').hidden = true; return; }
-  tr('trOut').textContent = `${r.names[0]} → ${r.names[1]}:\n${r.out}${r.cut ? '\n(Nur die ersten 480 Zeichen.)' : ''}`;
+  tr('trOut').textContent = r.out + (r.cut ? '\n(Nur die ersten 480 Zeichen.)' : '');
   tr('trOut').dataset.out = r.out; tr('trOut').dataset.lang = r.to;
   tr('trCopy').hidden = tr('trSpeak').hidden = false;
 }

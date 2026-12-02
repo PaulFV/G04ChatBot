@@ -3,6 +3,19 @@
 const LANG_NAMES = {de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch', tr: 'Türkisch', pl: 'Polnisch', ro: 'Rumänisch', hu: 'Ungarisch', ru: 'Russisch', uk: 'Ukrainisch',
   nl: 'Niederländisch', pt: 'Portugiesisch', el: 'Griechisch', hr: 'Kroatisch', sr: 'Serbisch', cs: 'Tschechisch', sk: 'Slowakisch', sl: 'Slowenisch', bg: 'Bulgarisch', sq: 'Albanisch', bs: 'Bosnisch',
   sv: 'Schwedisch', da: 'Dänisch', no: 'Norwegisch', fi: 'Finnisch', ja: 'Japanisch', zh: 'Chinesisch', ko: 'Koreanisch', ar: 'Arabisch', fa: 'Persisch', he: 'Hebräisch', hi: 'Hindi', th: 'Thailändisch', vi: 'Vietnamesisch', la: 'Latein'};
+// MyMemory liefert manchmal kaputte Treffer aus seiner Übersetzungs-Sammlung (z. B. „Hello %0% %1% How are you on this %2%?“).
+// Darum: unter allen Vorschlägen den ersten sauberen nehmen; die maschinelle Übersetzung (MT) ist meist die verlässlichste
+const MM_BAD = /%\d+%|\{\d+\}|\[\d+\]|MYMEMORY WARNING|QUOTA|INVALID|PLEASE SELECT/i;
+const mmPlain = t => String(t || '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").trim();
+function mmPick(d, text) {
+  const all = [{t: d?.responseData?.translatedText, mt: false, q: (d?.responseData?.match || 0) * 100}, ...(d?.matches || []).map(m => ({t: m.translation, mt: m['created-by'] === 'MT!' || m.reference === 'Machine Translation.', q: (+m.quality || 0) + (m.match || 0) * 100}))];
+  const ok = all.map(c => ({...c, t: mmPlain(c.t)})).filter(c => c.t && !MM_BAD.test(c.t) && c.t.length < text.length * 4 + 40);
+  const mt = ok.find(c => c.mt), best = ok[0];
+  const pickOne = best && best.q >= 95 ? best : mt || best;
+  if (pickOne) return pickOne.t;
+  const rescue = mmPlain(d?.responseData?.translatedText).replace(/%\d+%|\{\d+\}/g, ' ').replace(/\s+/g, ' ').replace(/ ([?.!,;:])/g, '$1').trim();   // notfalls die Platzhalter weg
+  return rescue && !/MYMEMORY WARNING|QUOTA/i.test(rescue) ? rescue : '';
+}
 const MAX = 480;
 // Über Electron/Chromium ins Netz (wie ein Browser: Windows-Proxy und Windows-Zertifikate, z. B. von Virenscannern).
 // Das eingebaute Node-fetch kannte die nicht und meldete unter Windows „fetch failed“
@@ -32,9 +45,9 @@ async function translate(text, from = 'auto', to = 'auto') {
   catch (err) { throw new Error('Ich komme nicht zum Übersetzer durch. Ist der PC online? (' + (err?.cause?.code || err?.message || 'Netzfehler') + ')'); }
   if (!r.ok) throw new Error('Der Übersetzer antwortet nicht (' + r.status + ').');
   const d = await r.json();
-  const out = d.responseData?.translatedText;
-  if (!out || d.responseStatus >= 400 || /MYMEMORY WARNING|QUOTA/i.test(out)) throw new Error('Das Tageslimit des Übersetzers ist erreicht. Morgen geht es wieder.');
-  const plain = out.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'");
+  if (/MYMEMORY WARNING|QUOTA/i.test(d.responseData?.translatedText || '') || d.responseStatus == 429) throw new Error('Das Tageslimit des Übersetzers ist erreicht. Morgen geht es wieder.');
+  const plain = mmPick(d, text);
+  if (!plain || d.responseStatus >= 400) throw new Error('Der Übersetzer hat keine gute Übersetzung gefunden.');
   return {from, to, text, out: plain, names: [LANG_NAMES[from] || from, LANG_NAMES[to] || to], cut: text.length > MAX};
 }
 module.exports = {translate, LANG_NAMES};

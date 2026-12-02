@@ -359,7 +359,7 @@ async function translateClipboard() {
   setTimeout(() => send('say', '🌍 Ich übersetze …'), 700);
   try {
     const r = await translate(text, 'auto', settings.trTo || 'auto');
-    setTimeout(() => send('say', `🌍 ${r.names[1]}: ${r.out}${r.cut ? ' (nur der Anfang)' : ''}`), 900);
+    setTimeout(() => send('say', `🌍 ${r.out}${r.cut ? ' (nur der Anfang)' : ''}`), 900);
   } catch (err) { setTimeout(() => send('say', '🌍 ' + err.message), 900); }
 }
 ipcMain.handle('translate', async (_e, text, from, to) => { if (settings.translate === false) return {error: 'Übersetzen ist in den Einstellungen aus.'}; try { return await translate(text, from, to); } catch (err) { return {error: err.message}; } });
