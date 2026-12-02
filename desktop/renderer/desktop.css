@@ -8,3 +8,5 @@ html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;
 #robotSay{font-size:14px}
 .away #robot,.away #robotSay{opacity:0;transition:opacity .6s}
 #robot{transition:opacity .6s}
+/* Mega- und Super-Rotor doppelt so groß: im Desktop-Fenster darf er fast die ganze Breite nehmen */
+#rotorDock #robot.mega,#rotorDock #robot.super{width:min(400px,62vw,calc(64vh * 200 / 238))}

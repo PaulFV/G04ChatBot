@@ -27,7 +27,7 @@ const DEFAULTS = {
   mega: true, megaMin: 3, super: true, superMin: 3,   // Mega- und Super-Rotor
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
 };
-const WIN_W = 560, WIN_H = 580;   // hoch genug für Mega-Rotor mit Sprechblase und das Schnellmenü
+let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
 const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
 let settings = {...DEFAULTS};
@@ -279,6 +279,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', openSettings);
   app.whenReady().then(() => {
+    const area = screen.getPrimaryDisplay().workArea;
+    WIN_W = Math.min(WIN_W, area.width); WIN_H = Math.min(WIN_H, area.height);
     app.setAppUserModelId('de.paulfv.g04rotor');
     loadSettings();
     const icon = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'web', 'icons', 'icon-32.png'));

@@ -200,9 +200,10 @@
 @keyframes rbSuperBurst{0%{filter:brightness(2.8) drop-shadow(0 0 22px #fff) drop-shadow(0 0 30px #2f8bff)}100%{filter:none}}
 /* Mega- und Super-Rotor sind viel größer, die Kopfleiste wächst mit */
 #robot{transition:width .7s cubic-bezier(.3,1.4,.5,1),height .7s cubic-bezier(.3,1.4,.5,1)}
-#rotorDock #robot.mega,#rotorDock #robot.super{width:200px;height:238px}
-#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:150px;height:178px}
-@media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:120px;height:143px}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:78px;height:93px}}
+/* Mega- und Super-Rotor: doppelt so groß wie früher (Paul), aber nie größer als der Platz im Fenster */
+#rotorDock #robot.mega,#rotorDock #robot.super{width:min(400px,46vw,calc(62vh * 200 / 238));height:auto;aspect-ratio:200/238}
+#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(300px,40vw,calc(48vh * 200 / 238));height:auto;aspect-ratio:200/238}
+@media(max-width:600px){#rotorDock #robot.mega,#rotorDock #robot.super{width:min(240px,62vw);height:auto;aspect-ratio:200/238}#rotorDock.in-bar #robot.mega,#rotorDock.in-bar #robot.super{width:min(156px,40vw);height:auto;aspect-ratio:200/238}}
 
 /* ---------- Schnellmenü (Rechtsklick auf Rotor), wie im G04TradingBot, mit 3D-Knöpfen ---------- */
 #rotorMenu{box-sizing:border-box;overflow-x:hidden;position:fixed;z-index:200;width:min(264px,calc(100vw - 16px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:18px;color:#fff;
