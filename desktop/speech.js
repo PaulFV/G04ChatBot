@@ -10,6 +10,13 @@ const {spawn} = require('node:child_process');
 const SCRIPT = `
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $mode = ''; $modern = $null; $classic = $null; $why = ''
+function Hear-Classic {
+  try { $x = $script:classic.Recognize([TimeSpan]::FromSeconds(20)) } catch { $x = $null }
+  if (-not $x -or -not $x.Text) { return '' }
+  if ($x.Grammar.Name -ne 'befehle' -and $x.Confidence -lt 0.25) { return '' }
+  $alts = @($x.Text); foreach ($a in $x.Alternates) { if ($a.Text -and $alts -notcontains $a.Text -and $alts.Count -lt 6) { $alts += $a.Text } }
+  return ($alts -join [char]9)
+}
 function Start-Classic {
   try { Add-Type -AssemblyName System.Speech } catch { return 'Windows-Spracherkennung fehlt' }
   $infos = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
@@ -17,7 +24,16 @@ function Start-Classic {
   if (-not $info) { $info = $infos | Where-Object { $_.Culture.Name -like 'de*' } | Select-Object -First 1 }
   if (-not $info) { return 'NODE:' + (($infos | ForEach-Object { $_.Culture.Name }) -join ',') }
   $r = New-Object System.Speech.Recognition.SpeechRecognitionEngine($info)
-  $r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
+  # feste Befehle als eigene Grammatik: kurze Wörter wie „schlafen“ erkennt die alte Erkennung so viel sicherer als beim freien Diktat
+  $words = New-Object System.Speech.Recognition.Choices
+  $words.Add([string[]]@('schlafen', 'geh schlafen', 'schlaf', 'gute Nacht', 'wach auf', 'tanzen', 'tanz mal', 'Party', 'Musik', 'Sport', 'mach Sport', 'Mega Rotor', 'Super Rotor', 'SMS Rotor', 'Stopp', 'Tschüss', 'das wars', 'mach Pause', 'erzähl einen Witz', 'Ton an', 'Ton aus', 'leise', 'denk mal nach'))
+  $gb = New-Object System.Speech.Recognition.GrammarBuilder
+  $gb.Culture = $info.Culture
+  $gb.Append($words)
+  $cg = New-Object System.Speech.Recognition.Grammar($gb); $cg.Name = 'befehle'; $cg.Weight = 1.0; $cg.Priority = 10
+  $r.LoadGrammar($cg)
+  $dict = New-Object System.Speech.Recognition.DictationGrammar; $dict.Weight = 0.6
+  $r.LoadGrammar($dict)
   try { $r.SetInputToDefaultAudioDevice() } catch { return 'MIC' }
   $r.InitialSilenceTimeout = [TimeSpan]::FromSeconds(8)
   $r.EndSilenceTimeout = [TimeSpan]::FromMilliseconds(1200)
@@ -42,7 +58,7 @@ try {
   $modern = $m; $mode = 'modern'
 } catch { $why = $_.Exception.Message }
 if (-not $modern) { $e = Start-Classic; if ($e) { [Console]::Out.WriteLine('ERR:' + $e); [Console]::Out.Flush(); exit } }
-[Console]::Out.WriteLine('READY:' + $mode); [Console]::Out.Flush()
+[Console]::Out.WriteLine('READY:' + $mode + ':' + $why.Replace([char]10, ' ').Replace([char]13, ' ')); [Console]::Out.Flush()
 while ($true) {
   $cmd = [Console]::In.ReadLine()
   if ($cmd -eq $null -or $cmd -eq 'Q') { break }
@@ -51,25 +67,26 @@ while ($true) {
   if ($mode -eq 'modern') {
     try {
       $res = Await ($modern.RecognizeAsync()) ([Windows.Media.SpeechRecognition.SpeechRecognitionResult])
-      if ($res.Status -eq [Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus]::Success -and $res.Confidence -ne [Windows.Media.SpeechRecognition.SpeechRecognitionConfidence]::Rejected) { $text = $res.Text }
+      if ($res.Status -eq [Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus]::Success -and $res.Confidence -ne [Windows.Media.SpeechRecognition.SpeechRecognitionConfidence]::Rejected -and $res.Text) {
+        $alts = @($res.Text); try { foreach ($a in $res.GetAlternates(5)) { if ($a.Text -and $alts -notcontains $a.Text) { $alts += $a.Text } } } catch { }
+        $text = $alts -join [char]9
+      }
     } catch {
       # meist: „Online-Spracherkennung“ ist in Windows aus. Dann ab jetzt die alte Erkennung
       $msg = $_.Exception.Message
       $e = Start-Classic
       if ($e) { [Console]::Out.WriteLine('ERR:' + $e); [Console]::Out.Flush(); exit }
       [Console]::Out.WriteLine('MODE:classic:' + $msg.Replace([char]10, ' ').Replace([char]13, ' '))
-      try { $r2 = $classic.Recognize([TimeSpan]::FromSeconds(20)) } catch { $r2 = $null }
-      if ($r2 -and $r2.Text -and $r2.Confidence -ge 0.25) { $text = $r2.Text }
+      $text = Hear-Classic
     }
   } else {
-    try { $r2 = $classic.Recognize([TimeSpan]::FromSeconds(20)) } catch { $r2 = $null }
-    if ($r2 -and $r2.Text -and $r2.Confidence -ge 0.25) { $text = $r2.Text }
+    $text = Hear-Classic
   }
   if ($text) { [Console]::Out.WriteLine('OK:' + $text) } else { [Console]::Out.WriteLine('NONE') }
   [Console]::Out.Flush()
 }`;
 
-let child = null, ready = null, waiting = [], buf = '', failed = '', mode = '';
+let child = null, ready = null, waiting = [], buf = '', failed = '', mode = '', why = '', onLog = () => {};
 function start() {
   if (process.platform !== 'win32') { failed = 'Spracherkennung gibt es nur unter Windows.'; return; }
   const encoded = Buffer.from(SCRIPT, 'utf16le').toString('base64');
@@ -81,14 +98,14 @@ function start() {
       let i;
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1);
-        if (line.startsWith('READY:')) { mode = line.slice(6); resolve(true); }
-        else if (line.startsWith('MODE:')) mode = 'classic';   // moderne Erkennung ging nicht (z. B. Online-Spracherkennung aus)
+        if (line.startsWith('READY:')) { [mode, why] = [line.slice(6).split(':')[0], line.slice(6).split(':').slice(1).join(':').trim()]; onLog('Spracherkennung:', mode, why ? '(moderne ging nicht: ' + why + ')' : ''); resolve(true); }
+        else if (line.startsWith('MODE:')) { mode = 'classic'; why = line.slice(13); onLog('Spracherkennung jetzt alt:', why); }   // moderne Erkennung ging nicht (z. B. Online-Spracherkennung aus)
         else if (line.startsWith('ERR:')) {
           failed = line === 'ERR:MIC' ? 'Ich finde kein Mikrofon. Ist eins angeschlossen und in Windows erlaubt?'
             : line.startsWith('ERR:NODE:') ? 'Auf diesem PC ist keine deutsche Windows-Spracherkennung installiert. Windows-Einstellungen → Zeit und Sprache → Sprache und Region → Deutsch → Sprachoptionen → Spracherkennung hinzufügen.'
             : 'Die Windows-Spracherkennung fehlt auf diesem PC.';
           resolve(false);
-        } else if (waiting.length) waiting.shift()(line.startsWith('OK:') ? {text: line.slice(3).trim()} : {text: ''});
+        } else if (waiting.length) { const alts = line.startsWith('OK:') ? line.slice(3).split('\t').map(t => t.trim()).filter(Boolean) : []; waiting.shift()(alts.length ? {text: alts[0], alts} : {text: ''}); }
       }
     });
     child.on('exit', () => { child = null; ready = null; waiting.splice(0).forEach(f => f({error: failed || 'Die Spracherkennung wurde beendet.'})); resolve(false); });
@@ -107,4 +124,6 @@ async function listenOnce() {
 function stopSpeech() { try { child?.stdin.write('Q\n'); } catch { /* egal */ } try { child?.kill(); } catch { /* egal */ } child = null; ready = null; failed = ''; }
 // 'modern' (gut), 'classic' (alte, ungenau) oder '' (noch nicht gestartet)
 const speechMode = () => mode;
-module.exports = {listenOnce, stopSpeech, speechMode};
+const speechWhy = () => why;
+const speechLog = fn => { onLog = fn; };
+module.exports = {listenOnce, stopSpeech, speechMode, speechWhy, speechLog};

@@ -173,7 +173,8 @@ const BRAIN_HELP = {
   openai: 'Schlüssel unter platform.openai.com → API keys (braucht Guthaben). Ein Spruch kostet nur Bruchteile eines Cents. Was Rotor fragt (mit dem, was er über dich weiß), geht an OpenAI.',
   claude: 'Schlüssel unter console.anthropic.com → API Keys (braucht Guthaben). Standard ist Claude Opus 5.5, das klügste; viel günstiger ist „claude-haiku-5-5“ (unten bei Modell). Was Rotor fragt (mit dem, was er über dich weiß), geht an Anthropic.',
 };
-let brainInfo = null;
+let brainInfo = null, brainSpeech = {};
+window.desk.speechMode?.().then(m => { brainSpeech = m || {}; drawBrain(false); }).catch(() => {});
 async function drawBrain(check = true) {
   if (!br('brain')) return;
   const p = s.brainProvider || 'ollama';
@@ -190,7 +191,7 @@ async function drawBrain(check = true) {
   br('hearKey').placeholder = s.brainKeysSet?.openai ? '•••• gespeichert (gleicher wie bei ChatGPT)' : 'sk-… (von platform.openai.com)';
   br('hearHelp').innerHTML = whisper
     ? 'Whisper versteht frei gesprochenes Deutsch sehr gut. Rotor nimmt auf, bis du eine Sekunde still bist, und schickt die Aufnahme an OpenAI (kostet etwa 0,3 Cent pro Minute). Braucht einen ChatGPT-Schlüssel mit Guthaben.'
-    : 'Rotor nimmt zuerst die gute Windows-Spracherkennung (wie bei Win+H). Dafür muss in Windows an sein: Einstellungen → Datenschutz und Sicherheit → Spracherkennung → <b>Online-Spracherkennung</b>. Sonst nimmt er die alte, die ohne Sprachtraining oft falsch versteht. Versteht er dich trotzdem schlecht: „Whisper“ wählen.';
+    : (brainSpeech.mode ? (brainSpeech.mode === 'modern' ? '✅ Zuletzt lief die gute Windows-Erkennung. ' : '⚠️ Zuletzt lief die alte Windows-Erkennung (ungenau)' + (brainSpeech.why ? ': ' + esc(brainSpeech.why.slice(0, 140)) : '') + '. ') : '') + 'Rotor nimmt zuerst die gute Windows-Spracherkennung (wie bei Win+H). Dafür muss in Windows an sein: Einstellungen → Datenschutz und Sicherheit → Spracherkennung → <b>Online-Spracherkennung</b>. Sonst nimmt er die alte, die ohne Sprachtraining oft falsch versteht. Versteht er dich trotzdem schlecht: „Whisper“ wählen.';
   if (!check) return;
   br('brainState').className = 'hint'; br('brainState').textContent = s.brain ? 'Ich prüfe die KI …' : 'Das Gehirn ist aus: Rotor sagt seine eingebauten Sprüche.';
   if (!s.brain) return drawFacts(await window.desk.brainStatus());

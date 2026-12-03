@@ -117,6 +117,60 @@ async function deskRecord() {
   return window.desk.whisper(await new Blob(parts, {type}).arrayBuffer(), type);
 }
 let deskOldHint = false;
+// Befehle im Gespräch: auch wenn die Erkennung sich leicht verhört („Schlachten“ statt „schlafen“), werden sie erkannt.
+// Gilt nur für kurze Sätze (bis 4 Wörter); geprüft werden alle Vorschläge der Erkennung
+const DESK_CMDS = [
+  ['stop', ['stopp', 'stop', 'ende', 'tschüss', 'das wars', 'das war es', 'hör auf', 'aufhören']],
+  ['sleep', ['schlafen', 'geh schlafen', 'schlaf', 'schlaf ein', 'gute nacht', 'nickerchen', 'leg dich hin', 'pennen']],
+  ['wake', ['wach auf', 'aufwachen', 'aufstehen']],
+  ['party', ['tanzen', 'tanz mal', 'tanz doch', 'party', 'musik', 'lass uns tanzen']],
+  ['gym', ['sport', 'mach sport', 'turnen', 'gymnastik', 'fitness']],
+  ['mega', ['mega rotor', 'mega', 'werde mega rotor']], ['super', ['super rotor', 'werde super rotor']], ['sms', ['sms rotor', 'werde sms rotor']],
+  ['away', ['mach pause', 'pause', 'geh weg', 'verschwinde']],
+  ['joke', ['erzähl einen witz', 'witz', 'einen witz']],
+  ['think', ['denk mal nach', 'denk nach']],
+];
+const deskNorm = t => String(t).toLowerCase().replace(/[^a-z0-9äöüß ]+/g, ' ').replace(/\b(rotor|bitte|doch|jetzt|hey|hallo)\b/g, '').replace(/\s+/g, ' ').trim();
+function deskDist(a, b) {   // Levenshtein
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function deskCommand(alts) {
+  let best = null;
+  for (const raw of alts) {
+    const t = deskNorm(raw);
+    if (!t || t.split(' ').length > 4) continue;
+    for (const [cmd, words] of DESK_CMDS) for (const w of words) {
+      const dist = deskDist(t, w), L = Math.max(t.length, w.length), ok = dist === 0 || dist <= (L <= 5 ? 1 : Math.round(L * .38));   // kurze Wörter: höchstens ein Buchstabe anders
+      if (ok && (!best || dist < best.dist)) best = {cmd, dist};
+    }
+  }
+  if (best) return best.cmd;
+  // „Ich will schlafen“, „Lass uns tanzen“: ein langes Befehlswort im kurzen Satz reicht
+  for (const raw of alts) {
+    const ws = deskNorm(raw).split(' ');
+    if (ws.length > 4) continue;
+    for (const [cmd, words] of DESK_CMDS) for (const w of words) if (w.length >= 6 && !w.includes(' ') && ws.some(x => x.length >= 6 && deskDist(x, w) <= 2)) return cmd;
+  }
+  return null;
+}
+// Befehl ausführen; true = Gespräch beenden
+async function deskDo(cmd) {
+  if (cmd === 'stop') { say('Okay, bis später!'); return true; }
+  if (cmd === 'sleep') { say('Gute Nacht! Ich mach ein Nickerchen. Antippen weckt mich.'); await deskWaitVoice(); rbMotion.queue = []; robotNap(performance.now()); return true; }
+  if (cmd === 'wake') { if (robotSleeping()) robotWake('Huaah! Ich bin wach.'); else say('Ich bin doch wach!'); return false; }
+  if (cmd === 'party') { say('Party! Los geht es!'); setTimeout(() => rbTuneParty(), 1200); return true; }
+  if (cmd === 'gym') { say('Sport! Mach mit!'); rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500; return true; }
+  if (cmd === 'mega') { rbMegaShow('flex'); return true; }
+  if (cmd === 'super') { rbSuperShow('fly'); return true; }
+  if (cmd === 'sms') { rbSmsShow('run'); return true; }
+  if (cmd === 'away') { say('Okay, ich mach Pause. Bis später!'); setTimeout(() => window.desk.test('away'), 2500); return true; }
+  if (cmd === 'joke') { say(nextSaying('jokes') || 'Mir fällt gerade keiner ein.'); return false; }
+  if (cmd === 'think') { window.desk.test('think'); return false; }
+  return false;
+}
 async function deskTalk() {
   if (!window.desk.hear) return say('🎤 Reden per Doppeltipp geht bisher am PC und in der Web-App, auf dem Handy kommt es noch.');
   if (deskTalking) { deskTalking = false; return say('🎤 Okay, ich höre nicht mehr zu.'); }
@@ -140,8 +194,9 @@ async function deskTalk() {
     const text = (r?.text || '').trim();
     if (!text) { if (++quiet >= 3) { say('🎤 Ich höre nicht mehr zu. Doppelklick, wenn du wieder reden willst.'); break; } continue; }
     quiet = 0;
-    if (/^(stopp?|stop|ende|aus|tschüss|tschuess|danke das wars|das wars|das war's)[.!]?$/i.test(text)) { say('Okay, bis später!'); break; }
-    deskShow('🎤 „' + text + '“ … 🤔');
+    const cmd = deskCommand(r.alts || [text]);
+    deskShow('🎤 „' + text + '“' + (r.mode === 'classic' ? ' (alte Erkennung)' : '') + (cmd ? '' : ' … 🤔'));
+    if (cmd) { await new Promise(res => setTimeout(res, 900)); if (await deskDo(cmd)) break; await deskWaitVoice(); continue; }
     const a = await window.desk.talk(text).catch(err => ({error: err.message}));
     if (!deskTalking) break;
     if (a?.error) { say('🧠 ' + a.error); break; }

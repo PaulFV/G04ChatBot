@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('desk', {
   // Gehirn: nächster vorausgedachter Spruch (sofort, oder null), Zustand, Schlüssel, Gedächtnis
   brainNext: () => ipcRenderer.sendSync('brain:next'),
   hear: () => ipcRenderer.invoke('talk:hear'),
+  speechMode: () => ipcRenderer.invoke('speech:mode'),
   whisper: (audio, type) => ipcRenderer.invoke('talk:whisper', audio, String(type || '')),
   talk: text => ipcRenderer.invoke('talk:ask', String(text || '')),
   brainStatus: () => ipcRenderer.invoke('brain:status'),

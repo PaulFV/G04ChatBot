@@ -6,7 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
 const {translate, web} = require('./translate.js');
-const {listenOnce, stopSpeech, speechMode} = require('./speech.js');
+const {listenOnce, stopSpeech, speechMode, speechWhy, speechLog} = require('./speech.js');
 const brain = require('./brain.js');
 
 const DEFAULTS = {
@@ -430,6 +430,7 @@ ipcMain.handle('brain:test', async (_e, what) => {
 });
 // Doppelklick auf Rotor: Gespräch über das Mikrofon, ganz ohne Fenster (Windows-Spracherkennung hört zu, das Gehirn antwortet in der Blase)
 let talkHist = [], talkAt = 0;
+ipcMain.handle('speech:mode', () => ({mode: speechMode(), why: speechWhy()}));
 ipcMain.handle('talk:hear', async e => {
   if (!rotorWin || e.sender !== rotorWin.webContents) return {error: 'nicht erlaubt'};
   const r = await listenOnce();
@@ -506,6 +507,7 @@ else {
     WIN_W = Math.min(WIN_W, area.width); WIN_H = Math.min(WIN_H, area.height);
     app.setAppUserModelId('de.paulfv.g04rotor');
     loadSettings();
+    speechLog(log);   // welche Spracherkennung läuft (und warum die gute nicht), steht im Protokoll
     // Mikrofon nur für das Rotor-Fenster (Gespräch mit Whisper)
     const {session} = require('electron');
     const micOk = (wc, perm) => perm !== 'media' || (!!rotorWin && wc === rotorWin.webContents);
