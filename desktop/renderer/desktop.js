@@ -87,6 +87,34 @@ let deskTalking = false;
 // nur Blase, nicht vorlesen (sonst hört das Mikrofon ihn selbst und „Ich höre zu“ wird gesprochen)
 const deskShow = text => { const speak = window.rbSpeak; window.rbSpeak = () => false; try { say(text); } finally { window.rbSpeak = speak; } };
 const deskWaitVoice = async () => { for (let i = 0; i < 150 && typeof rbTalking === 'function' && rbTalking(); i++) await new Promise(r => setTimeout(r, 200)); };
+// Whisper: selbst aufnehmen, bis nach dem Sprechen gut eine Sekunde Ruhe ist (höchstens 20 Sekunden)
+async function deskRecord() {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+  catch (err) { return {error: /NotFound|DevicesNotFound/.test(err?.name) ? 'Ich finde kein Mikrofon. Ist eins angeschlossen?' : 'Ich darf das Mikrofon nicht benutzen. Windows-Einstellungen → Datenschutz → Mikrofon → „Desktop-Apps den Zugriff erlauben“.'}; }
+  const ctx = new AudioContext(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
+  an.fftSize = 1024; src.connect(an);
+  const data = new Float32Array(an.fftSize), type = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+  const rec = new MediaRecorder(stream, {mimeType: type}), parts = [];
+  rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; });
+  rec.start(250);
+  const t0 = Date.now(); let floor = 0, n = 0, spoke = false, loudAt = 0;
+  while (deskTalking) {
+    await new Promise(r => setTimeout(r, 80));
+    an.getFloatTimeDomainData(data);
+    const rms = Math.sqrt(data.reduce((a, v) => a + v * v, 0) / data.length), now = Date.now();
+    if (now - t0 < 400) { floor = (floor * n + rms) / ++n; continue; }   // Grundrauschen messen
+    if (rms > Math.max(.012, floor * 3)) { if (!spoke) $('robot').classList.add('hearing'); spoke = true; loudAt = now; }
+    if ((spoke && now - loudAt > 1300) || (!spoke && now - t0 > 8000) || now - t0 > 20000) break;
+  }
+  rec.stop(); await done;
+  stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {});
+  $('robot').classList.remove('hearing');
+  if (!spoke || !deskTalking) return {text: ''};
+  return window.desk.whisper(await new Blob(parts, {type}).arrayBuffer(), type);
+}
+let deskOldHint = false;
 async function deskTalk() {
   if (!window.desk.hear) return say('🎤 Reden per Doppeltipp geht bisher am PC und in der Web-App, auf dem Handy kommt es noch.');
   if (deskTalking) { deskTalking = false; return say('🎤 Okay, ich höre nicht mehr zu.'); }
@@ -100,7 +128,10 @@ async function deskTalk() {
     if (!deskTalking) break;
     if ($('robotSay').hidden || !quiet && !deskSaidAnswer) deskShow('🎤 Ich höre zu …' + (!quiet && !deskSaidAnswer && rotorMuted() ? ' (Mein Ton ist aus, ich antworte nur in der Blase. Rechtsklick → Ton an, dann rede ich laut.)' : ''));   // steht noch seine Antwort da, bleibt sie (das Leuchten zeigt: er hört zu)
     $('robot').classList.add('listening');
-    const r = await window.desk.hear().catch(err => ({error: err.message}));
+    const whisper = window.desk.settings().hearWith === 'whisper' && window.desk.whisper;
+    const r = await (whisper ? deskRecord() : window.desk.hear()).catch(err => ({error: err.message}));
+    // die alte Windows-Erkennung versteht oft Unsinn: einmal sagen, wie es besser geht
+    if (r?.mode === 'classic' && !deskOldHint) { deskOldHint = true; deskShow('🎤 Tipp: Ich benutze gerade die alte Windows-Spracherkennung, die oft falsch versteht. Besser: Windows-Einstellungen → Datenschutz → Spracherkennung → „Online-Spracherkennung“ an. Oder in meinen Einstellungen „Whisper“ wählen.'); await new Promise(res => setTimeout(res, 7000)); }
     $('robot').classList.remove('listening');
     if (!deskTalking) break;
     if (r?.error) { say('🎤 ' + r.error); break; }

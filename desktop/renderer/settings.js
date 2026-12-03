@@ -184,6 +184,13 @@ async function drawBrain(check = true) {
   br('brainKey').placeholder = s.brainKeysSet?.[p] ? '•••• gespeichert (neu einfügen ändert, leer + Speichern löscht)' : 'API-Schlüssel einfügen';
   br('brainHelp').innerHTML = BRAIN_HELP[p];
   br('brainHelp').className = 'hint brainhelp';
+  const whisper = s.hearWith === 'whisper';
+  br('hearKeyRow').hidden = !whisper;
+  br('hearKey').value = '';
+  br('hearKey').placeholder = s.brainKeysSet?.openai ? '•••• gespeichert (gleicher wie bei ChatGPT)' : 'sk-… (von platform.openai.com)';
+  br('hearHelp').innerHTML = whisper
+    ? 'Whisper versteht frei gesprochenes Deutsch sehr gut. Rotor nimmt auf, bis du eine Sekunde still bist, und schickt die Aufnahme an OpenAI (kostet etwa 0,3 Cent pro Minute). Braucht einen ChatGPT-Schlüssel mit Guthaben.'
+    : 'Rotor nimmt zuerst die gute Windows-Spracherkennung (wie bei Win+H). Dafür muss in Windows an sein: Einstellungen → Datenschutz und Sicherheit → Spracherkennung → <b>Online-Spracherkennung</b>. Sonst nimmt er die alte, die ohne Sprachtraining oft falsch versteht. Versteht er dich trotzdem schlecht: „Whisper“ wählen.';
   if (!check) return;
   br('brainState').className = 'hint'; br('brainState').textContent = s.brain ? 'Ich prüfe die KI …' : 'Das Gehirn ist aus: Rotor sagt seine eingebauten Sprüche.';
   if (!s.brain) return drawFacts(await window.desk.brainStatus());
@@ -212,6 +219,8 @@ if (window.desk.brainStatus) {
     drawBrain();
   });
   br('brainKey').addEventListener('keydown', e => { if (e.key === 'Enter') br('brainKeySave').click(); });
+  br('hearWith').addEventListener('change', () => setTimeout(() => drawBrain(false), 200));
+  br('hearKeySave').addEventListener('click', async () => { s = await window.desk.brainKey('openai', br('hearKey').value); drawBrain(false); br('hearHelp').textContent = s.brainKeysSet?.openai ? '✓ Schlüssel gespeichert.' : 'Schlüssel gelöscht.'; });
   br('brainUrl').addEventListener('change', e => save({brainOllama: e.target.value.trim().slice(0, 200)}).then(() => drawBrain()));
   br('brainModel').addEventListener('change', e => save({brainModels: {...(s.brainModels || {}), [s.brainProvider || 'ollama']: e.target.value}}).then(() => drawBrain()));
   br('factForm').addEventListener('submit', async e => {

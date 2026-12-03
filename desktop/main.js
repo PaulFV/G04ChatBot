@@ -5,8 +5,8 @@ const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desk
 const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
-const {translate} = require('./translate.js');
-const {listenOnce, stopSpeech} = require('./speech.js');
+const {translate, web} = require('./translate.js');
+const {listenOnce, stopSpeech, speechMode} = require('./speech.js');
 const brain = require('./brain.js');
 
 const DEFAULTS = {
@@ -37,6 +37,7 @@ const DEFAULTS = {
   brainThink: true, brainEvery: 'normal', // von selbst denken: rare (etwa 25 Min), normal (12), often (6)
   brainLearn: true,      // merkt sich selbst, was er im Chat über dich erfährt
   brainApps: true,       // eigene Sätze zu geöffneten Programmen
+  hearWith: 'windows',   // Spracherkennung beim Gespräch: 'windows' (Windows, kostenlos) oder 'whisper' (OpenAI, mit ChatGPT-Schlüssel, versteht viel besser)
 };
 let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
@@ -429,7 +430,34 @@ ipcMain.handle('brain:test', async (_e, what) => {
 });
 // Doppelklick auf Rotor: Gespräch über das Mikrofon, ganz ohne Fenster (Windows-Spracherkennung hört zu, das Gehirn antwortet in der Blase)
 let talkHist = [], talkAt = 0;
-ipcMain.handle('talk:hear', e => (rotorWin && e.sender === rotorWin.webContents) ? listenOnce() : {error: 'nicht erlaubt'});
+ipcMain.handle('talk:hear', async e => {
+  if (!rotorWin || e.sender !== rotorWin.webContents) return {error: 'nicht erlaubt'};
+  const r = await listenOnce();
+  return {...r, mode: speechMode()};   // 'modern' = gute Windows-Erkennung, 'classic' = alte (ungenau)
+});
+// Whisper (OpenAI): Rotor nimmt im Fenster auf, hier wird es in Text verwandelt. Versteht frei gesprochenes Deutsch sehr gut
+ipcMain.handle('talk:whisper', async (e, audio, type) => {
+  if (!rotorWin || e.sender !== rotorWin.webContents) return {error: 'nicht erlaubt'};
+  const key = brainKeys().openai;
+  if (!key) return {error: 'Für die Whisper-Spracherkennung brauche ich deinen ChatGPT-Schlüssel (Einstellungen → 🧠 Gehirn → Spracherkennung).'};
+  const bytes = Buffer.from(audio || []);
+  if (bytes.length < 2000) return {text: ''};
+  for (const model of ['gpt-4o-mini-transcribe', 'whisper-1']) {
+    try {
+      const form = new FormData();
+      form.append('file', new Blob([bytes], {type: type || 'audio/webm'}), 'sprache.webm');
+      form.append('model', model); form.append('language', 'de');
+      form.append('prompt', 'Paul spricht Deutsch mit seinem kleinen Roboter Rotor.');
+      const r = await web('https://api.openai.com/v1/audio/transcriptions', {method: 'POST', headers: {authorization: 'Bearer ' + key}, body: form, ms: 30000});
+      const d = await r.json().catch(() => ({}));
+      if (r.ok) return {text: String(d.text || '').trim(), mode: 'whisper'};
+      if (r.status === 401) return {error: 'Der ChatGPT-Schlüssel stimmt nicht.'};
+      if (r.status === 429) return {error: 'OpenAI: zu viele Anfragen oder kein Guthaben mehr.'};
+      log('Whisper', model, r.status, d?.error?.message || '');
+    } catch (err) { log('Whisper Fehler:', err.message); if (model === 'whisper-1') return {error: 'Ich komme nicht zu OpenAI durch. Ist der PC online?'}; }
+  }
+  return {error: 'Die Whisper-Spracherkennung hat nicht geklappt.'};
+});
 ipcMain.handle('talk:ask', async (e, text) => {
   if (!rotorWin || e.sender !== rotorWin.webContents) return {error: 'nicht erlaubt'};
   if (!brain.ready()) return {error: settings.brain ? 'Für mein Gehirn fehlt noch der Schlüssel (Einstellungen → 🧠 Gehirn).' : 'Zum Reden brauche ich mein Gehirn. Schalte es in den Einstellungen unter „🧠 Gehirn (KI)“ ein.'};
@@ -478,6 +506,11 @@ else {
     WIN_W = Math.min(WIN_W, area.width); WIN_H = Math.min(WIN_H, area.height);
     app.setAppUserModelId('de.paulfv.g04rotor');
     loadSettings();
+    // Mikrofon nur für das Rotor-Fenster (Gespräch mit Whisper)
+    const {session} = require('electron');
+    const micOk = (wc, perm) => perm !== 'media' || (!!rotorWin && wc === rotorWin.webContents);
+    session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(micOk(wc, perm)));
+    session.defaultSession.setPermissionCheckHandler((wc, perm) => micOk(wc, perm));
     brain.init({settings: () => ({...settings, brainKeys: brainKeys()}), dir: app.getPath('userData'), log, idle: () => powerMonitor.getSystemIdleTime()});
     const icon = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'web', 'icons', 'icon-32.png'));
     tray = new Tray(icon);

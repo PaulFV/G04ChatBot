@@ -24,6 +24,9 @@
     <label class="row"><span>Modell</span><select id="brainModel"><option value="">Automatisch</option></select></label>
     <p class="hint" id="brainState" aria-live="polite">…</p>
     <p class="hint" id="brainHelp"></p>
+    <label class="row"><span>🎤 Spracherkennung<small>fürs Gespräch per Doppelklick</small></span><select data-k="hearWith" id="hearWith"><option value="windows">Windows (kostenlos)</option><option value="whisper">Whisper von OpenAI (versteht am besten)</option></select></label>
+    <div class="row" id="hearKeyRow" hidden><span>ChatGPT-Schlüssel</span><span class="add"><input type="password" id="hearKey" autocomplete="off" spellcheck="false" placeholder="sk-…"><button type="button" id="hearKeySave">Speichern</button></span></div>
+    <p class="hint" id="hearHelp"></p>
     <label class="row"><span>Charakter</span><select data-k="brainStyle"><option value="nett">😊 Herzlich und fröhlich</option><option value="witzig">😂 Spaßvogel</option><option value="frech">😜 Frech und schlagfertig</option><option value="cool">😎 Lässig und cool</option><option value="weise">🦉 Ruhig und weise</option></select></label>
     <label class="row"><span>So soll Rotor sein<small>z. B. „Fan vom FC Bayern, liebt Pizza, sagt oft ‚Digga‘“</small></span><input type="text" data-k="brainPersona" maxlength="600" placeholder="frei lassen geht auch"></label>
     <label class="row sw"><span><b>💭 Von selbst denken</b><small>Ab und zu schaut Rotor, was los ist (Uhrzeit, dein Programm, Nachrichten, Bitcoin, nächste Erinnerung, ob du am PC bist) und entscheidet selbst, ob er etwas sagt oder tut. Nur wenn er zu sehen ist.</small></span><input type="checkbox" data-k="brainThink"></label>

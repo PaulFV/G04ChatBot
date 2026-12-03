@@ -14,3 +14,4 @@ html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;
 
 /* hört gerade zu (Gespräch per Doppelklick) */
 #robot.listening{filter:drop-shadow(0 0 10px rgba(94,225,240,.9)) drop-shadow(0 0 22px rgba(47,214,160,.6))}
+#robot.listening.hearing{filter:drop-shadow(0 0 12px rgba(47,214,160,1)) drop-shadow(0 0 26px rgba(47,214,160,.8))}

@@ -4,31 +4,72 @@
    Windows-Spracherkennung (bei deutschem Windows meist dabei, sonst: Einstellungen → Zeit und Sprache → Sprache → Deutsch → Spracherkennung). */
 const {spawn} = require('node:child_process');
 
+// Zuerst die moderne Windows-Spracherkennung (Windows.Media.SpeechRecognition, dieselbe wie bei Win+H): versteht frei
+// gesprochenes Deutsch viel besser, braucht aber „Online-Spracherkennung“ in den Windows-Datenschutz-Einstellungen.
+// Geht die nicht, nimmt sie die alte (System.Speech, ohne Internet), die ohne Sprachtraining oft danebenliegt.
 const SCRIPT = `
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-try { Add-Type -AssemblyName System.Speech } catch { [Console]::Out.WriteLine('ERR:Windows-Spracherkennung fehlt'); [Console]::Out.Flush(); exit }
-$infos = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
-$info = $infos | Where-Object { $_.Culture.Name -eq 'de-DE' } | Select-Object -First 1
-if (-not $info) { $info = $infos | Where-Object { $_.Culture.Name -like 'de*' } | Select-Object -First 1 }
-if (-not $info) { [Console]::Out.WriteLine('ERR:NODE:' + (($infos | ForEach-Object { $_.Culture.Name }) -join ',')); [Console]::Out.Flush(); exit }
-$r = New-Object System.Speech.Recognition.SpeechRecognitionEngine($info)
-$r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
-try { $r.SetInputToDefaultAudioDevice() } catch { [Console]::Out.WriteLine('ERR:MIC'); [Console]::Out.Flush(); exit }
-$r.InitialSilenceTimeout = [TimeSpan]::FromSeconds(7)
-$r.EndSilenceTimeout = [TimeSpan]::FromMilliseconds(900)
-$r.BabbleTimeout = [TimeSpan]::FromSeconds(6)
-[Console]::Out.WriteLine('READY:' + $info.Culture.Name); [Console]::Out.Flush()
+$mode = ''; $modern = $null; $classic = $null; $why = ''
+function Start-Classic {
+  try { Add-Type -AssemblyName System.Speech } catch { return 'Windows-Spracherkennung fehlt' }
+  $infos = [System.Speech.Recognition.SpeechRecognitionEngine]::InstalledRecognizers()
+  $info = $infos | Where-Object { $_.Culture.Name -eq 'de-DE' } | Select-Object -First 1
+  if (-not $info) { $info = $infos | Where-Object { $_.Culture.Name -like 'de*' } | Select-Object -First 1 }
+  if (-not $info) { return 'NODE:' + (($infos | ForEach-Object { $_.Culture.Name }) -join ',') }
+  $r = New-Object System.Speech.Recognition.SpeechRecognitionEngine($info)
+  $r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar))
+  try { $r.SetInputToDefaultAudioDevice() } catch { return 'MIC' }
+  $r.InitialSilenceTimeout = [TimeSpan]::FromSeconds(8)
+  $r.EndSilenceTimeout = [TimeSpan]::FromMilliseconds(1200)
+  $r.BabbleTimeout = [TimeSpan]::FromSeconds(8)
+  $script:classic = $r; $script:mode = 'classic'
+  return ''
+}
+try {
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation\`1' })[0]
+  function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $t.Wait(-1) | Out-Null; $t.Result }
+  [void][Windows.Media.SpeechRecognition.SpeechRecognizer,Windows.Media.SpeechRecognition,ContentType=WindowsRuntime]
+  [void][Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime]
+  $lang = New-Object Windows.Globalization.Language('de-DE')
+  $m = New-Object Windows.Media.SpeechRecognition.SpeechRecognizer($lang)
+  $m.Constraints.Add((New-Object Windows.Media.SpeechRecognition.SpeechRecognitionTopicConstraint([Windows.Media.SpeechRecognition.SpeechRecognitionScenario]::Dictation, 'diktat')))
+  $c = Await ($m.CompileConstraintsAsync()) ([Windows.Media.SpeechRecognition.SpeechRecognitionCompilationResult])
+  if ($c.Status -ne [Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus]::Success) { throw ('Status ' + $c.Status) }
+  $m.Timeouts.InitialSilenceTimeout = [TimeSpan]::FromSeconds(8)
+  $m.Timeouts.EndSilenceTimeout = [TimeSpan]::FromMilliseconds(1200)
+  $m.Timeouts.BabbleTimeout = [TimeSpan]::FromSeconds(12)
+  $modern = $m; $mode = 'modern'
+} catch { $why = $_.Exception.Message }
+if (-not $modern) { $e = Start-Classic; if ($e) { [Console]::Out.WriteLine('ERR:' + $e); [Console]::Out.Flush(); exit } }
+[Console]::Out.WriteLine('READY:' + $mode); [Console]::Out.Flush()
 while ($true) {
   $cmd = [Console]::In.ReadLine()
   if ($cmd -eq $null -or $cmd -eq 'Q') { break }
-  if ($cmd -eq 'L') {
-    try { $res = $r.Recognize([TimeSpan]::FromSeconds(20)) } catch { $res = $null }
-    if ($res -and $res.Text) { [Console]::Out.WriteLine('OK:' + $res.Text) } else { [Console]::Out.WriteLine('NONE') }
-    [Console]::Out.Flush()
+  if ($cmd -ne 'L') { continue }
+  $text = ''
+  if ($mode -eq 'modern') {
+    try {
+      $res = Await ($modern.RecognizeAsync()) ([Windows.Media.SpeechRecognition.SpeechRecognitionResult])
+      if ($res.Status -eq [Windows.Media.SpeechRecognition.SpeechRecognitionResultStatus]::Success -and $res.Confidence -ne [Windows.Media.SpeechRecognition.SpeechRecognitionConfidence]::Rejected) { $text = $res.Text }
+    } catch {
+      # meist: „Online-Spracherkennung“ ist in Windows aus. Dann ab jetzt die alte Erkennung
+      $msg = $_.Exception.Message
+      $e = Start-Classic
+      if ($e) { [Console]::Out.WriteLine('ERR:' + $e); [Console]::Out.Flush(); exit }
+      [Console]::Out.WriteLine('MODE:classic:' + $msg.Replace([char]10, ' ').Replace([char]13, ' '))
+      try { $r2 = $classic.Recognize([TimeSpan]::FromSeconds(20)) } catch { $r2 = $null }
+      if ($r2 -and $r2.Text -and $r2.Confidence -ge 0.25) { $text = $r2.Text }
+    }
+  } else {
+    try { $r2 = $classic.Recognize([TimeSpan]::FromSeconds(20)) } catch { $r2 = $null }
+    if ($r2 -and $r2.Text -and $r2.Confidence -ge 0.25) { $text = $r2.Text }
   }
+  if ($text) { [Console]::Out.WriteLine('OK:' + $text) } else { [Console]::Out.WriteLine('NONE') }
+  [Console]::Out.Flush()
 }`;
 
-let child = null, ready = null, waiting = [], buf = '', failed = '';
+let child = null, ready = null, waiting = [], buf = '', failed = '', mode = '';
 function start() {
   if (process.platform !== 'win32') { failed = 'Spracherkennung gibt es nur unter Windows.'; return; }
   const encoded = Buffer.from(SCRIPT, 'utf16le').toString('base64');
@@ -40,7 +81,8 @@ function start() {
       let i;
       while ((i = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0, i).replace(/\r$/, ''); buf = buf.slice(i + 1);
-        if (line.startsWith('READY:')) resolve(true);
+        if (line.startsWith('READY:')) { mode = line.slice(6); resolve(true); }
+        else if (line.startsWith('MODE:')) mode = 'classic';   // moderne Erkennung ging nicht (z. B. Online-Spracherkennung aus)
         else if (line.startsWith('ERR:')) {
           failed = line === 'ERR:MIC' ? 'Ich finde kein Mikrofon. Ist eins angeschlossen und in Windows erlaubt?'
             : line.startsWith('ERR:NODE:') ? 'Auf diesem PC ist keine deutsche Windows-Spracherkennung installiert. Windows-Einstellungen → Zeit und Sprache → Sprache und Region → Deutsch → Sprachoptionen → Spracherkennung hinzufügen.'
@@ -63,4 +105,6 @@ async function listenOnce() {
   return new Promise(resolve => { waiting.push(resolve); try { child.stdin.write('L\n'); } catch { waiting.pop(); resolve({error: 'Die Spracherkennung antwortet nicht.'}); } });
 }
 function stopSpeech() { try { child?.stdin.write('Q\n'); } catch { /* egal */ } try { child?.kill(); } catch { /* egal */ } child = null; ready = null; failed = ''; }
-module.exports = {listenOnce, stopSpeech};
+// 'modern' (gut), 'classic' (alte, ungenau) oder '' (noch nicht gestartet)
+const speechMode = () => mode;
+module.exports = {listenOnce, stopSpeech, speechMode};
