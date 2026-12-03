@@ -1,5 +1,5 @@
 /* Android: Fenstergröße passend zu dem, was Rotor gerade zeigt (damit man unter ihm weiter tippen kann) */
-RB_HELLO[0] = 'Hallo! Ich bin Rotor. Antippen: ein Spruch. Zweimal: Party! Halten: Schnellmenü. Ziehen: woanders hin.';
+RB_HELLO[0] = 'Hallo! Ich bin Rotor. Antippen: ein Spruch. Halten: Schnellmenü. Ziehen: woanders hin.';
 RB_HELLO[1] = 'Da bin ich wieder! Antippen: ein Spruch. Halten: Schnellmenü.';
 let andMode = '', andDrag = false;
 function andFit() {

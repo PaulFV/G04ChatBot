@@ -233,11 +233,12 @@ async function onApp(name) {
 
 /* ---------- Chat (das Chat-Fenster mit der Web-App fragt hier) ---------- */
 let sinceLearn = 0;
-async function chat(messages, extra = '') {
+async function chat(messages, extra = '', {voice = false} = {}) {
   messages = (Array.isArray(messages) ? messages : []).filter(m => m && (m.role === 'user' || m.role === 'assistant') && m.content).map(m => ({role: m.role, content: String(m.content).slice(0, 4000)})).slice(-12);
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length) throw new Error('keine Frage');
-  const system = persona('Paul schreibt dir gerade im Chat. Hier darfst du ausführlicher antworten (bis zu acht Sätze). Hat er dir etwas über sich erzählt, freu dich darüber.' +
+  const system = persona((voice ? 'Paul spricht gerade mit dir über das Mikrofon, du antwortest mit deiner Stimme: kurz und natürlich, ein bis drei Sätze, keine Emojis, keine Links. Was er sagt, kommt aus der Spracherkennung und kann kleine Hörfehler haben.'
+    : 'Paul schreibt dir gerade im Chat. Hier darfst du ausführlicher antworten (bis zu acht Sätze).') + ' Hat er dir etwas über sich erzählt, freu dich darüber.' +
     (extra ? '\n\nAus der Web-App (Gedächtnis und Notizen):\n' + String(extra).slice(0, 3000) : ''));
   const text = await ask(system, messages, {max: 700});
   const q = messages.at(-1).content;

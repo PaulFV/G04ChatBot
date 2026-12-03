@@ -1,6 +1,6 @@
 /* G04 Rotor auf dem Desktop: Begrüßung, Erinnerungen, Abschied, Klicks nur auf Rotor und Blase */
-RB_HELLO[0] = 'Hallo! Ich bin Rotor. Einmal antippen: ein Spruch. Zweimal: Party! Rechtsklick auf mich: Schnellmenü.';
-RB_HELLO[1] = 'Da bin ich wieder! Einmal antippen: ein Spruch. Zweimal: Party!';
+RB_HELLO[0] = 'Hallo! Ich bin Rotor. Einmal antippen: ein Spruch. Doppelklick: rede mit mir! Rechtsklick auf mich: Schnellmenü.';
+RB_HELLO[1] = 'Da bin ich wieder! Einmal antippen: ein Spruch. Doppelklick: rede mit mir!';
 const DESK_BYE = ['Tschüss, bis später!', 'Ich mach kurz Pause. Bis gleich!', 'Ich geh dann mal. Bis bald!'];
 const DESK_HI = ['Da bin ich wieder!', 'Hallo! Hab ich was verpasst?', 'Huhu, ich bin zurück!', 'Wieder da. Hast du mich vermisst?'];
 const deskPick = list => list[Math.floor(Math.random() * list.length)];
@@ -35,7 +35,7 @@ window.rbQuickHost = {
     + (!window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="chat" title="Chat mit Rotor (Fenster mit der Web-App)"><span>💬 Chat</span><em>schreiben</em></button>'
     + '<button type="button" class="quick-row" data-quick="talk" title="Mit Rotor sprechen (Mikrofon, Windows-Spracherkennung)"><span>🎤 Sprechen</span><em>Mikrofon</em></button>')
     + (window.desk.settings().translate === false || !window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
-  click: key => { if (!['translate', 'chat', 'talk', 'think'].includes(key)) return false; showQuickMenu(false); window.desk.test(key); return false; },
+  click: key => { if (!['translate', 'chat', 'talk', 'think'].includes(key)) return false; showQuickMenu(false); if (key === 'talk' && window.desk.hear) deskTalk(); else window.desk.test(key); return false; },
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };
@@ -79,7 +79,46 @@ function deskThought(t) {
   else if (t.act === 'mega' && typeof rbMegaShow === 'function') rbMegaShow('flex');
   else if (t.act === 'super' && typeof rbSuperShow === 'function') rbSuperShow('fly');
 }
-window.desk.on('thought', deskThought);
+window.desk.on('thought', t => { if (!deskTalking) deskThought(t); });   // während eines Gesprächs keine Zwischenrufe
+
+/* ---------- Mit Rotor reden: Doppelklick (oder Rechtsklick → 🎤 Sprechen). Kein Fenster: er hört zu und antwortet in der Blase und mit Stimme.
+   Er hört weiter zu, bis dreimal hintereinander niemand etwas sagt, man „Stopp“ sagt oder nochmal doppelklickt. ---------- */
+let deskTalking = false;
+// nur Blase, nicht vorlesen (sonst hört das Mikrofon ihn selbst und „Ich höre zu“ wird gesprochen)
+const deskShow = text => { const speak = window.rbSpeak; window.rbSpeak = () => false; try { say(text); } finally { window.rbSpeak = speak; } };
+const deskWaitVoice = async () => { for (let i = 0; i < 150 && typeof rbTalking === 'function' && rbTalking(); i++) await new Promise(r => setTimeout(r, 200)); };
+async function deskTalk() {
+  if (!window.desk.hear) return say('🎤 Reden per Doppeltipp geht bisher am PC und in der Web-App, auf dem Handy kommt es noch.');
+  if (deskTalking) { deskTalking = false; return say('🎤 Okay, ich höre nicht mehr zu.'); }
+  deskTalking = true; deskShown = true; document.documentElement.classList.remove('away');
+  $('chatWin').style.display = 'none'; $('chatWin').hidden = false;   // gilt als „im Gespräch“: er bleibt stehen und plaudert nicht dazwischen
+  if (robotSleeping()) { robotWake('Huaah! Ich bin wach. Erzähl!'); await new Promise(r => setTimeout(r, 6000)); }
+  window.rbHeardAsk = true; rbSpeechOpen = true;   // im Gespräch liest er seine Antworten vor (auch wenn „Stimme“ sonst aus ist)
+  let quiet = 0, deskSaidAnswer = false;
+  while (deskTalking) {
+    await deskWaitVoice();
+    if (!deskTalking) break;
+    if ($('robotSay').hidden || !quiet && !deskSaidAnswer) deskShow('🎤 Ich höre zu …' + (!quiet && !deskSaidAnswer && rotorMuted() ? ' (Mein Ton ist aus, ich antworte nur in der Blase. Rechtsklick → Ton an, dann rede ich laut.)' : ''));   // steht noch seine Antwort da, bleibt sie (das Leuchten zeigt: er hört zu)
+    $('robot').classList.add('listening');
+    const r = await window.desk.hear().catch(err => ({error: err.message}));
+    $('robot').classList.remove('listening');
+    if (!deskTalking) break;
+    if (r?.error) { say('🎤 ' + r.error); break; }
+    const text = (r?.text || '').trim();
+    if (!text) { if (++quiet >= 3) { say('🎤 Ich höre nicht mehr zu. Doppelklick, wenn du wieder reden willst.'); break; } continue; }
+    quiet = 0;
+    if (/^(stopp?|stop|ende|aus|tschüss|tschuess|danke das wars|das wars|das war's)[.!]?$/i.test(text)) { say('Okay, bis später!'); break; }
+    deskShow('🎤 „' + text + '“ … 🤔');
+    const a = await window.desk.talk(text).catch(err => ({error: err.message}));
+    if (!deskTalking) break;
+    if (a?.error) { say('🧠 ' + a.error); break; }
+    if (a?.text) { deskThought({text: a.text}); deskSaidAnswer = true; }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  deskTalking = false; window.rbHeardAsk = false; $('chatWin').hidden = true;
+  $('robot').classList.remove('listening');
+}
+window.desk.on('talk', () => { if (!deskTalking) deskTalk(); });
 // Antippen und „von selbst reden“: mit Gehirn kommt ein eigener, vorausgedachter Satz; sonst wie immer die eingebauten Sprüche
 if (window.desk.brainNext) {
   const sayBuiltIn = sayNext;

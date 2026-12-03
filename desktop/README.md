@@ -7,7 +7,7 @@ Rotor aus der Web-App G04ChatBot läuft frei auf dem Windows-Desktop, in einer B
 - Wann er kommt: immer da, oder alle X Minuten für Y Minuten, nur in einer Uhrzeit und an bestimmten Tagen
 - Erinnerungen zu festen Uhrzeiten, Trink- und Bewegungs-Erinnerung
 - Sprechblasen, Töne, Musik, Stimme, Sprüche-Sorten, eigene Sätze
-- Einmal antippen: ein Spruch. Zweimal: Party.
+- Einmal antippen: ein Spruch. Doppelklick: mit Rotor reden (Mikrofon, Antwort in der Blase, braucht das Gehirn).
 
 Die Rotor-Teile (Figur, Bewegungen, Sprüche, Töne) kommen aus der Web-App (`../js`, `../css`, `../index.html`);
 `copy-web.mjs` holt sie vor dem Start und vor dem Bauen.

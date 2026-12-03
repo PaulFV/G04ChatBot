@@ -25,5 +25,6 @@ function deskCorner(c) {
   document.documentElement.classList.toggle('left', c === 'bl' || c === 'tl');
   document.documentElement.classList.toggle('top', c === 'tl' || c === 'tr');
 }
-// Doppelt antippen öffnet hier keinen Chat: Rotor tanzt mit Musik
-function showChat(open) { if (open) rbTuneParty(); }
+// Doppelklick öffnet hier keinen Chat: man redet mit Rotor über das Mikrofon (deskTalk in desktop.js)
+// (nochmal doppelklicken während des Gesprächs: aufhören; dann kommt showChat(false))
+function showChat(open) { if (typeof deskTalk !== 'function' || (!open && !deskTalking)) return; deskTalk(); }

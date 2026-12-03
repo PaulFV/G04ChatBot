@@ -308,7 +308,7 @@ function drawTray() {
     {label: '📱 SMS Rotor', click: () => morph('sms')},
     {label: '🧠 Denk mal nach!', enabled: !!settings.brain, click: () => { showRotor(Math.max(settings.stay, 2)); setTimeout(() => thinkNow(true).then(t => { if (!t || t.error) send('say', t?.error ? '🧠 ' + t.error : 'Hmm … mir fällt gerade nichts ein.'); }), 900); }},
     {label: '💬 Chat mit Rotor', click: () => openChat(false)},
-    {label: '🎤 Mit Rotor sprechen', click: () => openChat(true)},
+    {label: '🎤 Mit Rotor sprechen', click: () => { showRotor(Math.max(settings.stay, 5)); setTimeout(() => send('talk'), 700); }},
     {label: '🌍 Kopierten Text übersetzen', visible: settings.translate !== false, click: () => translateClipboard()},
     {type: 'separator'},
     {label: 'Rotor aktiv', type: 'checkbox', checked: settings.active, click: m => { settings.active = m.checked; saveSettings(); tick(); }},
@@ -427,6 +427,22 @@ ipcMain.handle('brain:test', async (_e, what) => {
     return t || {text: '', none: true};
   } catch (err) { return {error: err.message}; }
 });
+// Doppelklick auf Rotor: Gespräch über das Mikrofon, ganz ohne Fenster (Windows-Spracherkennung hört zu, das Gehirn antwortet in der Blase)
+let talkHist = [], talkAt = 0;
+ipcMain.handle('talk:hear', e => (rotorWin && e.sender === rotorWin.webContents) ? listenOnce() : {error: 'nicht erlaubt'});
+ipcMain.handle('talk:ask', async (e, text) => {
+  if (!rotorWin || e.sender !== rotorWin.webContents) return {error: 'nicht erlaubt'};
+  if (!brain.ready()) return {error: settings.brain ? 'Für mein Gehirn fehlt noch der Schlüssel (Einstellungen → 🧠 Gehirn).' : 'Zum Reden brauche ich mein Gehirn. Schalte es in den Einstellungen unter „🧠 Gehirn (KI)“ ein.'};
+  if (Date.now() - talkAt > 5 * 60000) talkHist = [];   // neues Gespräch
+  talkAt = Date.now();
+  talkHist.push({role: 'user', content: String(text || '').slice(0, 500)});
+  try {
+    const r = await brain.chat(talkHist.slice(-10), '', {voice: true});
+    talkHist.push({role: 'assistant', content: r.text});
+    talkAt = Date.now();
+    return {text: r.text};
+  } catch (err) { talkHist.pop(); return {error: 'Mein Gehirn antwortet gerade nicht: ' + err.message}; }
+});
 // das Chat-Fenster (Web-App) denkt mit demselben Gehirn
 ipcMain.handle('brain:chat', async (e, messages, extra) => {
   if (!chatWin || e.sender !== chatWin.webContents) return {error: 'nicht erlaubt'};
@@ -443,7 +459,7 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'mega' || what === 'super' || what === 'sms') morph(what);
   if (what === 'translate') translateClipboard();
   if (what === 'chat') openChat(false);
-  if (what === 'talk') openChat(true);
+  if (what === 'talk') { showRotor(Math.max(settings.stay, 5)); setTimeout(() => send('talk'), 700); }
   if (what === 'think') thinkNow(true).then(t => { if (!t || t.error) send('say', t?.error ? '🧠 ' + t.error : 'Hmm … mir fällt gerade nichts ein.'); });
   if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });

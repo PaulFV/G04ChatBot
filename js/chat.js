@@ -123,7 +123,7 @@ const CHAT_TOPICS = [
 // Antwort zum Vorlesen: Zeilen werden zu Sätzen, Zeichen zum Anschauen fallen weg
 const chatSpeech = text => text.split('\n').filter(line => !/^\s*(🤖|Quelle:)/u.test(line)).map(line => line.replace(/^\s*(•|\d+\.)\s*/, '').trim()).filter(Boolean)
   .map(line => /[.!?:]$/.test(line) ? line : line + '.').join(' ').replace(/\s*→\s*/g, ', dann ').replace(/[✕„“”"⚙️💬]/gu, '');
-const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: dieser Chat\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Was ist ein Quasar?“, „Was gibt es Neues?“, „Was läuft im Kino?“, „Route nach München“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
+const CHAT_HELP = 'So geht es mit mir:\n• Einmal antippen: ich sage etwas\n• Zweimal antippen: mit mir reden (Mikrofon)\n• Frag mich zum Beispiel „Erzähl einen Witz“, „Eine Weisheit bitte“, „Tanz mal“, „Was ist ein Quasar?“, „Was gibt es Neues?“, „Was läuft im Kino?“, „Route nach München“ oder „Wie spät ist es?“\n• ⚙️ Einstellungen: alles ein- und ausschalten, eigene Sätze und eigene Antworten';
 
 function chatSaying(kind) {
   const text = kind && sayingOn(kind) ? nextSaying(kind) : nextSaying();

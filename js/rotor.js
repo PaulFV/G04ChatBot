@@ -146,7 +146,7 @@ function hideSay() {
   $('robotSay').hidden = true;
 }
 
-const RB_HELLO = ['Hallo! Ich bin Rotor. Tipp mich einmal an, dann erzähle ich dir was. Zweimal antippen öffnet den Chat.', 'Da bin ich wieder! Einmal antippen: ein Spruch. Zweimal: Chat.'];
+const RB_HELLO = ['Hallo! Ich bin Rotor. Tipp mich einmal an, dann erzähle ich dir was. Zweimal antippen: rede mit mir!', 'Da bin ich wieder! Einmal antippen: ein Spruch. Zweimal: rede mit mir.'];
 function greetFirst() { rbGreeted = true; say(RB_HELLO[store.get('visits', 0) > 1 ? 1 : 0]); }
 
 // Was er als Nächstes sagt (auch aus der Bewegungsroutine aufgerufen)
@@ -186,6 +186,8 @@ $('robot').addEventListener('click', () => {
   if (tapTimer) {
     clearTimeout(tapTimer); tapTimer = 0;
     hideSay();
+    // zweimal antippen: mit Rotor reden (Mikrofon, Antwort in der Blase, kein Fenster); ohne Spracherkennung (z. B. Firefox) wie früher der Chat
+    if (typeof micStart === 'function' && micOn() && $('chatWin').hidden) return micStart(null, true);
     return showChat($('chatWin').hidden);
   }
   tapTimer = setTimeout(() => { tapTimer = 0; sayNext(); }, 350);

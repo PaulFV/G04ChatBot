@@ -1,6 +1,6 @@
 // Sichere Brücke zwischen Seite und App: nur diese Funktionen sind für die Seite sichtbar
 const {contextBridge, ipcRenderer} = require('electron');
-const CHANNELS = ['appear', 'leave', 'remind', 'move', 'party', 'settings', 'corner', 'morph', 'shown', 'app', 'cursor', 'mouse:reset', 'say', 'goto', 'thought'];
+const CHANNELS = ['appear', 'leave', 'remind', 'move', 'party', 'settings', 'corner', 'morph', 'shown', 'app', 'cursor', 'mouse:reset', 'say', 'goto', 'thought', 'talk'];
 contextBridge.exposeInMainWorld('desk', {
   settings: () => ipcRenderer.sendSync('settings:get'),
   save: data => ipcRenderer.invoke('settings:save', data),
@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('desk', {
   alive: () => ipcRenderer.send('alive'),
   // Gehirn: nächster vorausgedachter Spruch (sofort, oder null), Zustand, Schlüssel, Gedächtnis
   brainNext: () => ipcRenderer.sendSync('brain:next'),
+  hear: () => ipcRenderer.invoke('talk:hear'),
+  talk: text => ipcRenderer.invoke('talk:ask', String(text || '')),
   brainStatus: () => ipcRenderer.invoke('brain:status'),
   brainTest: what => ipcRenderer.invoke('brain:test', String(what || 'line')),
   brainKey: (provider, key) => ipcRenderer.invoke('brain:key', String(provider || ''), String(key || '')),

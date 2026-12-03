@@ -4,7 +4,7 @@ Rotor, ein kleiner Roboter, läuft frei über den Bildschirm, bewegt sich wie im
 
 ## Bedienung
 - Einmal antippen: Rotor sagt etwas
-- Zweimal antippen oder 💬: Chat
+- Zweimal antippen: mit Rotor reden; 💬: Chat
 - ⚙️ Einstellungen: alles ein- und ausschalten (auch Rotor selbst), Pause zwischen Sprüchen, Sprüche-Sorten, eigene Sätze, eigene Antworten, Sicherung speichern/laden, alles löschen
 
 Alle Daten bleiben im Browser (localStorage). Keine Cookies, kein Tracking.

@@ -11,3 +11,6 @@ html,body{margin:0;height:100%;background:transparent!important;overflow:hidden;
 /* Mega-, Super- und SMS Rotor: normale Größe mal --big (Einstellung „Größe“) */
 #rotorDock #robot.mega,#rotorDock #robot.super{width:min(calc(96px * var(--big, 1.55)),62vw)}
 #rotorDock #robot.super.sms{width:min(calc(104px * var(--big, 1.55)),66vw)}
+
+/* hört gerade zu (Gespräch per Doppelklick) */
+#robot.listening{filter:drop-shadow(0 0 10px rgba(94,225,240,.9)) drop-shadow(0 0 22px rgba(47,214,160,.6))}
