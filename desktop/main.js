@@ -406,7 +406,7 @@ const planThink = (soon = false) => { const m = EVERY[settings.brainEvery] || 12
 async function thinkNow(force = false) {
   if (thinking || !brain.ready() || (!force && (!settings.brainThink || !visible || !shownNow || powerMonitor.getSystemIdleTime() > 300))) return null;
   thinking = true; planThink();
-  try { const t = await brain.think(); if (t && (force || (visible && shownNow))) send('thought', t); return t; }
+  try { const t = await brain.think(); if (t && (force || (visible && shownNow))) send('thought', {...t, force}); return t; }
   catch (err) { log('Gehirn denkt nicht:', err.message); return {error: err.message}; }
   finally { thinking = false; }
 }
@@ -424,7 +424,7 @@ ipcMain.handle('brain:test', async (_e, what) => {
   try {
     const t = what === 'think' ? await brain.think() : await brain.line('tap');
     if (t?.error) return t;
-    if (t) { showRotor(Math.max(settings.stay, 2)); setTimeout(() => send('thought', t), 900); }
+    if (t) { showRotor(Math.max(settings.stay, 2)); setTimeout(() => send('thought', {...t, force: true}), 900); }
     return t || {text: '', none: true};
   } catch (err) { return {error: err.message}; }
 });

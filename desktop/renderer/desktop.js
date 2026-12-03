@@ -42,7 +42,7 @@ window.rbQuickHost = {
 
 // Nachrichten aus der App (Hauptprozess)
 window.desk.on('appear', () => { deskShown = true; document.documentElement.classList.remove('away'); setTimeout(() => say(deskPick(DESK_HI)), 700); });
-window.desk.on('leave', () => { say(deskPick(DESK_BYE)); setTimeout(() => { document.documentElement.classList.add('away'); deskHush(); }, 2500); });
+window.desk.on('leave', () => { say(deskPick(DESK_BYE)); deskShown = false;   /* Pause: ab dem Tschüss sagt er nichts mehr */ setTimeout(() => { document.documentElement.classList.add('away'); deskHush(); }, 2500); });
 window.desk.on('say', text => { document.documentElement.classList.remove('away'); deskShown = true; say(text); });   // z. B. eine Übersetzung
 window.desk.on('remind', text => {
   document.documentElement.classList.remove('away'); deskShown = true;
@@ -69,9 +69,11 @@ window.desk.on('party', () => rbTuneParty());
 // Gehirn: Gedanken, die Rotor von selbst hatte (oder „Denk mal nach!“)
 function deskThought(t) {
   if (!t?.text) return;
-  document.documentElement.classList.remove('away'); deskShown = true;
+  // nur wenn du ihn gefragt hast, kommt er dafür aus der Pause; eigene Gedanken (die bei Ollama etwas dauern) behält er in der Pause für sich
+  if (t.force) { document.documentElement.classList.remove('away'); deskShown = true; }
   if (deskQuiet() || quickOpen()) return;
-  if (robotSleeping()) return robotWake(t.text);   // erst aufwachen, dann erzählen
+  // macht er gerade Pause (schläft), redet er nicht von selbst; nur wenn du ihn fragst (Gespräch, „Denk mal nach“), wacht er auf
+  if (robotSleeping()) return t.force ? robotWake(t.text) : undefined;
   say(t.text);
   if (t.act === 'party') setTimeout(() => rbTuneParty(), 1200);
   else if (t.act === 'gym') { rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500; }
@@ -143,7 +145,7 @@ async function deskTalk() {
     const a = await window.desk.talk(text).catch(err => ({error: err.message}));
     if (!deskTalking) break;
     if (a?.error) { say('🧠 ' + a.error); break; }
-    if (a?.text) { deskThought({text: a.text}); deskSaidAnswer = true; }
+    if (a?.text) { deskThought({text: a.text, force: true}); deskSaidAnswer = true; }
     await new Promise(r => setTimeout(r, 400));
   }
   deskTalking = false; window.rbHeardAsk = false; $('chatWin').hidden = true;
@@ -163,7 +165,7 @@ if (window.desk.brainNext) {
     return sayBuiltIn();
   };
 }
-window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen()) say(text); });   // Programm geöffnet
+window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen() && !robotSleeping() && !deskTalking) say(text); });   // Programm geöffnet
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)
 // Töne dürfen in der Desktop-App gleich spielen
 rbAudioReady();
