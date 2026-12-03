@@ -165,3 +165,74 @@ function makeFoldable(sections, storeKey) {
   });
 }
 makeFoldable([...document.querySelectorAll("section")], "g04rotor.settingsOpen");
+
+/* ---------- 🧠 Gehirn: welche KI, Schlüssel (verschlüsselt in der App, nie in dieser Seite), Modell, Gedächtnis ---------- */
+const br = id => document.getElementById(id);
+const BRAIN_HELP = {
+  ollama: 'Kostenlos und privat: Ollama läuft auf deinem PC, nichts geht ins Internet. So geht es: 1. ollama.com/download → für Windows laden und installieren. 2. Eingabeaufforderung öffnen (Windows-Taste, „cmd“) und eintippen: <code>ollama pull gemma4</code> (etwa 10 GB; für schwächere PCs <code>ollama pull gemma4:e2b</code>). 3. Hier auf „🔄 Prüfen“. Ollama startet danach mit Windows von selbst. Ohne Grafikkarte braucht eine Antwort ein paar Sekunden – Rotor denkt darum im Voraus.',
+  openai: 'Schlüssel unter platform.openai.com → API keys (braucht Guthaben). Ein Spruch kostet nur Bruchteile eines Cents. Was Rotor fragt (mit dem, was er über dich weiß), geht an OpenAI.',
+  claude: 'Schlüssel unter console.anthropic.com → API Keys (braucht Guthaben). Standard ist Claude Opus 5.5, das klügste; viel günstiger ist „claude-haiku-5-5“ (unten bei Modell). Was Rotor fragt (mit dem, was er über dich weiß), geht an Anthropic.',
+};
+let brainInfo = null;
+async function drawBrain(check = true) {
+  if (!br('brain')) return;
+  const p = s.brainProvider || 'ollama';
+  br('brainKeyRow').hidden = p === 'ollama';
+  br('brainUrlRow').hidden = p !== 'ollama';
+  br('brainUrl').value = s.brainOllama || '';
+  br('brainKey').value = '';
+  br('brainKey').placeholder = s.brainKeysSet?.[p] ? '•••• gespeichert (neu einfügen ändert, leer + Speichern löscht)' : 'API-Schlüssel einfügen';
+  br('brainHelp').innerHTML = BRAIN_HELP[p];
+  br('brainHelp').className = 'hint brainhelp';
+  if (!check) return;
+  br('brainState').className = 'hint'; br('brainState').textContent = s.brain ? 'Ich prüfe die KI …' : 'Das Gehirn ist aus: Rotor sagt seine eingebauten Sprüche.';
+  if (!s.brain) return drawFacts(await window.desk.brainStatus());
+  const info = brainInfo = await window.desk.brainStatus();
+  if ((s.brainProvider || 'ollama') !== info.provider) return;
+  br('brainState').className = 'hint ' + (info.ok ? 'ok' : 'bad');
+  br('brainState').textContent = (info.ok ? '✅ ' : '⚠️ ') + info.msg + (info.ok && info.model ? ' Modell: ' + info.model + '.' : '');
+  const chosen = (s.brainModels || {})[p] || '';
+  const list = [...new Set([...(chosen ? [chosen] : []), ...info.models, ...(p === 'claude' ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] : p === 'openai' ? ['gpt-4o-mini'] : [])])];
+  br('brainModel').innerHTML = `<option value="">Automatisch${info.model && !chosen ? ' (' + esc(info.model) + ')' : ''}</option>` + list.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+  br('brainModel').value = chosen;
+  drawFacts(info);
+}
+function drawFacts(info) {
+  const facts = info?.facts || [];
+  br('factList').innerHTML = facts.length ? facts.map((f, i) => `<div class="item"><span>${esc(f.t)}<span class="src">${f.src === 'gelernt' ? '🧠 selbst gelernt' : ''}</span></span><button type="button" data-del-fact="${i}" aria-label="Vergessen">✕</button></div>`).join('')
+    : '<p class="hint">Noch nichts. Schreib hier etwas über dich – oder erzähl es ihm im Chat, dann merkt er es sich selbst.</p>';
+}
+if (window.desk.brainStatus) {
+  drawBrain();
+  br('brainProvider').addEventListener('change', () => setTimeout(() => drawBrain(), 200));
+  document.querySelector('[data-k="brain"]').addEventListener('change', () => setTimeout(() => drawBrain(), 200));
+  br('brainRefresh').addEventListener('click', () => drawBrain());
+  br('brainKeySave').addEventListener('click', async () => {
+    s = await window.desk.brainKey(s.brainProvider || 'ollama', br('brainKey').value);
+    drawBrain();
+  });
+  br('brainKey').addEventListener('keydown', e => { if (e.key === 'Enter') br('brainKeySave').click(); });
+  br('brainUrl').addEventListener('change', e => save({brainOllama: e.target.value.trim().slice(0, 200)}).then(() => drawBrain()));
+  br('brainModel').addEventListener('change', e => save({brainModels: {...(s.brainModels || {}), [s.brainProvider || 'ollama']: e.target.value}}).then(() => drawBrain()));
+  br('factForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = br('factText').value.trim();
+    if (t) await window.desk.brainFact(t);
+    br('factText').value = '';
+    drawFacts(await window.desk.brainStatus().catch(() => null) || brainInfo);
+  });
+  br('factList').addEventListener('click', async e => {
+    const b = e.target.closest('[data-del-fact]');
+    if (!b) return;
+    await window.desk.brainForget(+b.dataset.delFact);
+    drawFacts(await window.desk.brainStatus());
+  });
+  br('factsClear').addEventListener('click', async () => { await window.desk.brainForget('all'); drawFacts(await window.desk.brainStatus()); br('brainOut').textContent = 'Rotor hat alles über dich vergessen.'; });
+  const tryBrain = async what => {
+    br('brainOut').textContent = what === 'think' ? '💭 Rotor schaut sich um und denkt nach …' : '💬 Rotor denkt sich etwas aus …';
+    const t = await window.desk.brainTest(what).catch(err => ({error: err.message}));
+    br('brainOut').textContent = t.error ? '⚠️ ' + t.error : t.text ? '🤖 ' + t.text : '🤖 (Rotor hat entschieden, gerade nichts zu sagen.)';
+  };
+  br('brainLine').addEventListener('click', () => tryBrain('line'));
+  br('brainThinkNow').addEventListener('click', () => tryBrain('think'));
+} else if (br('brain')) br('brain').hidden = true;   // Android: (noch) kein Gehirn

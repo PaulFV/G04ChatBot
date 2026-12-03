@@ -261,13 +261,14 @@ function drawKi() {
   $('kiModel').placeholder = KI_PROVIDERS[k.provider].model || (k.provider === 'openai' ? 'gpt-4o-mini' : 'z. B. llama3.2');
   $('kiMode').value = k.mode;
   $('kiHelp').textContent = KI_HELP[k.provider];
+  if (k.mode === 'brain') $('kiHelp').textContent += ' 🧠 Gehirn: Rotor fragt die KI bei allen offenen Fragen, denkt sich seine Sprüche selbst aus und merkt sich von allein, was du ihm über dich erzählst (unter „🧠 Rotor lernt“).';
 }
 const kiSetModel = value => rotorSet('kiModels', {...(rotorSettings().kiModels || {}), [kiSettings().provider]: value.trim().slice(0, 100)});
 $('kiProvider').onchange = e => { rotorSet('kiProvider', e.target.value); $('kiModelList').innerHTML = ''; $('kiHint').textContent = ''; drawSettings(); };
 $('kiKey').onchange = e => { store.set('kiKeys', {...(store.get('kiKeys', {}) || {}), [kiSettings().provider]: e.target.value.trim()}); $('kiHint').textContent = 'Schlüssel gespeichert (nur in diesem Browser).'; };
 $('kiUrl').onchange = e => rotorSet('kiOllama', e.target.value.trim().slice(0, 200));
 $('kiModel').onchange = e => kiSetModel(e.target.value);
-$('kiMode').onchange = e => rotorSet('kiMode', e.target.value);
+$('kiMode').onchange = e => { rotorSet('kiMode', e.target.value); drawKi(); };
 $('kiForget').onclick = () => { const keys = store.get('kiKeys', {}) || {}; delete keys[kiSettings().provider]; store.set('kiKeys', keys); $('kiKey').value = ''; $('kiHint').textContent = 'Schlüssel gelöscht.'; };
 $('kiLoad').onclick = async () => {
   $('kiHint').textContent = 'Ich hole die Modelle …';

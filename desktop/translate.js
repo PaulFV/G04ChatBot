@@ -69,4 +69,4 @@ async function translate(text, from = 'auto', to = 'auto') {
   if (!plain || d.responseStatus >= 400) throw new Error('Der Übersetzer hat keine gute Übersetzung gefunden.');
   return {from, to, text, out: plain, names: [LANG_NAMES[from] || from, LANG_NAMES[to] || to], cut: text.length > MAX};
 }
-module.exports = {translate, LANG_NAMES};
+module.exports = {translate, LANG_NAMES, web};

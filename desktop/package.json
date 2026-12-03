@@ -1,7 +1,7 @@
 {
   "name": "g04-rotor-desktop",
   "productName": "G04 Rotor",
-  "version": "1.0.26",
+  "version": "1.1.0",
   "description": "Rotor aus G04ChatBot frei auf dem Windows-Desktop",
   "author": "Paul FV",
   "license": "UNLICENSED",
@@ -21,7 +21,7 @@
     "productName": "G04 Rotor",
     "copyright": "© 2026 Paul FV",
     "directories": {"output": "dist", "buildResources": "build"},
-    "files": ["main.js", "preload.js", "apps.js", "translate.js", "speech.js", "chat-preload.js", "renderer/**/*", "package.json"],
+    "files": ["main.js", "preload.js", "apps.js", "translate.js", "brain.js", "speech.js", "chat-preload.js", "renderer/**/*", "package.json"],
     "win": {"icon": "renderer/web/icons/icon-512.png", "artifactName": "G04-Rotor-${version}-${arch}-${target}.${ext}"},
     "nsis": {"oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true, "shortcutName": "G04 Rotor", "artifactName": "G04-Rotor-Setup-${version}.${ext}"},
     "portable": {"artifactName": "G04-Rotor-${version}-portable.${ext}"}

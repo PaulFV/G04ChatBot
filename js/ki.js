@@ -15,7 +15,12 @@ const kiSettings = () => {
   return {on: !!s.ki, provider: KI_PROVIDERS[s.kiProvider] ? s.kiProvider : 'claude', mode: s.kiMode || 'fallback', search: s.kiSearch !== false,
     key: (store.get('kiKeys', {}) || {})[s.kiProvider || 'claude'] || '', model: (s.kiModels || {})[s.kiProvider || 'claude'] || '', ollamaUrl: (s.kiOllama || KI_OLLAMA_URL).replace(/\/+$/, '')};
 };
-const kiReady = () => { const k = kiSettings(); return k.on && (!KI_PROVIDERS[k.provider].key || k.key); };
+// Läuft die Web-App im Chat-Fenster des Windows-Rotors und hat der ein Gehirn, denkt sie mit dessen KI (Ollama/ChatGPT/Claude, eingestellt dort)
+const kiDesk = () => { try { return !!window.rotorDesk?.brainOn?.(); } catch { return false; } };
+const kiOwnReady = () => { const k = kiSettings(); return k.on && (!KI_PROVIDERS[k.provider].key || !!k.key); };
+const kiReady = () => kiDesk() || kiOwnReady();
+// Gehirn-Modus: Rotor fragt die KI bei allen offenen Fragen UND denkt sich seine Sprüche selbst aus (brain.js)
+const kiBrain = () => kiDesk() || (kiOwnReady() && kiSettings().mode === 'brain');
 const kiModelOf = k => k.model || KI_PROVIDERS[k.provider].model;
 
 function kiSystem() {
@@ -58,8 +63,8 @@ function kiErrorText(status, data) {
 }
 
 /* ---------- Die drei Anbieter ---------- */
-async function kiClaude(k, messages) {
-  const body = {model: kiModelOf(k), max_tokens: 2000, system: kiSystem(), messages, output_config: {effort: 'low'}, fallbacks: 'default'};
+async function kiClaude(k, messages, system = kiSystem()) {
+  const body = {model: kiModelOf(k), max_tokens: 2000, system, messages, output_config: {effort: 'low'}, fallbacks: 'default'};
   if (k.search) body.tools = [{type: 'web_search_20260209', name: 'web_search', max_uses: 3}];
   const headers = {'content-type': 'application/json', 'x-api-key': k.key, 'anthropic-version': '2026-10-21',
     'anthropic-dangerous-direct-browser-access': 'true', 'anthropic-beta': 'server-side-fallback-2026-07-01'};
@@ -74,17 +79,17 @@ async function kiClaude(k, messages) {
   const searched = (data.content || []).some(b => b.type === 'server_tool_use');
   return text ? {text, searched} : null;
 }
-async function kiOpenAI(k, messages) {
+async function kiOpenAI(k, messages, system = kiSystem()) {
   const data = await kiFetch('https://api.openai.com/v1/chat/completions', {method: 'POST',
     headers: {'content-type': 'application/json', authorization: 'Bearer ' + k.key},
-    body: JSON.stringify({model: kiModelOf(k) || 'gpt-4o-mini', messages: [{role: 'system', content: kiSystem()}, ...messages]})});
+    body: JSON.stringify({model: kiModelOf(k) || 'gpt-4o-mini', messages: [{role: 'system', content: system}, ...messages]})});
   const text = data.choices?.[0]?.message?.content?.trim();
   return text ? {text} : null;
 }
-async function kiOllama(k, messages) {
+async function kiOllama(k, messages, system = kiSystem()) {
   if (!kiModelOf(k)) throw new Error('wähle in den Einstellungen ein Ollama-Modell („Modelle laden“)');
   const data = await kiFetch(k.ollamaUrl + '/api/chat', {method: 'POST', headers: {'content-type': 'application/json'},
-    body: JSON.stringify({model: kiModelOf(k), stream: false, messages: [{role: 'system', content: kiSystem()}, ...messages]})});
+    body: JSON.stringify({model: kiModelOf(k), stream: false, messages: [{role: 'system', content: system}, ...messages]})});
   const text = data.message?.content?.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   return text ? {text} : null;
 }
@@ -93,6 +98,11 @@ const kiTidy = text => text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g
   .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)').replace(/\n{3,}/g, '\n\n').trim();
 
 async function kiAsk(question) {
+  if (kiDesk()) {   // das Gehirn des Windows-Rotors (mit seinem Gedächtnis; dazu das Gedächtnis der Web-App)
+    const r = await window.rotorDesk.brainChat(kiHistory(question), typeof memForKi === 'function' ? memForKi() : '');
+    if (r?.error) throw new Error(r.error);
+    return r?.text ? `${kiTidy(r.text)}\n\n🧠 Rotors Gehirn (${r.provider})` : null;
+  }
   const k = kiSettings();
   const ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
   const answer = await ask(k, kiHistory(question));
@@ -116,10 +126,11 @@ async function kiModels(k = kiSettings()) {
 const kiSource = async question => {
   if (!kiReady()) return null;
   try { return await kiAsk(question); }
-  catch (err) { return `Die KI (${KI_PROVIDERS[kiSettings().provider].short}) hat nicht geantwortet: ${err.message}.`; }
+  catch (err) { return `Die KI (${kiDesk() ? 'Rotors Gehirn' : KI_PROVIDERS[kiSettings().provider].short}) hat nicht geantwortet: ${err.message}.`; }
 };
-const kiFirst = async question => kiSettings().mode === 'all' ? kiSource(question) : null;
-const kiLast = async question => kiSettings().mode !== 'all' ? kiSource(question) : null;
+const kiAll = () => kiBrain() || kiSettings().mode === 'all';
+const kiFirst = async question => kiAll() ? kiSource(question) : null;
+const kiLast = async question => !kiAll() ? kiSource(question) : null;
 chatExtraSources.splice(chatExtraSources.length - 1, 0, kiFirst);   // vor Wikipedia (Wikipedia ist die letzte Quelle)
 chatExtraSources.push(kiLast);
 chatExtraSources.push(wikiFallback);   // ganz zum Schluss: weiß niemand etwas, schaut Rotor bei Wikipedia nach

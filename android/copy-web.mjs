@@ -26,7 +26,9 @@ set = set.replace(/\s*<label class="row sw"><span><b>💻 Sagt was zu Programmen
 set = must(set, '🚀 Mit Windows starten</b><small>Rotor ist nach dem Einschalten des PCs gleich bereit.', '🚀 Mit dem Handy starten</b><small>Rotor ist nach dem Einschalten des Handys gleich bereit.');
 set = must(set, 'er bleibt ruhig in seiner Ecke stehen.', 'er bleibt ruhig an seinem Platz stehen.');
 set = must(set, '(Windows-Stimmen)', '(Stimme vom Handy)');
-set = must(set, 'Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory).', 'Alles bleibt nur auf diesem Handy. Die App sendet nichts ins Internet.');
+set = set.replace(/Alles bleibt nur auf diesem PC\.[^<]*/, 'Alles bleibt nur auf diesem Handy. Die App sendet nichts ins Internet.');
+if (!set.includes('Alles bleibt nur auf diesem Handy')) throw new Error('Datenschutz-Satz nicht gefunden');
+set = set.replace(/\s*<section id="brain">[\s\S]*?<\/section>/, '');   // Gehirn gibt es (noch) nicht auf Android
 set = must(set, '<main>', `<main>
   <section class="android"><h2>📱 Start</h2>
     <p class="hint" id="andState"></p>

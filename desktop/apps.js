@@ -50,7 +50,7 @@ function lineFor(proc, description) {
 }
 
 // startet das Beobachten; onApp(text) bekommt den Spruch. Gibt eine Stopp-Funktion zurück.
-function watchApps(onApp) {
+function watchApps(onApp, onSwitch = () => {}) {
   if (process.platform !== 'win32') return () => {};
   const seen = new Map();   // Programm → wann zuletzt vorne
   let child = null, stopped = false, buffer = '';
@@ -65,9 +65,10 @@ function watchApps(onApp) {
       for (const line of lines) {
         const [proc, description = ''] = line.split('\t');
         if (!proc || SKIP.test(proc)) continue;
+        onSwitch(proc, description || proc);   // jeder Wechsel (fürs Gedächtnis: was du heute wie lange benutzt hast)
         const before = seen.get(proc.toLowerCase()) || 0, now = Date.now();
         seen.set(proc.toLowerCase(), now);
-        if (now - before > 30 * 60000) onApp(lineFor(proc, description), proc);   // neu geöffnet (oder 30 Minuten nicht benutzt)
+        if (now - before > 30 * 60000) onApp(lineFor(proc, description), proc, (description || proc).replace(/\s+/g, ' ').trim().slice(0, 40));   // neu geöffnet (oder 30 Minuten nicht benutzt)
       }
     });
     child.on('exit', () => { child = null; if (!stopped) setTimeout(start, 30000); });   // abgestürzt: später neu

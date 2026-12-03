@@ -9,7 +9,7 @@ h2{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#5
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .row>span:first-child{display:grid}.row small{color:#9aa6c4;font-size:11.5px}
 input,select,button{font:inherit;color:#fff}
-select,input[type=number],input[type=time],input[type=text]{padding:6px 9px;border-radius:9px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.7)}
+select,input[type=number],input[type=time],input[type=text],input[type=password]{padding:6px 9px;border-radius:9px;border:1px solid rgba(124,156,255,.4);background:rgba(8,12,28,.7)}
 input[type=number]{width:70px}
 input[type=checkbox]{appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:#39415c;position:relative;cursor:pointer;transition:background .2s}
 input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
@@ -39,3 +39,12 @@ section>h2:hover{filter:brightness(1.25)}
 #trText{width:100%;box-sizing:border-box;resize:vertical;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid rgba(94,225,240,.35);background:rgba(8,12,28,.5);color:inherit}
 .trrow{display:flex;gap:6px;align-items:center}.trrow select{flex:1;min-width:0}
 .trout{margin:0;padding:9px 11px;border-radius:10px;background:rgba(47,214,160,.12);border:1px solid rgba(47,214,160,.35);white-space:pre-wrap;user-select:text}
+
+/* Gehirn */
+.sub{font-size:12.5px;color:#c9d3f0;margin-top:4px}
+#brainState.ok{color:#2fd6a0}#brainState.bad{color:#ffb35c}
+#brainUrl,#brainKey{min-width:0;width:100%}#brainKeyRow .add{flex:1;max-width:300px}#brainUrlRow input{max-width:240px}
+#brainModel{max-width:250px}.row input[data-k=brainPersona]{flex:1;min-width:0;max-width:280px}
+.item .src{font-size:11px;color:#9aa6c4;margin-left:6px}
+.brainhelp code{background:rgba(8,12,28,.6);padding:1px 5px;border-radius:5px;user-select:all}
+[hidden]{display:none!important}

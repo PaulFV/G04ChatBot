@@ -31,10 +31,11 @@ window.rbQuickHost = {
   settings: () => window.desk.openSettings(),
   away: () => window.desk.test('away'),
   rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner)
+    + (!window.desk.brainNext || !window.desk.settings().brain ? '' : '<button type="button" class="quick-row" data-quick="think" title="Rotor schaut sich um und sagt, was ihm einfällt (KI-Gehirn)"><span>🧠 Denk mal nach</span><em>Gehirn</em></button>')
     + (!window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="chat" title="Chat mit Rotor (Fenster mit der Web-App)"><span>💬 Chat</span><em>schreiben</em></button>'
     + '<button type="button" class="quick-row" data-quick="talk" title="Mit Rotor sprechen (Mikrofon, Windows-Spracherkennung)"><span>🎤 Sprechen</span><em>Mikrofon</em></button>')
     + (window.desk.settings().translate === false || !window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
-  click: key => { if (!['translate', 'chat', 'talk'].includes(key)) return false; showQuickMenu(false); window.desk.test(key); return false; },
+  click: key => { if (!['translate', 'chat', 'talk', 'think'].includes(key)) return false; showQuickMenu(false); window.desk.test(key); return false; },
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },
 };
@@ -65,6 +66,33 @@ const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusi
 window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) { deskHush(); if (quickOpen()) showQuickMenu(false); } });
 window.desk.on('morph', kind => { deskShown = true; document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else if (kind === 'sms') rbSmsShow('run'); else rbSuperShow('fly'); });
 window.desk.on('party', () => rbTuneParty());
+// Gehirn: Gedanken, die Rotor von selbst hatte (oder „Denk mal nach!“)
+function deskThought(t) {
+  if (!t?.text) return;
+  document.documentElement.classList.remove('away'); deskShown = true;
+  if (deskQuiet() || quickOpen()) return;
+  if (robotSleeping()) return robotWake(t.text);   // erst aufwachen, dann erzählen
+  say(t.text);
+  if (t.act === 'party') setTimeout(() => rbTuneParty(), 1200);
+  else if (t.act === 'gym') { rbMotion.queue = RB_GYM.map(act => ({act})); rbMotion.program = true; rbMotion.next = performance.now() + 1500; }
+  else if (t.act === 'happy') { $('robot').classList.add('happy'); setTimeout(() => $('robot').classList.remove('happy'), 8000); }
+  else if (t.act === 'mega' && typeof rbMegaShow === 'function') rbMegaShow('flex');
+  else if (t.act === 'super' && typeof rbSuperShow === 'function') rbSuperShow('fly');
+}
+window.desk.on('thought', deskThought);
+// Antippen und „von selbst reden“: mit Gehirn kommt ein eigener, vorausgedachter Satz; sonst wie immer die eingebauten Sprüche
+if (window.desk.brainNext) {
+  const sayBuiltIn = sayNext;
+  sayNext = function () {
+    if (robotSleeping() || !rbGreeted) return sayBuiltIn();
+    const own = rotorSettings().own ? ownPhrases() : [];
+    if (own.length && Math.random() < Math.min(.35, own.length / (own.length + 12))) return say(pickOwn(own));   // eigene Sätze kommen weiter dran
+    let t = null;
+    try { t = window.desk.brainNext(); } catch { /* egal */ }
+    if (t?.text) return deskThought(t);
+    return sayBuiltIn();
+  };
+}
 window.desk.on('app', text => { if (!deskQuiet() && rotorInfosOn() && !quickOpen()) say(text); });   // Programm geöffnet
 window.desk.on('settings', () => { if (Date.now() - deskSavedAt > 1500 && !quickOpen()) location.reload(); });   // neue Einstellungen: neu laden (nicht, wenn sie gerade aus dem Schnellmenü kamen)
 // Töne dürfen in der Desktop-App gleich spielen

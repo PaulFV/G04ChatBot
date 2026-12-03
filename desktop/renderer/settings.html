@@ -16,6 +16,26 @@
     <label class="row sw"><span><b>🏃 Rotor bewegt sich</b><small>An: Rotor läuft herum und turnt. Aus: er bleibt ruhig in seiner Ecke stehen.</small></span><input type="checkbox" data-k="still" data-inv></label>
     <label class="row sw"><span><b>🚀 Mit Windows starten</b><small>Rotor ist nach dem Einschalten des PCs gleich bereit.</small></span><input type="checkbox" data-k="autostart"></label>
   </section>
+  <section id="brain"><h2>🧠 Gehirn (KI)</h2>
+    <label class="row sw"><span><b>🧠 Eigenes Gehirn</b><small>Rotor denkt mit einer KI: eigene Sprüche, Gedanken und Antworten statt nur fester Sätze. Ist keine KI erreichbar, nimmt er seine eingebauten Sprüche.</small></span><input type="checkbox" data-k="brain"></label>
+    <label class="row"><span>Welche KI?</span><select id="brainProvider" data-k="brainProvider"><option value="ollama">Ollama – kostenlos, auf diesem PC</option><option value="openai">ChatGPT (OpenAI) – eigener Schlüssel</option><option value="claude">Claude (Anthropic) – eigener Schlüssel</option></select></label>
+    <div class="row" id="brainKeyRow" hidden><span>Schlüssel</span><span class="add"><input type="password" id="brainKey" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel einfügen"><button type="button" id="brainKeySave">Speichern</button></span></div>
+    <label class="row" id="brainUrlRow"><span>Ollama-Adresse</span><input type="text" id="brainUrl" spellcheck="false" placeholder="http://localhost:11434"></label>
+    <label class="row"><span>Modell</span><select id="brainModel"><option value="">Automatisch</option></select></label>
+    <p class="hint" id="brainState" aria-live="polite">…</p>
+    <p class="hint" id="brainHelp"></p>
+    <label class="row"><span>Charakter</span><select data-k="brainStyle"><option value="nett">😊 Herzlich und fröhlich</option><option value="witzig">😂 Spaßvogel</option><option value="frech">😜 Frech und schlagfertig</option><option value="cool">😎 Lässig und cool</option><option value="weise">🦉 Ruhig und weise</option></select></label>
+    <label class="row"><span>So soll Rotor sein<small>z. B. „Fan vom FC Bayern, liebt Pizza, sagt oft ‚Digga‘“</small></span><input type="text" data-k="brainPersona" maxlength="600" placeholder="frei lassen geht auch"></label>
+    <label class="row sw"><span><b>💭 Von selbst denken</b><small>Ab und zu schaut Rotor, was los ist (Uhrzeit, dein Programm, Nachrichten, Bitcoin, nächste Erinnerung, ob du am PC bist) und entscheidet selbst, ob er etwas sagt oder tut. Nur wenn er zu sehen ist.</small></span><input type="checkbox" data-k="brainThink"></label>
+    <label class="row"><span>Wie oft nachdenken?</span><select data-k="brainEvery"><option value="rare">Selten (etwa alle 25 Min.)</option><option value="normal">Normal (etwa alle 12 Min.)</option><option value="often">Oft (etwa alle 6 Min.)</option></select></label>
+    <label class="row sw"><span><b>💻 Eigene Sätze zu Programmen</b><small>Öffnest du ein Programm, denkt er sich selbst etwas dazu aus (sonst ein eingebauter Spruch).</small></span><input type="checkbox" data-k="brainApps"></label>
+    <label class="row sw"><span><b>📚 Lernt selbst dazu</b><small>Was du ihm im Chat über dich erzählst (Vorlieben, Hobbys, Pläne), merkt er sich von allein.</small></span><input type="checkbox" data-k="brainLearn"></label>
+    <b class="sub">Was Rotor über dich weiß</b>
+    <div class="list" id="factList"></div>
+    <form class="add" id="factForm"><input type="text" id="factText" maxlength="200" placeholder="z. B. Paul mag Fußball und Bitcoin"><button type="submit">＋</button></form>
+    <div class="btns"><button type="button" id="brainLine">💬 Spruch ausdenken</button><button type="button" id="brainThinkNow">💭 Denk mal nach</button><button type="button" id="brainRefresh">🔄 Prüfen</button><button type="button" id="factsClear">🗑️ Alles vergessen</button></div>
+    <p class="hint" id="brainOut" aria-live="polite"></p>
+  </section>
   <section><h2>🎨 Aussehen und Verwandlung</h2>
     <label class="row"><span>Aussehen</span><select data-k="look"><option value="auto">Automatisch (wechselt mit der Uhrzeit)</option><option value="blue">Weiß mit blauen Augen</option><option value="red">Rot mit Glasvisier</option><option value="black">Schwarz mit roten Augen</option><option value="green">Neon-Cyber Grün</option><option value="purple">Neon-Cyber Lila</option><option value="old">Der alte mit grünen Augen</option><option value="mega">💪 Mega-Rotor (bleibt)</option><option value="super">🦸 Super-Rotor (bleibt)</option><option value="sms">📱 SMS Rotor (bleibt)</option></select></label>
     <label class="row"><span>Größe von Mega, Super, SMS</span><select data-k="bigSize"><option value="same">Wie Rotor</option><option value="mid">Etwas größer</option><option value="big">Größer</option><option value="xl">Sehr groß</option></select></label>
@@ -77,7 +97,7 @@
     <div class="btns"><button type="button" data-test="show">🤖 Rotor holen</button><button type="button" data-test="remind">⏰ Erinnerung testen</button><button type="button" data-test="party">🎵 Party</button></div>
   </section>
   <p class="saved" id="saved" aria-live="polite"></p>
-  <p class="foot">© 2026 Paul FV · G04 Rotor · <a href="https://paulfv.github.io/G04ChatBot/datenschutz.html" target="_blank">Datenschutz</a> · <a href="https://paulfv.github.io/G04ChatBot/impressum.html" target="_blank">Impressum</a><br>Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory).</p>
+  <p class="foot">© 2026 Paul FV · G04 Rotor · <a href="https://paulfv.github.io/G04ChatBot/datenschutz.html" target="_blank">Datenschutz</a> · <a href="https://paulfv.github.io/G04ChatBot/impressum.html" target="_blank">Impressum</a><br>Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory), und mit Gehirn über ChatGPT oder Claude: was Rotor die KI fragt (mit dem, was er über dich weiß). Mit Ollama bleibt alles auf dem PC.</p>
 </main>
 <script src="settings.js"></script>
 </body>

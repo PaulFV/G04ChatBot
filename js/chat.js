@@ -160,7 +160,9 @@ function chatAnswer(question) {
   if (typeof newsAsked === 'function' && newsAsked(core)) return null;
   // „Erzähl was Interessantes“, „Was ist …?“: das beantwortet Wikipedia (wenn eingeschaltet)
   if (typeof rotorWikiOn === 'function' && rotorWikiOn() && (CHAT_FACT.test(core) || wikiQuery(question) && !CHAT_SMALLTALK.some(([p]) => p.test(core)))) return null;
-  for (const [pattern, answers] of CHAT_SMALLTALK) if (pattern.test(core)) return pick(answers)();
+  // Mit Gehirn (KI-Modus „Gehirn“ oder Windows-Rotor) plaudert die KI selbst; Befehle (Tanzen, Witz, Uhrzeit …) bleiben bei Rotor
+  const brainy = typeof kiBrain === 'function' && kiBrain();
+  if (!brainy) for (const [pattern, answers] of CHAT_SMALLTALK) if (pattern.test(core)) return pick(answers)();
   let best = null, score = 0;
   for (const [patterns, answer] of CHAT_TOPICS) {
     const s = chatScore(patterns, words);
@@ -168,7 +170,7 @@ function chatAnswer(question) {
   }
   if (best) return best();
   // allgemein „erzähl was“: irgendein Spruch (erst nach den Sorten, damit „Erzähl einen Witz“ ein Witz bleibt)
-  if (chatScore(['erzaehl', 'sag was', 'sag etwas', 'langweil'], words)) return chatSaying(null);
+  if (!brainy && chatScore(['erzaehl', 'sag was', 'sag etwas', 'langweil'], words)) return chatSaying(null);
   return null;
 }
 
@@ -209,7 +211,8 @@ async function chatAsk(question) {
   } catch (err) { console.error(err); answer = 'Ich komme gerade nicht ins Netz. Bist du online?'; }
   wait?.remove();
   answer ||= CHAT_UNKNOWN + CHAT_TEACH + (typeof kiReady === 'function' && !kiReady() ? '\nOder schalte in den Einstellungen die KI ein (Claude, ChatGPT oder Ollama).' : '');
-  if (typeof learnAfter === 'function') learnAfter(text, answer, fromNet);
+  // Gespräche mit dem Gehirn nicht als feste Antwort merken (es soll jedes Mal selbst denken)
+  if (typeof learnAfter === 'function') learnAfter(text, answer, fromNet && !(typeof kiBrain === 'function' && kiBrain() && /\n\n(🧠|🤖) /.test(answer)));
   chatAdd('bot', answer, true, {q: text, net: fromNet, memory: fromMemory});
   if (!$('chatWin').hidden && !rbChatMove) rbSpeak(chatSpeech(answer));
   chatRunMove();

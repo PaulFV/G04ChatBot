@@ -1,12 +1,13 @@
 /* G04 Rotor – Desktop-App für Windows.
    Rotor läuft in einem durchsichtigen Fenster in einer Bildschirmecke, immer im Vordergrund.
    Wann er kommt und wie lange er bleibt, steht in den Einstellungen (Symbol im Infobereich der Taskleiste). */
-const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer, clipboard, powerMonitor} = require('electron');
+const {app, BrowserWindow, Tray, Menu, ipcMain, screen, nativeImage, shell, desktopCapturer, clipboard, powerMonitor, safeStorage} = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const {watchApps} = require('./apps.js');
 const {translate} = require('./translate.js');
 const {listenOnce, stopSpeech} = require('./speech.js');
+const brain = require('./brain.js');
 
 const DEFAULTS = {
   active: true,          // Rotor überhaupt zeigen
@@ -29,6 +30,13 @@ const DEFAULTS = {
   mega: true, megaMin: 3, super: true, superMin: 3, sms: true, bigSize: 'mid',   // Mega-, Super- und SMS Rotor; Größe: same, mid (etwas größer), big, xl (SMS Rotor bleibt so lange wie Super-Rotor)
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
   translate: true, trTo: 'auto',       // Übersetzen an/aus, Zielsprache ('auto' = Deutsch ↔ Englisch)
+  // Gehirn (brain.js): Rotor denkt mit einer KI. Ohne erreichbare KI nimmt er seine eingebauten Sprüche
+  brain: true, brainProvider: 'ollama', brainModels: {}, brainOllama: '',   // ollama, openai oder claude; Modell je Anbieter ('' = automatisch)
+  brainKeysEnc: {},      // Schlüssel für ChatGPT/Claude, mit Windows verschlüsselt (nur auf diesem PC lesbar)
+  brainStyle: 'nett', brainPersona: '',  // Charakter und eigene Beschreibung
+  brainThink: true, brainEvery: 'normal', // von selbst denken: rare (etwa 25 Min), normal (12), often (6)
+  brainLearn: true,      // merkt sich selbst, was er im Chat über dich erfährt
+  brainApps: true,       // eigene Sätze zu geöffneten Programmen
 };
 let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
@@ -46,6 +54,24 @@ process.on('unhandledRejection', err => log('Fehler (async):', err?.stack || err
 let settings = {...DEFAULTS};
 function loadSettings() { try { settings = {...DEFAULTS, ...JSON.parse(fs.readFileSync(file(), 'utf8'))}; } catch { settings = {...DEFAULTS}; } }
 function saveSettings() { try { fs.mkdirSync(path.dirname(file()), {recursive: true}); fs.writeFileSync(file(), JSON.stringify(settings, null, 2)); } catch (err) { console.error(err); } }
+
+/* ---------- Schlüssel fürs Gehirn: mit Windows verschlüsselt gespeichert, die Seiten bekommen sie nie zu sehen ---------- */
+function brainKeys() {
+  const out = {};
+  for (const [p, v] of Object.entries(settings.brainKeysEnc || {})) {
+    try { out[p] = v.startsWith('enc:') ? safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')) : v.replace(/^txt:/, ''); } catch { /* unlesbar */ }
+  }
+  return out;
+}
+function setBrainKey(provider, key) {
+  key = String(key || '').trim().slice(0, 300);
+  const enc = {...(settings.brainKeysEnc || {})};
+  if (!key) delete enc[provider];
+  else enc[provider] = safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(key).toString('base64') : 'txt:' + key;
+  settings.brainKeysEnc = enc; saveSettings(); brain.reset();
+}
+// was die Seiten von den Einstellungen sehen dürfen: ohne Schlüssel, nur ob einer da ist
+const publicSettings = () => { const {brainKeysEnc, ...rest} = settings; return {...rest, brainKeysSet: Object.fromEntries(Object.keys(brainKeysEnc || {}).map(k => [k, true]))}; };
 
 let rotorWin = null, setWin = null, tray = null;
 const CORNERS = ['br', 'bl', 'tr', 'tl'];
@@ -204,6 +230,7 @@ function showRotor(minutes, why = 'appear') {
       if (!visible || !rotorWin) return;
       winShow(bounds);
       if (why === 'appear') setTimeout(() => send('appear'), 300);
+      planThink(true);   // bald mal umschauen, was los ist
     });
   }
   drawTray();
@@ -279,6 +306,7 @@ function drawTray() {
     {label: '💪 Mega-Rotor', click: () => morph('mega')},
     {label: '🦸 Super-Rotor', click: () => morph('super')},
     {label: '📱 SMS Rotor', click: () => morph('sms')},
+    {label: '🧠 Denk mal nach!', enabled: !!settings.brain, click: () => { showRotor(Math.max(settings.stay, 2)); setTimeout(() => thinkNow(true).then(t => { if (!t || t.error) send('say', t?.error ? '🧠 ' + t.error : 'Hmm … mir fällt gerade nichts ein.'); }), 900); }},
     {label: '💬 Chat mit Rotor', click: () => openChat(false)},
     {label: '🎤 Mit Rotor sprechen', click: () => openChat(true)},
     {label: '🌍 Kopierten Text übersetzen', visible: settings.translate !== false, click: () => translateClipboard()},
@@ -316,6 +344,7 @@ function openSettings() {
 }
 function applySettings(next) {
   const cornerChanged = next.corner !== settings.corner;
+  if (['brain', 'brainProvider', 'brainModels', 'brainOllama', 'brainStyle', 'brainPersona'].some(k => JSON.stringify(next[k]) !== JSON.stringify(settings[k]))) brain.reset();
   settings = {...DEFAULTS, ...next};
   saveSettings();
   app.setLoginItemSettings({openAtLogin: !!settings.autostart});
@@ -365,8 +394,45 @@ async function translateClipboard() {
 ipcMain.handle('translate', async (_e, text, from, to) => { if (settings.translate === false) return {error: 'Übersetzen ist in den Einstellungen aus.'}; try { return await translate(text, from, to); } catch (err) { return {error: err.message}; } });
 
 /* ---------- Verbindungen zur Seite ---------- */
-ipcMain.on('settings:get', e => { e.returnValue = {...settings, here, shown: shownNow}; });
-ipcMain.handle('settings:save', (_e, patch) => { applySettings({...settings, ...patch}); return settings; });   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
+ipcMain.on('settings:get', e => { e.returnValue = {...publicSettings(), here, shown: shownNow}; });
+ipcMain.handle('settings:save', (_e, patch) => { const {brainKeysEnc, ...safe} = patch || {}; applySettings({...settings, ...safe}); return publicSettings(); });
+
+/* ---------- Gehirn ---------- */
+const EVERY = {rare: 25, normal: 12, often: 6};
+let nextThink = Date.now() + 90000, thinking = false;
+const planThink = (soon = false) => { const m = EVERY[settings.brainEvery] || 12; nextThink = Date.now() + (soon ? 40000 + Math.random() * 40000 : m * 60000 * (.7 + Math.random() * .6)); };
+// von selbst denken: nur wenn Rotor zu sehen ist und du am PC bist (sonst hört ja keiner zu)
+async function thinkNow(force = false) {
+  if (thinking || !brain.ready() || (!force && (!settings.brainThink || !visible || !shownNow || powerMonitor.getSystemIdleTime() > 300))) return null;
+  thinking = true; planThink();
+  try { const t = await brain.think(); if (t && (force || (visible && shownNow))) send('thought', t); return t; }
+  catch (err) { log('Gehirn denkt nicht:', err.message); return {error: err.message}; }
+  finally { thinking = false; }
+}
+setInterval(() => { if (Date.now() >= nextThink) thinkNow(); else if (visible && shownNow) brain.fill(); }, 30000);
+ipcMain.on('brain:next', e => { let t = null; try { t = brain.ready() ? brain.next() : null; } catch { /* egal */ } e.returnValue = t; });
+ipcMain.on('brain:on', e => { e.returnValue = brain.ready(); });
+ipcMain.handle('brain:status', () => brain.status());
+ipcMain.handle('brain:key', (_e, provider, key) => { if (brain.PROVIDERS[provider]) setBrainKey(provider, key); return publicSettings(); });
+ipcMain.handle('brain:fact', (_e, text) => brain.addFact(text, 'du'));
+ipcMain.handle('brain:forget', (_e, i) => { brain.forgetFact(i); return true; });
+ipcMain.handle('brain:learn', async () => { try { return {n: await brain.learn()}; } catch (err) { return {error: err.message}; } });
+// Ausprobieren in den Einstellungen: 'line' = ein Spruch, 'think' = Rotor schaut sich um und entscheidet
+ipcMain.handle('brain:test', async (_e, what) => {
+  if (!brain.ready()) return {error: settings.brain ? 'Es fehlt noch der Schlüssel.' : 'Das Gehirn ist aus.'};
+  try {
+    const t = what === 'think' ? await brain.think() : await brain.line('tap');
+    if (t?.error) return t;
+    if (t) { showRotor(Math.max(settings.stay, 2)); setTimeout(() => send('thought', t), 900); }
+    return t || {text: '', none: true};
+  } catch (err) { return {error: err.message}; }
+});
+// das Chat-Fenster (Web-App) denkt mit demselben Gehirn
+ipcMain.handle('brain:chat', async (e, messages, extra) => {
+  if (!chatWin || e.sender !== chatWin.webContents) return {error: 'nicht erlaubt'};
+  if (!brain.ready()) return {error: 'Gehirn ist aus'};
+  try { return await brain.chat(messages, extra); } catch (err) { return {error: err.message}; }
+});   // nur die Änderung, damit sich schnelle Änderungen nicht überschreiben
 ipcMain.on('settings:open', () => setTimeout(openSettings, 120));   // erst nach dem Klick, sonst bleibt das neue Fenster unter Windows manchmal leer
 ipcMain.on('mouse:ignore', (e, ignore) => { const w = BrowserWindow.fromWebContents(e.sender); if (w === rotorWin) w.setIgnoreMouseEvents(ignore, {forward: true}); });
 ipcMain.on('test', (_e, what) => {
@@ -378,6 +444,7 @@ ipcMain.on('test', (_e, what) => {
   if (what === 'translate') translateClipboard();
   if (what === 'chat') openChat(false);
   if (what === 'talk') openChat(true);
+  if (what === 'think') thinkNow(true).then(t => { if (!t || t.error) send('say', t?.error ? '🧠 ' + t.error : 'Hmm … mir fällt gerade nichts ein.'); });
   if (what === 'away') { awayUntil = Date.now() + Math.max(15, settings.every) * 60000; hideRotor(); }   // weggeschickt: kommt erst später wieder
 });
 
@@ -395,6 +462,7 @@ else {
     WIN_W = Math.min(WIN_W, area.width); WIN_H = Math.min(WIN_H, area.height);
     app.setAppUserModelId('de.paulfv.g04rotor');
     loadSettings();
+    brain.init({settings: () => ({...settings, brainKeys: brainKeys()}), dir: app.getPath('userData'), log, idle: () => powerMonitor.getSystemIdleTime()});
     const icon = nativeImage.createFromPath(path.join(__dirname, 'renderer', 'web', 'icons', 'icon-32.png'));
     tray = new Tray(icon);
     tray.on('click', () => visible ? hideRotor() : showRotor(Math.max(settings.stay, 5)));
@@ -407,11 +475,16 @@ else {
     setInterval(tick, 15000);
     // Programm geöffnet: Rotor sagt etwas dazu (nur wenn er gerade zu sehen ist, höchstens alle 2 Minuten)
     let appSaidAt = 0;
-    const stopApps = watchApps(text => {
+    const stopApps = watchApps(async (text, _proc, name) => {
       if (!settings.apps || !visible || !rotorWin || Date.now() - appSaidAt < 120000) return;
       appSaidAt = Date.now();
-      send('app', text);
-    });
+      // mit Gehirn: ein eigener Satz (höchstens 20 Sekunden warten, sonst der eingebaute)
+      if (brain.ready() && settings.brainApps !== false) {
+        const own = await Promise.race([brain.onApp(name).catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]);
+        if (own?.text) text = own.text;
+      }
+      if (visible) send('app', text);
+    }, (proc, name) => brain.noteApp(proc, name));
     app.on('will-quit', () => { stopApps(); stopSpeech(); });
     screen.on('display-metrics-changed', () => { if (rotorWin && shownNow) rotorWin.setBounds(cornerBounds()); });
     // nach Ruhezustand, Sperrbildschirm oder Bildschirmwechsel: Maus neu einstellen und neu zeichnen

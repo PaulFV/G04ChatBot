@@ -227,7 +227,7 @@
       <label class="set-row own-new" id="kiKeyRow"><span>Schlüssel</span><input id="kiKey" type="password" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel" aria-label="API-Schlüssel"></label>
       <label class="set-row own-new" id="kiUrlRow" hidden><span>Adresse</span><input id="kiUrl" type="url" spellcheck="false" placeholder="http://localhost:11434" aria-label="Adresse von Ollama"></label>
       <label class="set-row own-new"><span>Modell</span><input id="kiModel" type="text" list="kiModelList" spellcheck="false" placeholder="automatisch" aria-label="Modell"><datalist id="kiModelList"></datalist></label>
-      <label class="set-row"><span>Wann fragt Rotor die KI?</span><select id="kiMode"><option value="fallback">Nur wenn er selbst nichts weiß</option><option value="all">Bei allen offenen Fragen</option></select></label>
+      <label class="set-row"><span>Wann fragt Rotor die KI?</span><select id="kiMode"><option value="fallback">Nur wenn er selbst nichts weiß</option><option value="all">Bei allen offenen Fragen</option><option value="brain">🧠 Gehirn: immer, auch eigene Sprüche</option></select></label>
       <div class="data-btns"><button type="button" id="kiLoad" class="small-btn">📋 Modelle laden</button><button type="button" id="kiTest" class="small-btn">▶ KI testen</button><button type="button" id="kiForget" class="small-btn danger">🗑️ Schlüssel löschen</button></div>
       <p class="hint" id="kiHint" aria-live="polite"></p>
       <p class="hint" id="kiHelp"></p>
@@ -538,6 +538,7 @@
 <script src="js/tour.js"></script>
   <script src="js/music.js"></script>
   <script src="js/memory.js"></script>
+  <script src="js/brain.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/pwa.js"></script>
 </body>
