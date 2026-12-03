@@ -67,3 +67,13 @@ async function brainLearn() {
     return out;
   };
 }
+
+/* Im Chat-Fenster des Windows-Rotors: der Rotor hier redet nur, wenn du mit ihm chattest.
+   (Sonst plauderte er von selbst weiter, auch wenn der Rotor auf dem Desktop gerade Pause macht.) */
+if (window.rotorDesk) {
+  store.set('settings', {...rotorSettings(), auto: false, tour: false, newsAuto: false, tileTalk: false, facts: false, mega: false, super: false, sms: false});
+  applyRotorSettings();
+  const hush = () => { try { rbHush(); rbMusicStop(); } catch { /* egal */ } hideSay(); };
+  window.addEventListener('blur', () => { if (typeof micTalk === 'undefined' || !micTalk) hush(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
+}

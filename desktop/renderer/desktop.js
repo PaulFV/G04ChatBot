@@ -62,6 +62,8 @@ for (const name of ['say', 'rbSound', 'rbSpeak', 'rbMusic', 'rbTuneParty']) {
   const real = window[name];
   if (typeof real === 'function') window[name] = (...args) => deskQuiet() ? undefined : real(...args);
 }
+// letzte Sicherung: in der Pause (unsichtbar, nach dem Tschüss) spricht er gar nichts, egal woher es kommt
+if (window.speechSynthesis) { const speakReal = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = u => { if (deskQuiet() && !deskTalking) return; speakReal(u); }; }
 const deskHush = () => { hideSay(); showQuickMenu(false); try { rbHush(); rbMusicStop(); } catch { /* egal */ } };
 window.desk.on('shown', shown => { deskShown = !!shown; if (!shown) { deskHush(); if (quickOpen()) showQuickMenu(false); } });
 window.desk.on('morph', kind => { deskShown = true; document.documentElement.classList.remove('away'); if (kind === 'mega') rbMegaShow('flex'); else if (kind === 'sms') rbSmsShow('run'); else rbSuperShow('fly'); });
