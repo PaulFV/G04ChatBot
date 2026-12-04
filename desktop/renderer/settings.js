@@ -118,7 +118,7 @@ tr('trGo').addEventListener('click', trGo);
 tr('trText').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || !e.shiftKey)) { e.preventDefault(); trGo(); } });
 tr('trCopy').addEventListener('click', () => navigator.clipboard.writeText(tr('trOut').dataset.out || '').then(() => { tr('trCopy').textContent = '✓ Kopiert'; setTimeout(() => { tr('trCopy').textContent = '📋 Kopieren'; }, 1500); }).catch(() => {}));
 tr('trSpeak').addEventListener('click', () => {
-  const lang = tr('trOut').dataset.lang || 'en', u = new SpeechSynthesisUtterance(tr('trOut').dataset.out || '');
+  const lang = tr('trOut').dataset.lang || 'en', u = new SpeechSynthesisUtterance((tr('trOut').dataset.out || '').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}]/gu, ' '));   // Icons nicht vorlesen
   const v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(lang));
   u.lang = v?.lang || lang; if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);

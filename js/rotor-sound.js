@@ -194,7 +194,10 @@ const RB_ABBREVIATIONS = [[/\bz\.\s?B\./g, 'zum Beispiel'], [/\bu\.\s?a\./g, 'un
   [/(\d)\s?mm\b/g, '$1 Millimeter'], [/(\d)\s?m(?![A-Za-zÄÖÜäöüß²³\/])/g, '$1 Meter'], [/(\d)\s?kg\b/g, '$1 Kilogramm'], [/\s?°C/g, ' Grad Celsius'], [/(\d)\s?kHz\b/g, '$1 Kilohertz'], [/(\d)\s?Hz\b/g, '$1 Hertz'], [/(\d)°(?!C)/g, '$1 Grad'], [/\bEUR\b/g, 'Euro'], [/\bISS\b/g, 'Raumstation']];
 const rbSpokenWords = text => RB_ABBREVIATIONS.reduce((out, [short, long]) => out.replace(short, long), text);
 const rbSpoken = text => rbSpokenWords(text).replace(/[−–]\s?(?=\d)/g, 'minus ').replace(/\+\s?(?=\d)/g, 'plus ').replace(/\s?€/g, ' Euro').replace(/\s?%/g, ' Prozent')
-  .replace(/-EUR\b/g, '').replace(/ · /g, '. ').replace(/\bStd\b/g, 'Stunden');
+  .replace(/-EUR\b/g, '').replace(/ · /g, '. ').replace(/\bStd\b/g, 'Stunden')
+  .replace(RB_ICONS, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+// Icons und Emojis liest er nicht vor (sonst sagt die Stimme „lachendes Gesicht“ o. ä.)
+const RB_ICONS = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u{FE0F}\u{200D}\u{20E3}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{2700}-\u{27BF}]/gu;
 const rbHush = () => { rbVoiceNow = null; if (rbCanSpeak()) speechSynthesis.cancel(); };
 // Spricht die Stimme gerade? Solange bleibt die Blase stehen und er macht nichts anderes.
 // Meldet der Browser das Ende einmal nicht, gilt sie als fertig, sobald er nichts mehr vorliest
