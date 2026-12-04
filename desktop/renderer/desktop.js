@@ -30,11 +30,12 @@ window.rbQuickHost = {
   save: patch => { deskSavedAt = Date.now(); window.desk.save(patch); },
   settings: () => window.desk.openSettings(),
   away: () => window.desk.test('away'),
-  rows: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner)
-    + (!window.desk.brainNext || !window.desk.settings().brain ? '' : '<button type="button" class="quick-row" data-quick="think" title="Rotor schaut sich um und sagt, was ihm einfällt (KI-Gehirn)"><span>🧠 Denk mal nach</span><em>Gehirn</em></button>')
-    + (!window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="chat" title="Chat mit Rotor (Fenster mit der Web-App)"><span>💬 Chat</span><em>schreiben</em></button>'
-    + '<button type="button" class="quick-row" data-quick="talk" title="Mit Rotor sprechen (Mikrofon, Windows-Spracherkennung)"><span>🎤 Sprechen</span><em>Mikrofon</em></button>')
-    + (window.desk.settings().translate === false || !window.desk.translate ? '' : '<button type="button" class="quick-row" data-quick="translate" title="Kopierten Text (Strg+C) übersetzen"><span>🌍 Übersetzen</span><em>Kopiertes</em></button>'),
+  picks: () => quickPick('quickCorner', '📍 Platz', DESK_CORNERS, window.desk.settings().corner),
+  actions: () => [
+    ...(!window.desk.brainNext || !window.desk.settings().brain ? [] : [['think', '🧠', 'Denk nach', 'Rotor schaut sich um und sagt, was ihm einfällt (KI-Gehirn)']]),
+    ...(!window.desk.translate ? [] : [['chat', '💬', 'Chat', 'Chat mit Rotor (Fenster mit der Web-App)'], ['talk', '🎤', 'Sprechen', 'Mit Rotor sprechen (Mikrofon)']]),
+    ...(window.desk.settings().translate === false || !window.desk.translate ? [] : [['translate', '🌍', 'Übersetzen', 'Kopierten Text (Strg+C) übersetzen']]),
+  ],
   click: key => { if (!['translate', 'chat', 'talk', 'think'].includes(key)) return false; showQuickMenu(false); if (key === 'talk' && window.desk.hear) deskTalk(); else window.desk.test(key); return false; },
   change: (id, value) => { if (id === 'quickCorner') { showQuickMenu(false); window.rbQuickHost.save({corner: value}); } },
   opened: open => { deskOver = open; window.desk.setIgnore(!open); },

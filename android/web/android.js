@@ -17,6 +17,7 @@ andWatch.observe($('robot'), {attributes: true, attributeFilter: ['class']});
 andWatch.observe($('robotSay'), {attributes: true, attributeFilter: ['hidden']});
 andWatch.observe($('rotorMenu'), {attributes: true, attributeFilter: ['hidden']});
 // kein Platz-Menü (man zieht Rotor einfach dahin, wo er sein soll)
-window.rbQuickHost.rows = () => '';
+window.rbQuickHost.picks = () => '';
+window.rbQuickHost.actions = () => [];
 window.rbQuickHost.opened = () => requestAnimationFrame(andFit);
 andFit();

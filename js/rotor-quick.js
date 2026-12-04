@@ -27,44 +27,52 @@ let quickPickOpen = '';   // welche Auswahl gerade aufgeklappt ist
 const quickShort = text => String(text).replace(/ \(.*\)$/, '');   // „Automatisch (Uhrzeit)“ → „Automatisch“, passt in die Zeile
 const quickPick = (id, label, list, current) => {
   const now = list.find(([v]) => String(v) === String(current)), open = quickPickOpen === id;
-  return `<button type="button" class="quick-row quick-pick" data-quick="pick:${id}" aria-expanded="${open}"><span>${label}</span><em title="${now ? now[1] : current}">${quickShort(now ? now[1] : current)}</em></button>`
+  return `<button type="button" class="quick-cell" data-quick="pick:${id}" aria-expanded="${open}" title="${label.replace(/^\S+ /, '')}: ${now ? now[1] : current}"><small>${label}</small><b>${quickShort(now ? now[1] : current)}</b></button>`
     + (open ? `<div class="quick-options" role="group" aria-label="${label}">${list.map(([v, text]) => `<button type="button" role="menuitemradio" aria-checked="${String(v) === String(current)}" data-quick="opt:${id}:${v}" title="${text}">${quickShort(text)}</button>`).join('')}</div>` : '');
 };
 const quickToggle = (key, label, on) => `<button type="button" class="quick-row" role="menuitemcheckbox" aria-checked="${on}" data-quick="${key}"><span>${label}</span><em>${on ? 'an' : 'aus'}</em></button>`;
 const quickMins = QUICK_MINUTES.map(n => [n, `${n} Min.`]);
 function quickSubHtml() {
   const moves = (kind, list) => `<div class="quick-chips">${list.map(([key, label]) => `<button type="button" data-quick="${kind}:${key}">${label}</button>`).join('')}</div>`;
-  if (quickSub === 'mega') return `<div class="quick-inline quick-mega">${quickToggle('mega', '💪 Verwandlung ab und zu', rotorMegaOn())}`
+  if (quickSub === 'mega') return `<div class="quick-inline quick-mega"><div class="quick-sub-title">💪 Mega-Rotor</div>${quickToggle('mega', '💪 Verwandlung ab und zu', rotorMegaOn())}`
     + quickPick('quickMegaMinutes', '⏳ Bleibt', quickMins, rbMegaMinutes())
     + `<button type="button" class="quick-go" data-quick="meganow">${rbMegaActive() ? '↩️ Zurück zum kleinen Rotor' : '▶️ Jetzt verwandeln'}</button>`
     + moves('megapose', [['rage', '😡 Wut'], ['flex', '💪 Muskeln'], ['laugh', '😂 Lachen'], ['pushups', '🏋️ Liegestütze']]) + '</div>';
-  if (quickSub === 'super') return `<div class="quick-inline quick-super">${quickToggle('super', '🦸 Kommt ab und zu', rotorSuperOn())}`
+  if (quickSub === 'super') return `<div class="quick-inline quick-super"><div class="quick-sub-title">🦸 Super-Rotor</div>${quickToggle('super', '🦸 Kommt ab und zu', rotorSuperOn())}`
     + quickPick('quickSuperMinutes', '⏳ Bleibt', quickMins, rbSuperMinutes())
     + `<button type="button" class="quick-go" data-quick="supernow">${rbSuperActive() ? '↩️ Super-Rotor zurück' : '▶️ Jetzt verwandeln'}</button>`
     + moves('supermove', [['fly', '✈️ Fliegen'], ['dance', '🕺 Tanzen'], ['run', '🏃 Rennen'], ['turn', '↔️ Drehen'], ['flex', '💪 Muskeln'], ['pushups', '🏋️ Liegestütze'], ['cool', '😎 Cool']]) + '</div>';
-  if (quickSub === 'sms') return `<div class="quick-inline quick-sms">${quickToggle('sms', '📱 Kommt ab und zu', rotorSmsOn())}`
+  if (quickSub === 'sms') return `<div class="quick-inline quick-sms"><div class="quick-sub-title">📱 SMS Rotor</div>${quickToggle('sms', '📱 Kommt ab und zu', rotorSmsOn())}`
     + quickPick('quickSuperMinutes', '⏳ Bleibt', quickMins, rbSuperMinutes())
     + `<button type="button" class="quick-go" data-quick="smsnow">${rbSmsActive() ? '↩️ SMS Rotor zurück' : '▶️ Jetzt verwandeln'}</button>`
     + moves('smsmove', [['run', '🏃 Laufen'], ['fly', '🦘 Springen'], ['dance', '🕺 Tanzen'], ['turn', '🤸 Breakdance'], ['flex', '🏋️ Hanteln'], ['pushups', '💪 Liegestütze'], ['zen', '🧘 Meditieren'], ['laptop', '💻 Laptop'], ['cool', '👍 Daumen hoch']]) + '</div>';
   return '';
 }
+// Aufbau: Kopf, Schalter (eine Reihe Symbole), Auswahlen in zwei Spalten, Aktionen, Verwandlungen nebeneinander, Fuß
 function drawQuickMenu() {
-  const host = quickHost(), s = rotorSettings();
-  const more = (key, icon, name, active) => `<button type="button" class="quick-more quick-${key}" data-quick="sub:${key}" aria-expanded="${quickSub === key}"><span>${icon} ${name}</span><em>${active ? 'aktiv' : ''}</em><b aria-hidden="true">${quickSub === key ? '▾' : '▸'}</b></button>${quickSub === key ? quickSubHtml() : ''}`;
+  const host = quickHost(), s = rotorSettings(), menu = $('rotorMenu'), scroll = menu.scrollTop;
   const tiles = QUICK_SWITCHES.filter(x => !(host && x[6] === 'web'));
   const pause = s.pause || 0, pauses = QUICK_PAUSES.some(x => x[0] === pause) ? QUICK_PAUSES : [...QUICK_PAUSES, [pause, `${pause} Sekunden`]];
-  $('rotorMenu').innerHTML = `<div class="quick-head"><b>🤖 Rotor</b><button type="button" data-quick="close" aria-label="Menü schließen">✕</button></div>`
-    + `<div class="quick-grid${tiles.length % 4 === 1 ? ' five' : ''}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
+  // Aktionen: [Kennung, Zeichen, Name, Erklärung]; die Desktop-App bringt eigene mit
+  const actions = host?.actions ? host.actions() : [];
+  const more = (key, icon, name, active) => `<button type="button" class="quick-more quick-${key}" data-quick="sub:${key}" aria-expanded="${quickSub === key}" title="${name}${active ? ' (gerade aktiv)' : ''}"><i aria-hidden="true">${icon}</i><span>${name}</span>${active ? '<em>aktiv</em>' : ''}</button>`;
+  menu.innerHTML = `<div class="quick-head"><b>🤖 Rotor</b><button type="button" data-quick="close" aria-label="Menü schließen">✕</button></div>`
+    + `<div class="quick-grid" style="--n:${tiles.length};--half:${Math.ceil(tiles.length / 2)}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
+    + '<div class="quick-sec">Aussehen und Stimme</div><div class="quick-picks">'
     + quickPick('quickStyle', '🎨 Aussehen', Object.entries(RB_STYLES), rbStyle())
     + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
-    + quickPick('quickBig', '📏 Größe Mega/Super', Object.entries(RB_BIG_SIZES), rbBigSize())
     + (rbVoices().length ? quickPick('quickVoice', '🗣️ Stimme', [['', 'Automatisch'], ...rbVoices().map(v => [v.name, rbVoiceTitle(v)])], rbPickedName()) : '')
     + quickPick('quickPitch', '🎚️ Tonhöhe', RB_VOICE_PITCHES, String(s.voicePitch ?? ''))
     + quickPick('quickRate', '⏩ Tempo', RB_VOICE_RATES, String(s.voiceRate ?? '1'))
     + quickPick('quickPause', '⏱️ Pause', pauses, pause)
-    + (host?.rows ? host.rows() : '')
-    + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperOnly()) + more('sms', '📱', 'SMS Rotor', rbSmsActive())
-    + `<div class="quick-links">${host ? '<button type="button" class="quick-link" data-quick="away">👋 Wegschicken</button>' : '<button type="button" class="quick-link" data-quick="chat">💬 Fragen</button>'}<button type="button" class="quick-link" data-quick="settings">⚙️ Einstellungen</button></div>`;
+    + (host?.picks ? host.picks() : '')
+    + quickPick('quickBig', '📏 Größe Mega', Object.entries(RB_BIG_SIZES), rbBigSize())
+    + '</div>'
+    + (actions.length ? `<div class="quick-sec">Tun</div><div class="quick-acts">${actions.map(([key, icon, name, title]) => `<button type="button" class="quick-act" data-quick="${key}" title="${title || name}"><i aria-hidden="true">${icon}</i><span>${name}</span></button>`).join('')}</div>` : '')
+    + '<div class="quick-sec">Verwandeln</div><div class="quick-trio">' + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperOnly()) + more('sms', '📱', 'SMS Rotor', rbSmsActive()) + '</div>'
+    + quickSubHtml()
+    + `<div class="quick-links">${host ? '<button type="button" class="quick-link" data-quick="away">👋 Wegschicken</button>' : '<button type="button" class="quick-link" data-quick="chat">💬 Fragen</button>'}<button type="button" class="quick-link" data-quick="settings">⚙️ Alle Einstellungen</button></div>`;
+  menu.scrollTop = scroll;
 }
 // das Menü neben Rotor, immer ganz im Fenster
 function placeQuickMenu() {
@@ -90,6 +98,7 @@ function showQuickMenu(open) {
   if (!open) return;
   clearTimeout(tapTimer); tapTimer = 0;
   hideSay();
+  $('rotorMenu').scrollTop = 0;
   drawQuickMenu();
   placeQuickMenu();
 }
