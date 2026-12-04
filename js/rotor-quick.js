@@ -21,7 +21,8 @@ const QUICK_SWITCHES = [   // [Kennung, Zeichen, Kurzname, Name, ist an?, umscha
   ['facts', '📚', 'Wissen', 'Wissen aus Wikipedia', () => rotorSettings().facts, () => quickSet('facts', !rotorSettings().facts), 'web'],
 ];
 const quickOpen = () => $('rotorMenu')?.hidden === false;
-let quickSub = '';   // welches Untermenü offen ist: '', 'mega' oder 'super'
+let quickSub = '';   // welche Verwandlung im Ausklapp-Fenster offen ist: '', 'mega', 'super' oder 'sms'
+let quickFly = '';   // was rechts ausgeklappt ist: '', 'look' (Rotor einstellen) oder 'forms' (Rotor wählen)
 let quickPickOpen = '';   // welche Auswahl gerade aufgeklappt ist
 // eigene Auswahlliste aus Knöpfen (Windows-Auswahllisten gingen im durchsichtigen Desktop-Fenster nicht)
 const quickShort = text => String(text).replace(/ \(.*\)$/, '');   // „Automatisch (Uhrzeit)“ → „Automatisch“, passt in die Zeile
@@ -48,57 +49,82 @@ function quickSubHtml() {
     + moves('smsmove', [['run', '🏃 Laufen'], ['fly', '🦘 Springen'], ['dance', '🕺 Tanzen'], ['turn', '🤸 Breakdance'], ['flex', '🏋️ Hanteln'], ['pushups', '💪 Liegestütze'], ['zen', '🧘 Meditieren'], ['laptop', '💻 Laptop'], ['cool', '👍 Daumen hoch']]) + '</div>';
   return '';
 }
-// Aufbau: Kopf, Schalter (eine Reihe Symbole), Auswahlen in zwei Spalten, Aktionen, Verwandlungen nebeneinander, Fuß
-function drawQuickMenu() {
-  const host = quickHost(), s = rotorSettings(), menu = $('rotorMenu'), scroll = menu.scrollTop;
-  const tiles = QUICK_SWITCHES.filter(x => !(host && x[6] === 'web'));
-  const pause = s.pause || 0, pauses = QUICK_PAUSES.some(x => x[0] === pause) ? QUICK_PAUSES : [...QUICK_PAUSES, [pause, `${pause} Sekunden`]];
-  // Aktionen: [Kennung, Zeichen, Name, Erklärung]; die Desktop-App bringt eigene mit
-  const actions = host?.actions ? host.actions() : [];
-  const more = (key, icon, name, active) => `<button type="button" class="quick-more quick-${key}" data-quick="sub:${key}" aria-expanded="${quickSub === key}" title="${name}${active ? ' (gerade aktiv)' : ''}"><i aria-hidden="true">${icon}</i><span>${name}</span>${active ? '<em>aktiv</em>' : ''}</button>`;
-  menu.innerHTML = `<div class="quick-head"><b>🤖 Rotor</b><button type="button" data-quick="close" aria-label="Menü schließen">✕</button></div>`
-    + `<div class="quick-grid" style="--n:${tiles.length};--half:${Math.ceil(tiles.length / 2)}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
-    + '<div class="quick-sec">Aussehen und Stimme</div><div class="quick-picks">'
-    + quickPick('quickStyle', '🎨 Aussehen', Object.entries(RB_STYLES), rbStyle())
-    + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
-    + (rbVoices().length ? quickPick('quickVoice', '🗣️ Stimme', [['', 'Automatisch'], ...rbVoices().map(v => [v.name, rbVoiceTitle(v)])], rbPickedName()) : '')
-    + quickPick('quickPitch', '🎚️ Tonhöhe', RB_VOICE_PITCHES, String(s.voicePitch ?? ''))
-    + quickPick('quickRate', '⏩ Tempo', RB_VOICE_RATES, String(s.voiceRate ?? '1'))
-    + quickPick('quickPause', '⏱️ Pause', pauses, pause)
-    + (host?.picks ? host.picks() : '')
-    + quickPick('quickBig', '📏 Größe Mega', Object.entries(RB_BIG_SIZES), rbBigSize())
-    + '</div>'
-    + (actions.length ? `<div class="quick-sec">Tun</div><div class="quick-acts">${actions.map(([key, icon, name, title]) => `<button type="button" class="quick-act" data-quick="${key}" title="${title || name}"><i aria-hidden="true">${icon}</i><span>${name}</span></button>`).join('')}</div>` : '')
-    + '<div class="quick-sec">Verwandeln</div><div class="quick-trio">' + more('mega', '💪', 'Mega-Rotor', rbMegaActive()) + more('super', '🦸', 'Super-Rotor', rbSuperOnly()) + more('sms', '📱', 'SMS Rotor', rbSmsActive()) + '</div>'
-    + quickSubHtml()
-    + `<div class="quick-links">${host ? '<button type="button" class="quick-link" data-quick="away">👋 Wegschicken</button>' : '<button type="button" class="quick-link" data-quick="chat">💬 Fragen</button>'}<button type="button" class="quick-link" data-quick="settings">⚙️ Alle Einstellungen</button></div>`;
-  menu.scrollTop = scroll;
-}
-// das Menü neben Rotor, immer ganz im Fenster
-function placeQuickMenu() {
-  const menu = $('rotorMenu'), r = $('robot').getBoundingClientRect(), width = menu.offsetWidth, height = menu.offsetHeight, w = document.documentElement.clientWidth, h = window.innerHeight;
-  const below = r.bottom + 8 + height <= h - 8, above = r.top - 8 - height >= 8;
-  if (below || above) {
-    menu.style.left = Math.max(8, Math.min(r.left + r.width / 2 - width / 2, w - width - 8)) + 'px';
-    menu.style.top = (below ? r.bottom + 8 : r.top - 8 - height) + 'px';
-    return;
+// Aufbau: links schmal das Hauptmenü (Schalter, zwei Ausklapp-Knöpfe, Aktionen), rechts klappt „Rotor einstellen“ oder „Rotor wählen“ aus
+function quickFlyHtml() {
+  const s = rotorSettings(), host = quickHost();
+  if (quickFly === 'look') {
+    const pause = s.pause || 0, pauses = QUICK_PAUSES.some(x => x[0] === pause) ? QUICK_PAUSES : [...QUICK_PAUSES, [pause, `${pause} Sekunden`]];
+    return '<div class="quick-fly-head">🎨 Rotor einstellen</div><div class="quick-picks">'
+      + quickPick('quickStyle', '🎨 Aussehen', Object.entries(RB_STYLES), rbStyle())
+      + quickPick('quickMood', '🎭 Laune', Object.entries(RB_MOODS), rbMoodSetting())
+      + (rbVoices().length ? quickPick('quickVoice', '🗣️ Stimme', [['', 'Automatisch'], ...rbVoices().map(v => [v.name, rbVoiceTitle(v)])], rbPickedName()) : '')
+      + quickPick('quickPitch', '🎚️ Tonhöhe', RB_VOICE_PITCHES, String(s.voicePitch ?? ''))
+      + quickPick('quickRate', '⏩ Tempo', RB_VOICE_RATES, String(s.voiceRate ?? '1'))
+      + quickPick('quickPause', '⏱️ Pause', pauses, pause)
+      + (host?.picks ? host.picks() : '')
+      + quickPick('quickBig', '📏 Größe Mega', Object.entries(RB_BIG_SIZES), rbBigSize())
+      + '</div>';
   }
-  // weder darunter noch darüber Platz (Desktop-Ecke): daneben, wo mehr Platz ist
-  const left = r.left - 8 - width >= 8 || r.left > w - r.right;
-  menu.style.left = Math.max(8, Math.min(left ? r.left - 8 - width : r.right + 8, w - width - 8)) + 'px';
-  menu.style.top = Math.max(8, Math.min(r.bottom - height, h - height - 8)) + 'px';
+  if (quickFly === 'forms') {
+    const form = (key, icon, name, active) => `<button type="button" class="quick-more quick-${key}" data-quick="sub:${key}" aria-expanded="${quickSub === key}"><i aria-hidden="true">${icon}</i><span>${name}</span>${active ? '<em>aktiv</em>' : ''}</button>`;
+    return '<div class="quick-fly-head">🦸 Rotor wählen</div><div class="quick-trio">'
+      + form('mega', '💪', 'Mega-Rotor', rbMegaActive()) + form('super', '🦸', 'Super-Rotor', rbSuperOnly()) + form('sms', '📱', 'SMS Rotor', rbSmsActive())
+      + '</div>' + (quickSubHtml() || '<div class="quick-hint">Tippe auf einen Rotor: verwandeln, Bewegungen, wie oft er kommt.</div>');
+  }
+  return '';
+}
+function drawQuickMenu() {
+  const host = quickHost(), menu = $('rotorMenu');
+  const keep = [...menu.querySelectorAll('.quick-main, .quick-fly')].map(x => x.scrollTop);
+  const tiles = QUICK_SWITCHES.filter(x => !(host && x[6] === 'web'));
+  const actions = host?.actions ? host.actions() : [];   // Aktionen: [Kennung, Zeichen, Name, Erklärung]; bringt die Desktop-App mit
+  const formOn = rbMegaActive() || rbSuperOnly() || rbSmsActive();
+  const nav = (key, icon, name, note) => `<button type="button" class="quick-nav" data-quick="fly:${key}" aria-expanded="${quickFly === key}"><i aria-hidden="true">${icon}</i><span>${name}</span>${note ? `<em>${note}</em>` : ''}<b aria-hidden="true">▸</b></button>`;
+  menu.classList.toggle('wide', !!quickFly);
+  menu.innerHTML = '<div class="quick-main">'
+    + `<div class="quick-head"><b>🤖 Rotor</b><button type="button" data-quick="close" aria-label="Menü schließen">✕</button></div>`
+    + `<div class="quick-grid" style="--n:${tiles.length > 8 ? 5 : 4}">${tiles.map(([key, icon, short, name, on]) => `<button type="button" class="quick-tile" role="menuitemcheckbox" aria-checked="${!!on()}" data-quick="${key}" title="${name}: ${on() ? 'an' : 'aus'}"><i aria-hidden="true">${key === 'muted' && !on() ? '🔇' : icon}</i><span>${short}</span></button>`).join('')}</div>`
+    + nav('look', '🎨', 'Rotor einstellen', '') + nav('forms', '🦸', 'Rotor wählen', formOn ? 'aktiv' : '')
+    + (actions.length ? `<div class="quick-acts">${actions.map(([key, icon, name, title]) => `<button type="button" class="quick-act" data-quick="${key}" title="${title || name}"><i aria-hidden="true">${icon}</i><span>${name}</span></button>`).join('')}</div>` : '')
+    + `<div class="quick-links">${host ? '<button type="button" class="quick-link" data-quick="away">👋 Weg</button>' : '<button type="button" class="quick-link" data-quick="chat">💬 Fragen</button>'}<button type="button" class="quick-link" data-quick="settings" title="Alle Einstellungen">⚙️ Alle</button></div>`
+    + '</div>' + (quickFly ? `<div class="quick-fly quick-fly-${quickFly}">${quickFlyHtml()}</div>` : '');
+  menu.querySelectorAll('.quick-main, .quick-fly').forEach((x, i) => { x.scrollTop = keep[i] || 0; });
+}
+// das Menü neben Rotor, immer ganz im Fenster. Das Hauptmenü bleibt stehen, das Ausklapp-Fenster kommt rechts dazu
+// (ist rechts kein Platz, links). Bei schmalem Bildschirm steht es darunter.
+function placeQuickMenu() {
+  const menu = $('rotorMenu'), main = menu.querySelector('.quick-main') || menu, fly = menu.querySelector('.quick-fly');
+  menu.classList.remove('flip');
+  const side = fly && getComputedStyle(menu).flexDirection !== 'column';
+  const r = $('robot').getBoundingClientRect(), width = side ? main.offsetWidth : menu.offsetWidth, height = menu.offsetHeight, w = document.documentElement.clientWidth, h = window.innerHeight;
+  const below = r.bottom + 8 + height <= h - 8, above = r.top - 8 - height >= 8;
+  let left, top;
+  if (below || above) {
+    left = Math.max(8, Math.min(r.left + r.width / 2 - width / 2, w - width - 8));
+    top = below ? r.bottom + 8 : r.top - 8 - height;
+  } else {   // weder darunter noch darüber Platz (Desktop-Ecke): daneben, wo mehr Platz ist
+    const toLeft = r.left - 8 - width >= 8 || r.left > w - r.right;
+    left = Math.max(8, Math.min(toLeft ? r.left - 8 - width : r.right + 8, w - width - 8));
+    top = Math.max(8, Math.min(r.bottom - height, h - height - 8));
+  }
+  if (side) {
+    const extra = menu.offsetWidth - main.offsetWidth;
+    if (left + main.offsetWidth + extra > w - 8 && left - extra >= 8) { menu.classList.add('flip'); left -= extra; }
+    else left = Math.max(8, Math.min(left, w - menu.offsetWidth - 8));
+  }
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
 }
 function showQuickMenu(open) {
   const menu = $('rotorMenu');
   if (!menu) return;
   menu.hidden = !open;
   document.documentElement.classList.toggle('quick-open', open);
-  quickSub = ''; quickPickOpen = '';
+  quickSub = ''; quickPickOpen = ''; quickFly = '';
   quickHost()?.opened?.(open);
   if (!open) return;
   clearTimeout(tapTimer); tapTimer = 0;
   hideSay();
-  $('rotorMenu').scrollTop = 0;
   drawQuickMenu();
   placeQuickMenu();
 }
@@ -113,6 +139,7 @@ function quickClick(e) {
     quickPickOpen = '';
     return quickChange({target: {id: rest.slice(0, cut), value: rest.slice(cut + 1)}});
   }
+  if (key.startsWith('fly:')) { quickFly = quickFly === key.slice(4) ? '' : key.slice(4); quickSub = ''; quickPickOpen = ''; drawQuickMenu(); placeQuickMenu(); return; }
   if (key.startsWith('sub:')) { quickSub = quickSub === key.slice(4) ? '' : key.slice(4); drawQuickMenu(); placeQuickMenu(); return; }
   if (key.startsWith('megapose:') || key.startsWith('supermove:') || key.startsWith('smsmove:')) {
     const [kind, name] = key.split(':');

@@ -39,7 +39,7 @@ const DEFAULTS = {
   brainApps: true,       // eigene Sätze zu geöffneten Programmen
   hearWith: 'windows',   // Spracherkennung beim Gespräch: 'windows' (Windows, kostenlos) oder 'whisper' (OpenAI, mit ChatGPT-Schlüssel, versteht viel besser)
 };
-let WIN_W = 640, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
+let WIN_W = 720, WIN_H = 780;   // groß genug für den (doppelt so großen) Mega-Rotor mit Sprechblase und das Schnellmenü; auf kleinen Bildschirmen kleiner
 
 const file = () => path.join(app.getPath('userData'), 'einstellungen.json');
 // kleines Protokoll (rotor-protokoll.txt neben den Einstellungen), damit sich Hänger später nachvollziehen lassen
