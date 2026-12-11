@@ -1,6 +1,6 @@
 /* G04 Rotor – sein eigenes Gehirn (läuft im Hauptprozess der Desktop-App).
    • Denken: Sprüche, Antworten und Gedanken kommen von einer KI mit fester Rotor-Persönlichkeit:
-     Ollama (kostenlos, lokal auf dem PC), ChatGPT oder Claude (mit eigenem Schlüssel).
+     Ollama (kostenlos, lokal auf dem PC), ChatGPT, Claude oder Grok (mit eigenem Schlüssel).
    • Gedächtnis: gehirn.json neben den Einstellungen: was Rotor über dich weiß, was er zuletzt gesagt hat,
      worüber ihr gesprochen habt und welche Programme du an welchem Tag benutzt hast.
    • Von selbst denken: ab und zu schaut er sich die Lage an (Uhrzeit, Programm, Nachrichten, Kurse, ob du da bist)
@@ -14,6 +14,7 @@ const PROVIDERS = {
   ollama: {name: 'Ollama (kostenlos, lokal)', short: 'Ollama', key: false},
   openai: {name: 'ChatGPT (OpenAI)', short: 'ChatGPT', key: true, model: 'gpt-4o-mini'},
   claude: {name: 'Claude (Anthropic)', short: 'Claude', key: true, model: 'claude-opus-5-5'},
+  grok: {name: 'Grok (xAI)', short: 'Grok', key: true, model: 'grok-4.7'},
 };
 const OLLAMA = 'http://localhost:11434';
 // Charakter zur Auswahl (dazu kommt der eigene Text aus den Einstellungen)
@@ -123,9 +124,10 @@ async function ask(system, messages, {max = 400} = {}) {
     const d = await call(c.url + '/api/chat', {method: 'POST', headers: {'content-type': 'application/json'},
       body: JSON.stringify({model, stream: false, keep_alive: '30m', options: {temperature: .9, num_predict: max}, messages: [{role: 'system', content: system}, ...messages]})});
     text = d.message?.content || '';
-  } else if (c.provider === 'openai') {
-    const d = await call('https://api.openai.com/v1/chat/completions', {method: 'POST', headers: {'content-type': 'application/json', authorization: 'Bearer ' + c.key},
-      body: JSON.stringify({model: c.model || PROVIDERS.openai.model, messages: [{role: 'system', content: system}, ...messages]})});
+  } else if (c.provider === 'openai' || c.provider === 'grok') {   // Grok spricht dieselbe Sprache wie ChatGPT
+    const base = c.provider === 'grok' ? 'https://api.x.ai/v1' : 'https://api.openai.com/v1';
+    const d = await call(base + '/chat/completions', {method: 'POST', headers: {'content-type': 'application/json', authorization: 'Bearer ' + c.key},
+      body: JSON.stringify({model: c.model || PROVIDERS[c.provider].model, messages: [{role: 'system', content: system}, ...messages]})});
     text = d.choices?.[0]?.message?.content || '';
   } else {
     const d = await call('https://api.anthropic.com/v1/messages', {method: 'POST',
@@ -269,6 +271,7 @@ async function status() {
     if (c.provider === 'ollama') { out.models = await ollamaModels(c); out.model = c.model || (out.models.length ? await pickOllama(c) : ''); out.ok = out.models.length > 0; out.msg = out.ok ? `Ollama läuft, ${out.models.length} Modell(e).` : 'Ollama läuft, aber es ist noch kein Modell installiert.'; }
     else if (!c.key) out.msg = 'Es fehlt noch der Schlüssel.';
     else if (c.provider === 'openai') { const d = await call('https://api.openai.com/v1/models', {headers: {authorization: 'Bearer ' + c.key}, ms: 10000}); out.models = (d.data || []).map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/(audio|realtime|tts|transcribe|image|search|embedding)/.test(id)).sort().reverse(); out.ok = true; out.msg = 'Schlüssel passt.'; }
+    else if (c.provider === 'grok') { const d = await call('https://api.x.ai/v1/models', {headers: {authorization: 'Bearer ' + c.key}, ms: 10000}); out.models = (d.data || []).map(m => m.id).filter(id => /^grok/.test(id) && !/(imagine|image|voice|transcribe|embed|vision)/.test(id)).sort().reverse(); out.ok = true; out.msg = 'Schlüssel passt.'; }
     else { const d = await call('https://api.anthropic.com/v1/models?limit=100', {headers: {'x-api-key': c.key, 'anthropic-version': '2026-10-21'}, ms: 10000}); out.models = (d.data || []).map(m => m.id); out.ok = true; out.msg = 'Schlüssel passt.'; }
   } catch (err) { out.msg = c.provider === 'ollama' ? 'Ollama ist nicht erreichbar (' + err.message + '). Ist es installiert und gestartet?' : err.message; }
   if (lastError && !out.ok) out.msg += ' Letzter Fehler: ' + lastError;

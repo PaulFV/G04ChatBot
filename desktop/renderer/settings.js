@@ -171,6 +171,7 @@ const br = id => document.getElementById(id);
 const BRAIN_HELP = {
   ollama: 'Kostenlos und privat: Ollama läuft auf deinem PC, nichts geht ins Internet. So geht es: 1. ollama.com/download → für Windows laden und installieren. 2. Eingabeaufforderung öffnen (Windows-Taste, „cmd“) und eintippen: <code>ollama pull gemma4</code> (etwa 10 GB; für schwächere PCs <code>ollama pull gemma4:e2b</code>). 3. Hier auf „🔄 Prüfen“. Ollama startet danach mit Windows von selbst. Ohne Grafikkarte braucht eine Antwort ein paar Sekunden – Rotor denkt darum im Voraus.',
   openai: 'Schlüssel unter platform.openai.com → API keys (braucht Guthaben). Ein Spruch kostet nur Bruchteile eines Cents. Was Rotor fragt (mit dem, was er über dich weiß), geht an OpenAI.',
+  grok: 'Schlüssel unter console.x.ai → API Keys (braucht Guthaben). Standard ist grok-4.7. Ein Spruch kostet nur Bruchteile eines Cents. Was Rotor fragt (mit dem, was er über dich weiß), geht an xAI.',
   claude: 'Schlüssel unter console.anthropic.com → API Keys (braucht Guthaben). Standard ist Claude Opus 5.5, das klügste; viel günstiger ist „claude-haiku-5-5“ (unten bei Modell). Was Rotor fragt (mit dem, was er über dich weiß), geht an Anthropic.',
 };
 let brainInfo = null, brainSpeech = {};
@@ -200,7 +201,7 @@ async function drawBrain(check = true) {
   br('brainState').className = 'hint ' + (info.ok ? 'ok' : 'bad');
   br('brainState').textContent = (info.ok ? '✅ ' : '⚠️ ') + info.msg + (info.ok && info.model ? ' Modell: ' + info.model + '.' : '');
   const chosen = (s.brainModels || {})[p] || '';
-  const list = [...new Set([...(chosen ? [chosen] : []), ...info.models, ...(p === 'claude' ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] : p === 'openai' ? ['gpt-4o-mini'] : [])])];
+  const list = [...new Set([...(chosen ? [chosen] : []), ...info.models, ...(p === 'claude' ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] : p === 'openai' ? ['gpt-4o-mini'] : p === 'grok' ? ['grok-4.7'] : [])])];
   br('brainModel').innerHTML = `<option value="">Automatisch${info.model && !chosen ? ' (' + esc(info.model) + ')' : ''}</option>` + list.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
   br('brainModel').value = chosen;
   drawFacts(info);

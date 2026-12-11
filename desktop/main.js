@@ -31,8 +31,8 @@ const DEFAULTS = {
   apps: true,            // sagt etwas, wenn man ein Programm öffnet
   translate: true, trTo: 'auto',       // Übersetzen an/aus, Zielsprache ('auto' = Deutsch ↔ Englisch)
   // Gehirn (brain.js): Rotor denkt mit einer KI. Ohne erreichbare KI nimmt er seine eingebauten Sprüche
-  brain: true, brainProvider: 'ollama', brainModels: {}, brainOllama: '',   // ollama, openai oder claude; Modell je Anbieter ('' = automatisch)
-  brainKeysEnc: {},      // Schlüssel für ChatGPT/Claude, mit Windows verschlüsselt (nur auf diesem PC lesbar)
+  brain: true, brainProvider: 'ollama', brainModels: {}, brainOllama: '',   // ollama, openai, claude oder grok; Modell je Anbieter ('' = automatisch)
+  brainKeysEnc: {},      // Schlüssel für ChatGPT/Claude/Grok, mit Windows verschlüsselt (nur auf diesem PC lesbar)
   brainStyle: 'nett', brainPersona: '',  // Charakter und eigene Beschreibung
   brainThink: true, brainEvery: 'normal', // von selbst denken: rare (etwa 25 Min), normal (12), often (6)
   brainLearn: true,      // merkt sich selbst, was er im Chat über dich erfährt

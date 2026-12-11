@@ -8,7 +8,7 @@ let brainQueue = [], brainBusy = false, brainFails = 0, brainTalks = 0;
 const brainWeb = () => !kiDesk() && kiBrain() && rotorOn();   // im Desktop-Chatfenster denkt der Windows-Rotor selbst
 async function brainAsk(prompt) {
   const k = kiSettings();
-  const ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
+  const ask = kiAskOf(k.provider);
   const said = (store.get('brainSaid', []) || []).slice(-10).join(' | ');
   const system = kiSystem() + '\n\nDu hast ein eigenes Gehirn, eigene Gedanken und Launen. Sag nur EINEN kurzen Satz (höchstens 200 Zeichen), ohne Anführungszeichen.' +
     (said ? '\nZuletzt hast du gesagt (wiederhole dich nicht): ' + said : '');
@@ -48,7 +48,7 @@ async function brainLearn() {
     .map(el => (el.classList.contains('me') ? 'Nutzer: ' : 'Rotor: ') + el.textContent.slice(0, 300)).join('\n');
   if (!talk) return;
   const known = learnFacts().slice(-30).map(f => '• ' + f.t).join('\n') || '(noch nichts)';
-  const k = kiSettings(), ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
+  const k = kiSettings(), ask = kiAskOf(k.provider);
   const r = await ask({...k, search: false}, [{role: 'user', content: `Schon bekannt:\n${known}\n\nChat:\n${talk}\n\nWelche NEUEN, dauerhaften Dinge über den Nutzer (Name, Vorlieben, Familie, Arbeit, Hobbys, Pläne) stehen im Chat? ` +
     'Kurz, in der Ich-Form des Nutzers („Ich mag …“, „Mein Hund heißt …“). Nichts Vorübergehendes, nichts Erfundenes. Höchstens drei Zeilen, jede beginnt mit „- “. Gibt es nichts Neues, antworte nur „-“.'}],
     'Du hilfst einem kleinen Roboter, sich Dinge über seinen Menschen zu merken. Antworte nur in der verlangten Form.').catch(() => null);

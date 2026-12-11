@@ -1,9 +1,10 @@
-/* G04ChatBot – KI für Antworten und Suche: Claude (Anthropic), ChatGPT (OpenAI) oder lokal Ollama.
+/* G04ChatBot – KI für Antworten und Suche: Claude (Anthropic), ChatGPT (OpenAI), Grok (xAI) oder lokal Ollama.
    Dein eigener Schlüssel bleibt nur in diesem Browser und geht nur an den gewählten Anbieter.
    Es gibt keinen Server dazwischen: der Browser fragt den Anbieter direkt. */
 const KI_PROVIDERS = {
   claude: {name: 'Claude (Anthropic)', short: 'Claude', model: 'claude-opus-5-5', key: true, search: true},
   openai: {name: 'ChatGPT (OpenAI)', short: 'ChatGPT', model: '', key: true, search: false},
+  grok: {name: 'Grok (xAI)', short: 'Grok', model: 'grok-4.7', key: true, search: false},
   ollama: {name: 'Ollama (lokal auf deinem Rechner)', short: 'Ollama', model: '', key: false, search: false},
 };
 const KI_OLLAMA_URL = 'http://localhost:11434';
@@ -15,7 +16,7 @@ const kiSettings = () => {
   return {on: !!s.ki, provider: KI_PROVIDERS[s.kiProvider] ? s.kiProvider : 'claude', mode: s.kiMode || 'fallback', search: s.kiSearch !== false,
     key: (store.get('kiKeys', {}) || {})[s.kiProvider || 'claude'] || '', model: (s.kiModels || {})[s.kiProvider || 'claude'] || '', ollamaUrl: (s.kiOllama || KI_OLLAMA_URL).replace(/\/+$/, '')};
 };
-// Läuft die Web-App im Chat-Fenster des Windows-Rotors und hat der ein Gehirn, denkt sie mit dessen KI (Ollama/ChatGPT/Claude, eingestellt dort)
+// Läuft die Web-App im Chat-Fenster des Windows-Rotors und hat der ein Gehirn, denkt sie mit dessen KI (Ollama/ChatGPT/Claude/Grok, eingestellt dort)
 const kiDesk = () => { try { return !!window.rotorDesk?.brainOn?.(); } catch { return false; } };
 const kiOwnReady = () => { const k = kiSettings(); return k.on && (!KI_PROVIDERS[k.provider].key || !!k.key); };
 const kiReady = () => kiDesk() || kiOwnReady();
@@ -49,7 +50,8 @@ async function kiFetch(url, options) {
     return data;
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('die KI hat zu lange gebraucht');
-    if (err instanceof TypeError) throw new Error('keine Verbindung (bist du online? Bei Ollama: läuft es und ist OLLAMA_ORIGINS gesetzt?)');
+    if (err instanceof TypeError) throw new Error(url.includes('api.x.ai') ? 'keine Verbindung (bist du online? Falls Grok Anfragen direkt aus dem Browser nicht erlaubt: im Windows-Rotor geht es über „🧠 Gehirn“)'
+      : 'keine Verbindung (bist du online? Bei Ollama: läuft es und ist OLLAMA_ORIGINS gesetzt?)');
     throw err;
   } finally { clearTimeout(timer); }
 }
@@ -62,7 +64,7 @@ function kiErrorText(status, data) {
   return msg ? String(msg).slice(0, 160) : 'Fehler ' + status;
 }
 
-/* ---------- Die drei Anbieter ---------- */
+/* ---------- Die vier Anbieter ---------- */
 async function kiClaude(k, messages, system = kiSystem()) {
   const body = {model: kiModelOf(k), max_tokens: 2000, system, messages, output_config: {effort: 'low'}, fallbacks: 'default'};
   if (k.search) body.tools = [{type: 'web_search_20260209', name: 'web_search', max_uses: 3}];
@@ -86,6 +88,14 @@ async function kiOpenAI(k, messages, system = kiSystem()) {
   const text = data.choices?.[0]?.message?.content?.trim();
   return text ? {text} : null;
 }
+// Grok spricht dieselbe Sprache wie ChatGPT, nur bei xAI
+async function kiGrok(k, messages, system = kiSystem()) {
+  const data = await kiFetch('https://api.x.ai/v1/chat/completions', {method: 'POST',
+    headers: {'content-type': 'application/json', authorization: 'Bearer ' + k.key},
+    body: JSON.stringify({model: kiModelOf(k), messages: [{role: 'system', content: system}, ...messages]})});
+  const text = data.choices?.[0]?.message?.content?.trim();
+  return text ? {text} : null;
+}
 async function kiOllama(k, messages, system = kiSystem()) {
   if (!kiModelOf(k)) throw new Error('wähle in den Einstellungen ein Ollama-Modell („Modelle laden“)');
   const data = await kiFetch(k.ollamaUrl + '/api/chat', {method: 'POST', headers: {'content-type': 'application/json'},
@@ -93,6 +103,7 @@ async function kiOllama(k, messages, system = kiSystem()) {
   const text = data.message?.content?.replace(/<think>[\s\S]*?<\/think>/g, '').trim();
   return text ? {text} : null;
 }
+const kiAskOf = provider => ({claude: kiClaude, openai: kiOpenAI, grok: kiGrok, ollama: kiOllama})[provider];
 // Antwort aufräumen: Markdown weg, damit es in der Blase und beim Vorlesen gut aussieht
 const kiTidy = text => text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1').replace(/^#{1,6}\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ')
   .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '$1 ($2)').replace(/\n{3,}/g, '\n\n').trim();
@@ -104,8 +115,7 @@ async function kiAsk(question) {
     return r?.text ? `${kiTidy(r.text)}\n\n🧠 Rotors Gehirn (${r.provider})` : null;
   }
   const k = kiSettings();
-  const ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
-  const answer = await ask(k, kiHistory(question));
+  const answer = await kiAskOf(k.provider)(k, kiHistory(question));
   if (!answer) return null;
   return `${kiTidy(answer.text)}\n\n🤖 ${KI_PROVIDERS[k.provider].short}${answer.searched ? ' mit Websuche' : ''}`;
 }
@@ -116,6 +126,10 @@ async function kiModels(k = kiSettings()) {
   if (k.provider === 'claude') {
     const data = await kiFetch('https://api.anthropic.com/v1/models?limit=100', {headers: {'x-api-key': k.key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true'}});
     return (data.data || []).map(m => m.id);
+  }
+  if (k.provider === 'grok') {
+    const data = await kiFetch('https://api.x.ai/v1/models', {headers: {authorization: 'Bearer ' + k.key}});
+    return (data.data || []).map(m => m.id).filter(id => /^grok/.test(id) && !/(imagine|image|voice|transcribe|embed|vision)/.test(id)).sort().reverse();
   }
   const data = await kiFetch('https://api.openai.com/v1/models', {headers: {authorization: 'Bearer ' + k.key}});
   return (data.data || []).map(m => m.id).filter(id => /^(gpt|o\d|chatgpt)/.test(id) && !/(audio|realtime|tts|transcribe|image|search|embedding)/.test(id)).sort().reverse();

@@ -246,6 +246,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(pr
 const KI_HELP = {
   claude: 'Schlüssel bekommst du unter console.anthropic.com → API Keys (eine Frage kostet meist weniger als einen Cent). Claude kann auch im Internet suchen.',
   openai: 'Schlüssel bekommst du unter platform.openai.com → API keys (eine Frage kostet meist weniger als einen Cent).',
+  grok: 'Schlüssel bekommst du unter console.x.ai → API Keys (braucht Guthaben; eine Frage kostet meist weniger als einen Cent). Standard-Modell: grok-4.7.',
   ollama: 'Ollama läuft kostenlos auf deinem Rechner (ollama.com). Damit diese Seite es fragen darf, starte Ollama mit OLLAMA_ORIGINS=https://paulfv.github.io (Windows: als Umgebungsvariable setzen, dann Ollama neu starten).',
 };
 function drawKi() {
@@ -284,7 +285,7 @@ $('kiTest').onclick = async () => {
   if (KI_PROVIDERS[k.provider].key && !k.key) { $('kiHint').textContent = 'Erst den Schlüssel eintragen.'; return; }
   $('kiHint').textContent = 'Ich frage die KI …';
   try {
-    const ask = {claude: kiClaude, openai: kiOpenAI, ollama: kiOllama}[k.provider];
+    const ask = kiAskOf(k.provider);
     const answer = await ask({...k, search: false}, [{role: 'user', content: 'Sag in einem kurzen Satz hallo und wer du bist.'}]);
     $('kiHint').textContent = answer ? `✅ ${KI_PROVIDERS[k.provider].short} (${kiModelOf(k) || 'Standard'}): ${kiTidy(answer.text)}` + (rotorSettings().ki ? '' : ' Schalte oben „KI einschalten“ an, dann antwortet sie im Chat.') : 'Keine Antwort bekommen.';
   } catch (err) { $('kiHint').textContent = 'Das ging nicht: ' + err.message; }

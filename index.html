@@ -221,9 +221,9 @@
       <label class="set-row"><span>Bundesland für „Region“</span><select id="setNewsRegion"></select></label>
       <p class="hint">Dafür ruft dein Browser die Schnittstelle von tagesschau.de auf.</p>
     </section>
-    <section class="set-group"><h2>KI (Claude, ChatGPT, Ollama)</h2>
+    <section class="set-group"><h2>KI (Claude, ChatGPT, Grok, Ollama)</h2>
       <div id="setKi" class="switches"></div>
-      <label class="set-row"><span>Anbieter</span><select id="kiProvider"><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="ollama">Ollama (lokal)</option></select></label>
+      <label class="set-row"><span>Anbieter</span><select id="kiProvider"><option value="claude">Claude (Anthropic)</option><option value="openai">ChatGPT (OpenAI)</option><option value="grok">Grok (xAI)</option><option value="ollama">Ollama (lokal)</option></select></label>
       <label class="set-row own-new" id="kiKeyRow"><span>Schlüssel</span><input id="kiKey" type="password" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel" aria-label="API-Schlüssel"></label>
       <label class="set-row own-new" id="kiUrlRow" hidden><span>Adresse</span><input id="kiUrl" type="url" spellcheck="false" placeholder="http://localhost:11434" aria-label="Adresse von Ollama"></label>
       <label class="set-row own-new"><span>Modell</span><input id="kiModel" type="text" list="kiModelList" spellcheck="false" placeholder="automatisch" aria-label="Modell"><datalist id="kiModelList"></datalist></label>

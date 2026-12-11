@@ -18,7 +18,7 @@
   </section>
   <section id="brain"><h2>🧠 Gehirn (KI)</h2>
     <label class="row sw"><span><b>🧠 Eigenes Gehirn</b><small>Rotor denkt mit einer KI: eigene Sprüche, Gedanken und Antworten statt nur fester Sätze. Ist keine KI erreichbar, nimmt er seine eingebauten Sprüche.</small></span><input type="checkbox" data-k="brain"></label>
-    <label class="row"><span>Welche KI?</span><select id="brainProvider" data-k="brainProvider"><option value="ollama">Ollama – kostenlos, auf diesem PC</option><option value="openai">ChatGPT (OpenAI) – eigener Schlüssel</option><option value="claude">Claude (Anthropic) – eigener Schlüssel</option></select></label>
+    <label class="row"><span>Welche KI?</span><select id="brainProvider" data-k="brainProvider"><option value="ollama">Ollama – kostenlos, auf diesem PC</option><option value="openai">ChatGPT (OpenAI) – eigener Schlüssel</option><option value="claude">Claude (Anthropic) – eigener Schlüssel</option><option value="grok">Grok (xAI) – eigener Schlüssel</option></select></label>
     <div class="row" id="brainKeyRow" hidden><span>Schlüssel</span><span class="add"><input type="password" id="brainKey" autocomplete="off" spellcheck="false" placeholder="API-Schlüssel einfügen"><button type="button" id="brainKeySave">Speichern</button></span></div>
     <label class="row" id="brainUrlRow"><span>Ollama-Adresse</span><input type="text" id="brainUrl" spellcheck="false" placeholder="http://localhost:11434"></label>
     <label class="row"><span>Modell</span><select id="brainModel"><option value="">Automatisch</option></select></label>
@@ -100,7 +100,7 @@
     <div class="btns"><button type="button" data-test="show">🤖 Rotor holen</button><button type="button" data-test="remind">⏰ Erinnerung testen</button><button type="button" data-test="party">🎵 Party</button></div>
   </section>
   <p class="saved" id="saved" aria-live="polite"></p>
-  <p class="foot">© 2026 Paul FV · G04 Rotor · <a href="https://paulfv.github.io/G04ChatBot/datenschutz.html" target="_blank">Datenschutz</a> · <a href="https://paulfv.github.io/G04ChatBot/impressum.html" target="_blank">Impressum</a><br>Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory), und mit Gehirn über ChatGPT oder Claude: was Rotor die KI fragt (mit dem, was er über dich weiß). Mit Ollama bleibt alles auf dem PC.</p>
+  <p class="foot">© 2026 Paul FV · G04 Rotor · <a href="https://paulfv.github.io/G04ChatBot/datenschutz.html" target="_blank">Datenschutz</a> · <a href="https://paulfv.github.io/G04ChatBot/impressum.html" target="_blank">Impressum</a><br>Alles bleibt nur auf diesem PC. Ins Internet geht nur, was du übersetzen lässt (an Google Übersetzer, LanguageTool und MyMemory), und mit Gehirn über ChatGPT, Claude oder Grok: was Rotor die KI fragt (mit dem, was er über dich weiß). Mit Ollama bleibt alles auf dem PC.</p>
 </main>
 <script src="settings.js"></script>
 </body>

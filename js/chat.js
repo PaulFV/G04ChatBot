@@ -210,7 +210,7 @@ async function chatAsk(question) {
     for (const source of chatExtraSources) { if (answer) break; answer = await source(text).catch(() => null); fromNet = !!answer; }
   } catch (err) { console.error(err); answer = 'Ich komme gerade nicht ins Netz. Bist du online?'; }
   wait?.remove();
-  answer ||= CHAT_UNKNOWN + CHAT_TEACH + (typeof kiReady === 'function' && !kiReady() ? '\nOder schalte in den Einstellungen die KI ein (Claude, ChatGPT oder Ollama).' : '');
+  answer ||= CHAT_UNKNOWN + CHAT_TEACH + (typeof kiReady === 'function' && !kiReady() ? '\nOder schalte in den Einstellungen die KI ein (Claude, ChatGPT, Grok oder Ollama).' : '');
   // Gespräche mit dem Gehirn nicht als feste Antwort merken (es soll jedes Mal selbst denken)
   if (typeof learnAfter === 'function') learnAfter(text, answer, fromNet && !(typeof kiBrain === 'function' && kiBrain() && /\n\n(🧠|🤖) /.test(answer)));
   chatAdd('bot', answer, true, {q: text, net: fromNet, memory: fromMemory});
