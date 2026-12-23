@@ -193,7 +193,24 @@ const RB_ABBREVIATIONS = [[/\bz\.\s?B\./g, 'zum Beispiel'], [/\bu\.\s?a\./g, 'un
   [/km\/h/g, 'Kilometer pro Stunde'], [/(\d)\s?m³\/s/g, '$1 Kubikmeter pro Sekunde'], [/(\d)\s?m\/s/g, '$1 Meter pro Sekunde'], [/km³/g, 'Kubikkilometer'], [/(\d)\s?km\b/g, '$1 Kilometer'], [/(\d)\s?cm\b/g, '$1 Zentimeter'],
   [/(\d)\s?mm\b/g, '$1 Millimeter'], [/(\d)\s?m(?![A-Za-zÄÖÜäöüß²³\/])/g, '$1 Meter'], [/(\d)\s?kg\b/g, '$1 Kilogramm'], [/\s?°C/g, ' Grad Celsius'], [/(\d)\s?kHz\b/g, '$1 Kilohertz'], [/(\d)\s?Hz\b/g, '$1 Hertz'], [/(\d)°(?!C)/g, '$1 Grad'], [/\bEUR\b/g, 'Euro'], [/\bISS\b/g, 'Raumstation']];
 const rbSpokenWords = text => RB_ABBREVIATIONS.reduce((out, [short, long]) => out.replace(short, long), text);
-const rbSpoken = text => rbSpokenWords(text).replace(/[−–]\s?(?=\d)/g, 'minus ').replace(/\+\s?(?=\d)/g, 'plus ').replace(/\s?€/g, ' Euro').replace(/\s?%/g, ' Prozent')
+// Geldbeträge: „10,60 €“ liest er als „10 Euro und 60 Cent“ (sonst sagt die Stimme „10 60 Euro“). Auch 1.234,50 €, EUR, Dollar, „€ 10,60“ und Spannen „10,60–12,50 €“
+const RB_SUM = String.raw`(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,(?:\d+|[-–—]+)|\.\d{1,2})?(?![.,]?\d)`, RB_COIN = String.raw`(?:€|\$|(?:EUR|USD|Euros?|Dollars?)(?![A-Za-zÄÖÜäöüß]))`;
+const RB_SUM_RANGE = new RegExp(`(${RB_SUM})\\s?(?:[-−–]|bis)\\s?(${RB_SUM})\\s?(${RB_COIN})`, 'g'), RB_SUM_AFTER = new RegExp(`(${RB_SUM})\\s?(${RB_COIN})`, 'g');
+const RB_SUM_BEFORE = new RegExp(`(€|\\$|\\bEUR|\\bUSD)\\s?(${RB_SUM})(?!\\s?(?:Mio|Mrd|Tsd|Million|Milliarde|Tausend))`, 'g');
+function rbSumWords(sum, coin) {
+  const unit = /^(\$|USD|Doll)/.test(coin) ? 'Dollar' : 'Euro';
+  const [, whole, comma, point] = sum.match(/^(\d+(?:\.\d{3})*)(?:,(.+)|\.(\d{1,2}))?$/), digits = (comma ?? point ?? '').replace(/\D/g, '');
+  if (!/[1-9]/.test(digits)) return `${whole} ${unit}`;   // 10,00 € → 10 Euro
+  const full = digits.padEnd(2, '0'), part = full.slice(2).replace(/0+$/, '');   // 10,6 € → 60 Cent; kleine Krypto-Kurse: 0,1234 € → 12,34 Cent
+  const cents = `${+full.slice(0, 2)}${part ? ',' + part : ''} Cent`, big = whole.replace(/\./g, '');
+  return +big ? `${big} ${unit} und ${cents}` : cents;
+}
+const rbSpokenMoney = text => text.replace(RB_SUM_RANGE, (_, from, to, coin) => `${rbSumWords(from, coin)} bis ${rbSumWords(to, coin)}`)
+  .replace(RB_SUM_AFTER, (_, sum, coin) => rbSumWords(sum, coin)).replace(RB_SUM_BEFORE, (_, coin, sum) => rbSumWords(sum, coin));
+// Prozent: „2,5 %“ liest er als „2 Komma 5 Prozent“, die Stellen nach dem Komma einzeln (2,25 % → 2 Komma 2 5)
+const RB_PERCENT = String.raw`\s?(?:%|Prozent)`, RB_PERCENT_RANGE = new RegExp(`(${RB_SUM})(${RB_PERCENT})?\\s?[-−–]\\s?(?=${RB_SUM}${RB_PERCENT})`, 'g'), RB_PERCENT_SUM = new RegExp(`(${RB_SUM})(?=${RB_PERCENT}| bis ${RB_SUM}${RB_PERCENT})`, 'g');
+const rbSpokenPercent = text => text.replace(RB_PERCENT_RANGE, '$1$2 bis ').replace(RB_PERCENT_SUM, sum => sum.replace(/[,.](\d+)$/, (all, digits) => all[0] === '.' && digits.length > 2 ? all : ` Komma ${[...digits].join(' ')}`));
+const rbSpoken = text => rbSpokenWords(rbSpokenPercent(rbSpokenMoney(text))).replace(/[−–]\s?(?=\d)/g, 'minus ').replace(/\+\s?(?=\d)/g, 'plus ').replace(/\s?€/g, ' Euro').replace(/\s?\$/g, ' Dollar').replace(/\s?%/g, ' Prozent')
   .replace(/-EUR\b/g, '').replace(/ · /g, '. ').replace(/\bStd\b/g, 'Stunden')
   .replace(RB_ICONS, ' ').replace(/[ \t]{2,}/g, ' ').trim();
 // Icons und Emojis liest er nicht vor (sonst sagt die Stimme „lachendes Gesicht“ o. ä.)
